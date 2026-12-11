@@ -74,6 +74,9 @@ Use `GITHUB_TOKEN` for private repos or to avoid anonymous rate limits.
   Technical docs stay in the repository source language; FR docs pages show a notice.
 - Do not publish internal build paths. The roadmap parser drops `Build` and
   `Working tree` metrics automatically.
+- If a repository still uses an internal codename, set `sync.aliases` in the
+  project JSON so generated docs and progress show the public project name. Only
+  rendered text is replaced; repository URLs keep working.
 - Markdown raw HTML is escaped at build time. Relative doc links are rewritten to
   site routes, and other repo links point to GitHub.
 - The CV PDFs are user-owned binaries: do not modify them without an explicit request.

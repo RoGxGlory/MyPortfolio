@@ -86,6 +86,12 @@ interface SyncConfig {
   roadmap?: string;
   kanban?: string;
   docs?: SyncDocSource[];
+  /**
+   * Display-only replacements applied to generated docs and progress text.
+   * Repository slugs, local paths and link URLs are never rewritten, so the
+   * GitHub links keep working while the site shows the current project name.
+   */
+  aliases?: Record<string, string>;
 }
 
 interface ProjectContent extends Project {
@@ -190,6 +196,47 @@ const escapeHtml = (value: string) =>
     .replace(/"/g, "&quot;");
 
 const relativeToRoot = (path: string) => toPosix(relative(ROOT, path));
+
+const escapeRegExp = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/**
+ * Applies the project's display aliases (for example an old codename) to text.
+ * Only rendered strings are touched; repository slugs and link URLs stay as-is.
+ */
+function applyAliases(value: string, context: SyncContext): string {
+  const aliases = context.project.sync?.aliases;
+  if (!aliases) return value;
+  let text = value;
+  for (const [from, to] of Object.entries(aliases)) {
+    if (!from) continue;
+    text = text.replace(new RegExp(escapeRegExp(from), "g"), to);
+  }
+  return text;
+}
+
+function applyAliasesToHtml(html: string, context: SyncContext): string {
+  if (!context.project.sync?.aliases) return html;
+  // Rewrite HTML text nodes only, so href/src URLs keep pointing at the repo.
+  return html.replace(/(^|>)([^<]*)(<|$)/g, (_, open: string, text: string, close: string) =>
+    `${open}${applyAliases(text, context)}${close}`
+  );
+}
+
+function applyAliasesDeep<T>(value: T, context: SyncContext): T {
+  if (!context.project.sync?.aliases) return value;
+  if (typeof value === "string") return applyAliases(value, context) as unknown as T;
+  if (Array.isArray(value)) {
+    return value.map((item) => applyAliasesDeep(item, context)) as unknown as T;
+  }
+  if (value && typeof value === "object") {
+    const output: Record<string, unknown> = {};
+    for (const [key, item] of Object.entries(value)) {
+      output[key] = key === "url" || key === "repo" ? item : applyAliasesDeep(item, context);
+    }
+    return output as T;
+  }
+  return value;
+}
 
 // ---------------------------------------------------------------------------
 // Git / GitHub access
@@ -540,7 +587,7 @@ function renderMarkdown(
 
   renderer.heading = function ({ tokens, depth }) {
     const text = this.parser.parseInline(tokens);
-    const plain = stripMarkdown(text);
+    const plain = applyAliases(stripMarkdown(text), context);
     let id = slugify(plain);
     const count = usedHeadingIds.get(id) ?? 0;
     usedHeadingIds.set(id, count + 1);
@@ -646,8 +693,13 @@ async function generateDocs(
   for (const doc of resolved) {
     const slug = docSlugs.get(doc.sourcePath);
     if (!slug) continue;
-    const title = docTitle(doc.markdown, doc.sourcePath);
+    const title = applyAliases(docTitle(doc.markdown, doc.sourcePath), context);
     const rendered = renderMarkdown(doc.markdown, context, doc.sourcePath, docSlugs);
+    const html = applyAliasesToHtml(rendered.html, context);
+    const headings = rendered.headings.map((heading) => ({
+      ...heading,
+      text: applyAliases(heading.text, context),
+    }));
     const contentHash = createHash("sha1")
       .update(doc.markdown.replace(/\r\n/g, "\n"))
       .digest("hex")
@@ -682,8 +734,8 @@ async function generateDocs(
     };
     writeJson(join(docsDir, `${slug}.json`), {
       ...meta,
-      html: rendered.html,
-      headings: rendered.headings,
+      html,
+      headings,
     });
     index.push(meta);
   }
@@ -1046,7 +1098,7 @@ async function syncProject(filePath: string): Promise<boolean> {
   };
 
   const docs = await generateDocs(project.id, context, previous?.docs ?? []);
-  const progress = await buildProgress(context, previous?.progress);
+  const progress = applyAliasesDeep(await buildProgress(context, previous?.progress), context);
 
   writeJson(join(generatedDir, "index.json"), {
     id: project.id,

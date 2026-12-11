@@ -525,7 +525,8 @@ export default function ProjectProgress({ project }: { project: Project }) {
             {pushed
               ? t("progress.repositoryLastPushed", { date: pushed })
               : t("progress.repositoryActivity")}
-            {project.repo ? ` · ${project.repo}` : ""} · {t("progress.sourceNote")}
+            {" · "}
+            {t("progress.sourceNote")}
           </span>
           {project.github && (
             <a

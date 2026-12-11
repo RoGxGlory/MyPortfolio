@@ -1,9 +1,9 @@
 {
   "id": "lamplighter",
   "title": "Lamplighter",
-  "subtitle": "MinecraftDeWish",
+  "subtitle": "Voxel survival horror · Unreal Engine 5",
   "description": "A first-person voxel survival game where the Weeping Angels are the apex predator. Mine, craft and build — but every dark place is watching, and progress means controlling what you look at.",
-  "fullDescription": "Lamplighter (MinecraftDeWish) is a first-person voxel survival game set in a post-apocalyptic sandbox where the Weeping Angels are the dominant predator. The player mines, crafts, builds and automates exactly as they would in a block game — but every dark place is inhabited by creatures that can only move when nobody is looking at them. The game is not about fighting a stronger enemy: it is about managing attention. The player's gaze comes first, then the light they carry, then the light they install, then the machines that watch in their place. Progression is measured in how much of the world no longer needs to be looked at by a human being.",
+  "fullDescription": "Lamplighter is a first-person voxel survival game set in a post-apocalyptic sandbox where the Weeping Angels are the dominant predator. The player mines, crafts, builds and automates exactly as they would in a block game — but every dark place is inhabited by creatures that can only move when nobody is looking at them. The game is not about fighting a stronger enemy: it is about managing attention. The player's gaze comes first, then the light they carry, then the light they install, then the machines that watch in their place. Progression is measured in how much of the world no longer needs to be looked at by a human being.",
   "detailedFeatures": [
     "Observation-gated Weeping Angels that only move when unobserved and in darkness",
     "Infinite procedural voxel terrain with asynchronous chunk streaming and persisted player edits",
@@ -37,6 +37,9 @@
     "repo": "RoGxGlory/MinecraftDeWish",
     "localPath": "F:/Dev/MinecraftDeWish",
     "branch": "main",
+    "aliases": {
+      "MinecraftDeWish": "Lamplighter"
+    },
     "roadmap": "production/ROADMAP.md",
     "kanban": "production/KANBAN.md",
     "docs": [
@@ -104,9 +107,9 @@
   "detailLevel": "full",
   "translations": {
     "fr": {
-      "subtitle": "MinecraftDeWish",
+      "subtitle": "Survie horrifique voxel · Unreal Engine 5",
       "description": "Un jeu de survie voxel à la première personne où les Anges Pleureurs sont le prédateur ultime. Minez, craftz et construisez — mais chaque zone sombre vous observe, et progresser signifie contrôler ce que vous regardez.",
-      "fullDescription": "Lamplighter (MinecraftDeWish) est un jeu de survie voxel à la première personne situé dans un bac à sable post-apocalyptique où les Anges Pleureurs sont le prédateur dominant. Le joueur mine, craft, construit et automatise comme dans un jeu de blocs — mais chaque zone sombre est habitée par des créatures qui ne peuvent bouger que lorsque personne ne les regarde. Le jeu ne consiste pas à combattre un ennemi plus fort : il s'agit de gérer l'attention. Le regard du joueur vient d'abord, puis la lumière qu'il porte, puis celle qu'il installe, puis les machines qui veillent à sa place. La progression se mesure à la part du monde qui n'a plus besoin d'être surveillée par un être humain.",
+      "fullDescription": "Lamplighter est un jeu de survie voxel à la première personne situé dans un bac à sable post-apocalyptique où les Anges Pleureurs sont le prédateur dominant. Le joueur mine, craft, construit et automatise comme dans un jeu de blocs — mais chaque zone sombre est habitée par des créatures qui ne peuvent bouger que lorsque personne ne les regarde. Le jeu ne consiste pas à combattre un ennemi plus fort : il s'agit de gérer l'attention. Le regard du joueur vient d'abord, puis la lumière qu'il porte, puis celle qu'il installe, puis les machines qui veillent à sa place. La progression se mesure à la part du monde qui n'a plus besoin d'être surveillée par un être humain.",
       "detailedFeatures": [
         "Anges Pleureurs conditionnés par l'observation : ils ne bougent que lorsqu'ils ne sont pas regardés et que l'obscurité règne",
         "Terrain voxel procédural infini avec streaming asynchrone des chunks et persistance des modifications",

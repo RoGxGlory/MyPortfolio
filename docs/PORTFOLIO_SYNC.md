@@ -84,6 +84,7 @@ languages, so deep links return HTTP 200 instead of the GitHub Pages 404 fallbac
      "branch": "main",
      "roadmap": "production/ROADMAP.md",
      "kanban": "production/KANBAN.md",
+     "aliases": { "OldCodename": "Public Name" },
      "docs": [
        { "group": "Overview", "files": ["README.md"] },
        { "group": "Production", "files": ["production/ROADMAP.md", "production/KANBAN.md", "production/BACKLOG.md"] },
@@ -103,6 +104,7 @@ languages, so deep links return HTTP 200 instead of the GitHub Pages 404 fallbac
    | `docs` | no | Publish selected Markdown files. Defaults to `README.md`. |
    | `docs[].files` | — | Exact repository-relative paths. |
    | `docs[].glob` | — | Simple glob; works locally and through the GitHub tree API. |
+   | `aliases` | no | Display-only replacements (old codename → public name) in generated docs and progress text. Repository slugs and link URLs are left untouched. |
 
 3. **Add a cover image** to `public/ProjectsImages/` (1280×720 JPEG is ideal) and
    reference it as `ProjectsImages/MyProject.jpg` (no leading slash; `BASE_URL` is

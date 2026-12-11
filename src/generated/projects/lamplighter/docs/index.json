@@ -1,7 +1,7 @@
 [
   {
     "slug": "readme",
-    "title": "MinecraftDeWish",
+    "title": "Lamplighter",
     "group": "Overview",
     "sourcePath": "README.md",
     "updatedAt": "2026-12-09",
@@ -9,7 +9,7 @@
   },
   {
     "slug": "game-concept",
-    "title": "Game Concept — MinecraftDeWish",
+    "title": "Game Concept — Lamplighter",
     "group": "Overview",
     "sourcePath": "design/gdd/game-concept.md",
     "updatedAt": "2026-12-09",
@@ -361,7 +361,7 @@
   },
   {
     "slug": "technical-contract",
-    "title": "Technical Contract — MinecraftDeWish",
+    "title": "Technical Contract — Lamplighter",
     "group": "Architecture · ADR",
     "sourcePath": "Docs/technical-contract.md",
     "updatedAt": "2026-12-09",
@@ -569,7 +569,7 @@
   },
   {
     "slug": "systems-reference",
-    "title": "Systems Technical Reference — MinecraftDeWish",
+    "title": "Systems Technical Reference — Lamplighter",
     "group": "Systems Reference",
     "sourcePath": "Docs/SYSTEMS_REFERENCE.md",
     "updatedAt": "2026-12-09",
@@ -577,7 +577,7 @@
   },
   {
     "slug": "block-registry",
-    "title": "Block Registry — MinecraftDeWish",
+    "title": "Block Registry — Lamplighter",
     "group": "Systems Reference",
     "sourcePath": "Docs/BLOCK_REGISTRY.md",
     "updatedAt": "2026-11-09",
@@ -585,7 +585,7 @@
   },
   {
     "slug": "mob-registry",
-    "title": "Hostile Mob Registry — MinecraftDeWish",
+    "title": "Hostile Mob Registry — Lamplighter",
     "group": "Systems Reference",
     "sourcePath": "Docs/MOB_REGISTRY.md",
     "updatedAt": "2026-12-09",
@@ -593,7 +593,7 @@
   },
   {
     "slug": "tool-registry",
-    "title": "Tool & Baubles Equipment Registry — MinecraftDeWish",
+    "title": "Tool & Baubles Equipment Registry — Lamplighter",
     "group": "Systems Reference",
     "sourcePath": "Docs/TOOL_REGISTRY.md",
     "updatedAt": "2026-12-09",
@@ -601,7 +601,7 @@
   },
   {
     "slug": "art-bible",
-    "title": "Art Bible — LAMPLIGHTER (MinecraftDeWish)",
+    "title": "Art Bible — LAMPLIGHTER (Lamplighter)",
     "group": "Art & UI",
     "sourcePath": "Docs/art/art-bible.md",
     "updatedAt": "2026-11-12",
@@ -609,7 +609,7 @@
   },
   {
     "slug": "style-guide",
-    "title": "Visual Style Guide — LAMPLIGHTER (MinecraftDeWish)",
+    "title": "Visual Style Guide — LAMPLIGHTER (Lamplighter)",
     "group": "Art & UI",
     "sourcePath": "Docs/art/style-guide.md",
     "updatedAt": "2026-11-12",
@@ -625,7 +625,7 @@
   },
   {
     "slug": "release-v0-3-0-alpha",
-    "title": "🎮 MinecraftDeWish — v0.3.0-alpha Pre-Release",
+    "title": "🎮 Lamplighter — v0.3.0-alpha Pre-Release",
     "group": "Release Notes",
     "sourcePath": "RELEASE_v0.3.0-alpha.md",
     "updatedAt": "2026-12-09",
@@ -633,7 +633,7 @@
   },
   {
     "slug": "release-v0-2-0-alpha",
-    "title": "⛏️ MinecraftDeWish — v0.2.0-alpha Pre-Release",
+    "title": "⛏️ Lamplighter — v0.2.0-alpha Pre-Release",
     "group": "Release Notes",
     "sourcePath": "RELEASE_v0.2.0-alpha.md",
     "updatedAt": "2026-11-09",
@@ -641,7 +641,7 @@
   },
   {
     "slug": "pre-release",
-    "title": "⛏️ MinecraftDeWish — v0.1.0-alpha Pre-Release",
+    "title": "⛏️ Lamplighter — v0.1.0-alpha Pre-Release",
     "group": "Release Notes",
     "sourcePath": "PRE_RELEASE.md",
     "updatedAt": "2026-11-09",
