@@ -4,56 +4,56 @@
     "title": "Lamplighter",
     "group": "Overview",
     "sourcePath": "README.md",
-    "updatedAt": "2026-12-09",
-    "contentHash": "664b15af105d"
+    "updatedAt": "2026-12-11",
+    "contentHash": "76139e74863c"
   },
   {
     "slug": "game-concept",
     "title": "Game Concept — Lamplighter",
     "group": "Overview",
     "sourcePath": "design/gdd/game-concept.md",
-    "updatedAt": "2026-12-09",
-    "contentHash": "bb3c285f8430"
+    "updatedAt": "2026-12-11",
+    "contentHash": "dc4fba294434"
   },
   {
     "slug": "roadmap",
     "title": "LAMPLIGHTER Roadmap",
     "group": "Production",
     "sourcePath": "production/ROADMAP.md",
-    "updatedAt": "2026-12-09",
-    "contentHash": "ee7ec5366688"
+    "updatedAt": "2026-12-11",
+    "contentHash": "f99f7b90f285"
   },
   {
     "slug": "kanban",
     "title": "LAMPLIGHTER Kanban",
     "group": "Production",
     "sourcePath": "production/KANBAN.md",
-    "updatedAt": "2026-12-09",
-    "contentHash": "d981ef2b7c12"
+    "updatedAt": "2026-12-11",
+    "contentHash": "c4f34f11aa9f"
   },
   {
     "slug": "backlog",
     "title": "LAMPLIGHTER Backlog",
     "group": "Production",
     "sourcePath": "production/BACKLOG.md",
-    "updatedAt": "2026-12-09",
-    "contentHash": "effc055a7a53"
+    "updatedAt": "2026-12-11",
+    "contentHash": "dbaaaf982c7f"
   },
   {
     "slug": "risk-register",
     "title": "Risk Register — LAMPLIGHTER Visual Overhaul",
     "group": "Production",
     "sourcePath": "production/risk-register.md",
-    "updatedAt": "2026-12-09",
-    "contentHash": "4778cf96bd5b"
+    "updatedAt": "2026-12-11",
+    "contentHash": "f03fce903a32"
   },
   {
     "slug": "angels",
     "title": "GDD — Weeping Angels",
     "group": "Design · GDD",
     "sourcePath": "design/gdd/angels.md",
-    "updatedAt": "2026-12-09",
-    "contentHash": "e02920d6e79e"
+    "updatedAt": "2026-12-11",
+    "contentHash": "4d9476d787c4"
   },
   {
     "slug": "audio-system",
@@ -68,16 +68,16 @@
     "title": "GDD — Baubles Equipment System",
     "group": "Design · GDD",
     "sourcePath": "design/gdd/baubles-equipment.md",
-    "updatedAt": "2026-11-11",
-    "contentHash": "60deaa59ddd3"
+    "updatedAt": "2026-12-11",
+    "contentHash": "6c0aa10ed608"
   },
   {
     "slug": "block-interaction",
     "title": "GDD — Block Interaction (Mining, Placement, Interaction)",
     "group": "Design · GDD",
     "sourcePath": "design/gdd/block-interaction.md",
-    "updatedAt": "2026-11-11",
-    "contentHash": "50b8d804a458"
+    "updatedAt": "2026-12-11",
+    "contentHash": "42d30e9674d9"
   },
   {
     "slug": "block-placement",
@@ -92,56 +92,56 @@
     "title": "Camera System — GDD",
     "group": "Design · GDD",
     "sourcePath": "design/gdd/camera-system.md",
-    "updatedAt": "2026-11-11",
-    "contentHash": "fe61ef93f166"
+    "updatedAt": "2026-12-11",
+    "contentHash": "ca097133c95e"
   },
   {
     "slug": "cave-generation",
     "title": "GDD — Cave Generation (Underground Network)",
     "group": "Design · GDD",
     "sourcePath": "design/gdd/cave-generation.md",
-    "updatedAt": "2026-11-11",
-    "contentHash": "68a089c65eb5"
+    "updatedAt": "2026-12-11",
+    "contentHash": "409606250dfe"
   },
   {
     "slug": "crafting-furnace",
     "title": "GDD - Crafting Table & Furnace",
     "group": "Design · GDD",
     "sourcePath": "design/gdd/crafting-furnace.md",
-    "updatedAt": "2026-12-09",
-    "contentHash": "87a685d450df"
+    "updatedAt": "2026-12-11",
+    "contentHash": "da3404d0356d"
   },
   {
     "slug": "crafting-smelting",
     "title": "GDD — Crafting & Smelting",
     "group": "Design · GDD",
     "sourcePath": "design/gdd/crafting-smelting.md",
-    "updatedAt": "2026-11-11",
-    "contentHash": "4ede14cfcd18"
+    "updatedAt": "2026-12-11",
+    "contentHash": "6c131f7772f7"
   },
   {
     "slug": "day-night-cycle",
     "title": "GDD — Day/Night Cycle",
     "group": "Design · GDD",
     "sourcePath": "design/gdd/day-night-cycle.md",
-    "updatedAt": "2026-12-09",
-    "contentHash": "237f27030850"
+    "updatedAt": "2026-12-11",
+    "contentHash": "538229075a15"
   },
   {
     "slug": "inventory-quickslots",
     "title": "GDD — Inventory & Quick Slots",
     "group": "Design · GDD",
     "sourcePath": "design/gdd/inventory-quickslots.md",
-    "updatedAt": "2026-11-11",
-    "contentHash": "fe88cc64a676"
+    "updatedAt": "2026-12-11",
+    "contentHash": "30840994e7da"
   },
   {
     "slug": "items-loot",
     "title": "GDD — Items & Loot",
     "group": "Design · GDD",
     "sourcePath": "design/gdd/items-loot.md",
-    "updatedAt": "2026-11-11",
-    "contentHash": "7cadbdc23795"
+    "updatedAt": "2026-12-11",
+    "contentHash": "cbfb369b9030"
   },
   {
     "slug": "items",
@@ -164,16 +164,16 @@
     "title": "GDD — Lighting & Power (Light Sources, Light Level, Sodium)",
     "group": "Design · GDD",
     "sourcePath": "design/gdd/lighting-power.md",
-    "updatedAt": "2026-11-11",
-    "contentHash": "6baafef21f39"
+    "updatedAt": "2026-12-11",
+    "contentHash": "26b9f7aa974c"
   },
   {
     "slug": "mob-ai",
     "title": "Mob AI — Goals, Memory, and Sensors",
     "group": "Design · GDD",
     "sourcePath": "design/gdd/mob-ai.md",
-    "updatedAt": "2026-12-07",
-    "contentHash": "ac50764295d7"
+    "updatedAt": "2026-12-11",
+    "contentHash": "ebbfff3e4f5d"
   },
   {
     "slug": "mob-creeper",
@@ -188,24 +188,24 @@
     "title": "GDD — Mob: Eye Elemental",
     "group": "Design · GDD",
     "sourcePath": "design/gdd/mob-eye-elemental.md",
-    "updatedAt": "2026-12-09",
-    "contentHash": "d688c2ccccee"
+    "updatedAt": "2026-12-11",
+    "contentHash": "0c6364f0b000"
   },
   {
     "slug": "mob-navigation",
     "title": "Mob Navigation",
     "group": "Design · GDD",
     "sourcePath": "design/gdd/mob-navigation.md",
-    "updatedAt": "2026-12-07",
-    "contentHash": "2271ca4c357d"
+    "updatedAt": "2026-12-11",
+    "contentHash": "d6b0fbd10311"
   },
   {
     "slug": "mob-rock-elemental",
     "title": "GDD — Mob: Rock Elemental",
     "group": "Design · GDD",
     "sourcePath": "design/gdd/mob-rock-elemental.md",
-    "updatedAt": "2026-12-09",
-    "contentHash": "f17aec6a13b8"
+    "updatedAt": "2026-12-11",
+    "contentHash": "123056375124"
   },
   {
     "slug": "mob-skeleton",
@@ -244,8 +244,8 @@
     "title": "Natural Spawning",
     "group": "Design · GDD",
     "sourcePath": "design/gdd/natural-spawning.md",
-    "updatedAt": "2026-12-09",
-    "contentHash": "4e6540be0a40"
+    "updatedAt": "2026-12-11",
+    "contentHash": "c22cef1d0175"
   },
   {
     "slug": "npc-colony",
@@ -284,8 +284,8 @@
     "title": "GDD — Save & Load",
     "group": "Design · GDD",
     "sourcePath": "design/gdd/save-load.md",
-    "updatedAt": "2026-11-11",
-    "contentHash": "11864f844600"
+    "updatedAt": "2026-12-11",
+    "contentHash": "0cb017f8e674"
   },
   {
     "slug": "voxel-chunk-pipeline",
@@ -300,8 +300,8 @@
     "title": "GDD — Weapons & Tools",
     "group": "Design · GDD",
     "sourcePath": "design/gdd/weapons-tools.md",
-    "updatedAt": "2026-12-09",
-    "contentHash": "69639db70294"
+    "updatedAt": "2026-12-11",
+    "contentHash": "bcbc9735758e"
   },
   {
     "slug": "weather-system",
@@ -324,16 +324,16 @@
     "title": "GDD — World Generation (Voxel)",
     "group": "Design · GDD",
     "sourcePath": "design/gdd/world-generation.md",
-    "updatedAt": "2026-11-11",
-    "contentHash": "153d84e0684c"
+    "updatedAt": "2026-12-11",
+    "contentHash": "0725929ea6b3"
   },
   {
     "slug": "architecture-readme",
     "title": "Architecture Decision Records",
     "group": "Architecture · ADR",
     "sourcePath": "Docs/architecture/README.md",
-    "updatedAt": "2026-12-09",
-    "contentHash": "27a3a8466220"
+    "updatedAt": "2026-12-11",
+    "contentHash": "9a8fb46b3186"
   },
   {
     "slug": "minecraft-gap-register",
@@ -348,24 +348,24 @@
     "title": "Minecraft Reference Porting Plan",
     "group": "Architecture · ADR",
     "sourcePath": "Docs/architecture/minecraft-reference-porting-plan.md",
-    "updatedAt": "2026-12-09",
-    "contentHash": "96a67288398e"
+    "updatedAt": "2026-12-11",
+    "contentHash": "af5950a5e087"
   },
   {
     "slug": "voxel-performance-plan",
     "title": "Voxel World Performance Plan",
     "group": "Architecture · ADR",
     "sourcePath": "Docs/architecture/voxel-performance-plan.md",
-    "updatedAt": "2026-11-09",
-    "contentHash": "216a418f7a4e"
+    "updatedAt": "2026-12-11",
+    "contentHash": "55bbd9b75f62"
   },
   {
     "slug": "technical-contract",
     "title": "Technical Contract — Lamplighter",
     "group": "Architecture · ADR",
     "sourcePath": "Docs/technical-contract.md",
-    "updatedAt": "2026-12-09",
-    "contentHash": "23dbf69ecc00"
+    "updatedAt": "2026-12-11",
+    "contentHash": "7460b2828657"
   },
   {
     "slug": "adr-0001-lumen-mandatory",
@@ -380,16 +380,16 @@
     "title": "ADR-0002: Generated Voxel Writes Are Not Player Edits",
     "group": "Architecture · ADR",
     "sourcePath": "Docs/architecture/adr-0002-generated-vs-player-voxel-writes.md",
-    "updatedAt": "2026-11-09",
-    "contentHash": "8dfead7ec376"
+    "updatedAt": "2026-12-11",
+    "contentHash": "fcb65695b2db"
   },
   {
     "slug": "adr-0003-block-crack-overlay-driver",
     "title": "ADR-0003: Block Crack Overlay Is Driven by the Blueprint Mining Timer",
     "group": "Architecture · ADR",
     "sourcePath": "Docs/architecture/adr-0003-block-crack-overlay-driver.md",
-    "updatedAt": "2026-11-10",
-    "contentHash": "72b46b4ec20c"
+    "updatedAt": "2026-12-11",
+    "contentHash": "8ddcd3b7c240"
   },
   {
     "slug": "adr-0004-render-policy",
@@ -508,143 +508,143 @@
     "title": "ADR-0018: First-Person Viewmodel and Tool Equipment System",
     "group": "Architecture · ADR",
     "sourcePath": "Docs/architecture/adr-0018-viewmodel-system.md",
-    "updatedAt": "2026-11-11",
-    "contentHash": "03d2ba61842e"
+    "updatedAt": "2026-12-11",
+    "contentHash": "530be75c2e1e"
   },
   {
     "slug": "adr-0019-mob-blueprint-architecture",
     "title": "ADR-0019: Mob Blueprint Architecture — C++ Base, Blueprint Content, StateTree Decisions",
     "group": "Architecture · ADR",
     "sourcePath": "Docs/architecture/adr-0019-mob-blueprint-architecture.md",
-    "updatedAt": "2026-12-09",
-    "contentHash": "03144dd79f80"
+    "updatedAt": "2026-12-11",
+    "contentHash": "ff2fd1ed5957"
   },
   {
     "slug": "adr-0020-deterministic-multicore-simulation",
     "title": "ADR-0020: Deterministic multicore simulation",
     "group": "Architecture · ADR",
     "sourcePath": "Docs/architecture/adr-0020-deterministic-multicore-simulation.md",
-    "updatedAt": "2026-12-08",
-    "contentHash": "e260c8306533"
+    "updatedAt": "2026-12-11",
+    "contentHash": "3a8288e6d589"
   },
   {
     "slug": "adr-0021-weeping-angel-component",
     "title": "ADR-0021: Weeping Angel behavior component",
     "group": "Architecture · ADR",
     "sourcePath": "Docs/architecture/adr-0021-weeping-angel-component.md",
-    "updatedAt": "2026-12-09",
-    "contentHash": "9397911daf5e"
+    "updatedAt": "2026-12-11",
+    "contentHash": "62d898dbff48"
   },
   {
     "slug": "adr-0022-entity-records-activation",
     "title": "ADR-0022: Entity records and chunk activation",
     "group": "Architecture · ADR",
     "sourcePath": "Docs/architecture/adr-0022-entity-records-activation.md",
-    "updatedAt": "2026-12-09",
-    "contentHash": "83ba1c454bc3"
+    "updatedAt": "2026-12-11",
+    "contentHash": "4641c0e478bc"
   },
   {
     "slug": "adr-0023-gas-character-stats",
     "title": "ADR-0023: GAS-based character stats and damage",
     "group": "Architecture · ADR",
     "sourcePath": "Docs/architecture/adr-0023-gas-character-stats.md",
-    "updatedAt": "2026-12-09",
-    "contentHash": "a93ded7c2800"
+    "updatedAt": "2026-12-11",
+    "contentHash": "7d621d535301"
   },
   {
     "slug": "adr-0024-celestial-vault-sky",
     "title": "ADR-0024: Celestial Vault as the sky and time-of-day authority",
     "group": "Architecture · ADR",
     "sourcePath": "Docs/architecture/adr-0024-celestial-vault-sky.md",
-    "updatedAt": "2026-12-09",
-    "contentHash": "14ae2e38559e"
+    "updatedAt": "2026-12-11",
+    "contentHash": "c1adc1d2033d"
   },
   {
     "slug": "adr-0025-mob-persistence-soft-despawn",
     "title": "ADR-0025: Mob persistence and Minecraft-style soft despawn",
     "group": "Architecture · ADR",
     "sourcePath": "Docs/architecture/adr-0025-mob-persistence-soft-despawn.md",
-    "updatedAt": "2026-12-09",
-    "contentHash": "a6281b054589"
+    "updatedAt": "2026-12-11",
+    "contentHash": "b8243c7f2745"
   },
   {
     "slug": "systems-reference",
     "title": "Systems Technical Reference — Lamplighter",
     "group": "Systems Reference",
     "sourcePath": "Docs/SYSTEMS_REFERENCE.md",
-    "updatedAt": "2026-12-09",
-    "contentHash": "3b4c89bbc366"
+    "updatedAt": "2026-12-11",
+    "contentHash": "7bb21e4fc3f9"
   },
   {
     "slug": "block-registry",
     "title": "Block Registry — Lamplighter",
     "group": "Systems Reference",
     "sourcePath": "Docs/BLOCK_REGISTRY.md",
-    "updatedAt": "2026-11-09",
-    "contentHash": "a9458092bab0"
+    "updatedAt": "2026-12-11",
+    "contentHash": "f481a31a5b37"
   },
   {
     "slug": "mob-registry",
     "title": "Hostile Mob Registry — Lamplighter",
     "group": "Systems Reference",
     "sourcePath": "Docs/MOB_REGISTRY.md",
-    "updatedAt": "2026-12-09",
-    "contentHash": "1202ea2ec10b"
+    "updatedAt": "2026-12-11",
+    "contentHash": "ee0fc525f446"
   },
   {
     "slug": "tool-registry",
     "title": "Tool & Baubles Equipment Registry — Lamplighter",
     "group": "Systems Reference",
     "sourcePath": "Docs/TOOL_REGISTRY.md",
-    "updatedAt": "2026-12-09",
-    "contentHash": "e7dd13afb1f9"
+    "updatedAt": "2026-12-11",
+    "contentHash": "a92e343e2f7c"
   },
   {
     "slug": "art-bible",
     "title": "Art Bible — LAMPLIGHTER (Lamplighter)",
     "group": "Art & UI",
     "sourcePath": "Docs/art/art-bible.md",
-    "updatedAt": "2026-11-12",
-    "contentHash": "7501cfea7ac4"
+    "updatedAt": "2026-12-11",
+    "contentHash": "ed8c8bf386b1"
   },
   {
     "slug": "style-guide",
     "title": "Visual Style Guide — LAMPLIGHTER (Lamplighter)",
     "group": "Art & UI",
     "sourcePath": "Docs/art/style-guide.md",
-    "updatedAt": "2026-11-12",
-    "contentHash": "a642e22ba2bd"
+    "updatedAt": "2026-12-11",
+    "contentHash": "2e41e4afa179"
   },
   {
     "slug": "ui-direction",
     "title": "UI Direction — LAMPLIGHTER",
     "group": "Art & UI",
     "sourcePath": "design/ui/ui-direction.md",
-    "updatedAt": "2026-11-10",
-    "contentHash": "26ff2c3f2624"
+    "updatedAt": "2026-12-11",
+    "contentHash": "50eefbd82dca"
   },
   {
     "slug": "release-v0-3-0-alpha",
     "title": "🎮 Lamplighter — v0.3.0-alpha Pre-Release",
     "group": "Release Notes",
     "sourcePath": "RELEASE_v0.3.0-alpha.md",
-    "updatedAt": "2026-12-09",
-    "contentHash": "3180a257038a"
+    "updatedAt": "2026-12-11",
+    "contentHash": "a738bdfd3ad9"
   },
   {
     "slug": "release-v0-2-0-alpha",
     "title": "⛏️ Lamplighter — v0.2.0-alpha Pre-Release",
     "group": "Release Notes",
     "sourcePath": "RELEASE_v0.2.0-alpha.md",
-    "updatedAt": "2026-11-09",
-    "contentHash": "a20fbe5f23f7"
+    "updatedAt": "2026-12-11",
+    "contentHash": "a7e2c99e6249"
   },
   {
     "slug": "pre-release",
     "title": "⛏️ Lamplighter — v0.1.0-alpha Pre-Release",
     "group": "Release Notes",
     "sourcePath": "PRE_RELEASE.md",
-    "updatedAt": "2026-11-09",
-    "contentHash": "8f5dcfa77099"
+    "updatedAt": "2026-12-11",
+    "contentHash": "ce379d4480ef"
   }
 ]
