@@ -1,0 +1,51 @@
+{
+  "slug": "adr-0015-greedy-meshing-baked-ao",
+  "title": "ADR-0015: Greedy meshing with baked ambient occlusion",
+  "group": "Architecture · ADR",
+  "sourcePath": "Docs/architecture/adr-0015-greedy-meshing-baked-ao.md",
+  "updatedAt": "2026-11-11",
+  "contentHash": "2a280f1b5329",
+  "html": "<h2 id=\"status\">Status</h2>\n<p>Proposed</p>\n<h2 id=\"date\">Date</h2>\n<p>2026-11-11</p>\n<h2 id=\"context\">Context</h2>\n<p>Lot 3 requires greedy meshing (merging adjacent faces of the same type into larger\nquads) and baked ambient occlusion (per-vertex AO from neighbour solids).</p>\n<h3 id=\"problem-statement\">Problem Statement</h3>\n<p>Current meshing generates 6 faces per block, each as a 4-vertex quad (2 triangles).\nA 16×16×64 chunk with 50% solid blocks = ~8192 faces = ~16384 triangles.\nGreedy meshing can reduce this by 50–80% by merging coplanar faces of the same\nblock type.</p>\n<h3 id=\"decision\">Decision</h3>\n<ol>\n<li><p><strong>Greedy meshing algorithm</strong>: For each axis direction, sweep through the chunk\nand merge maximal rectangles of identical block faces. Standard voxel greedy\nmeshing (Mikola Lysenko approach).</p>\n</li>\n<li><p><strong>Baked AO</strong>: Per-vertex AO computed from the 3 blocks adjacent to each vertex.\nStored in VertexColor.A (currently unused). Range: 0.25 (3 solid neighbours) to\n1.0 (0 solid neighbours).</p>\n</li>\n<li><p><strong>No tangents</strong>: Tangent computed in shader from screen-space derivatives or\nprecomputed in a separate buffer. Saves 12 bytes/vertex.</p>\n</li>\n<li><p><strong>AO in material</strong>: M_Global samples VertexColor.A as a multiplier on the\nfinal base color (darkening). Requires material update.</p>\n</li>\n</ol>\n<h3 id=\"implementation-notes\">Implementation Notes</h3>\n<ul>\n<li><code>AChunkActor::GenerateMeshData</code> will be rewritten to use greedy quads.</li>\n<li>AO calculation is already partially implemented in <code>AddFace</code> (stores in\nVertexColor.A).</li>\n<li>Greedy meshing requires grouping faces by (block type, texture slice, face\ndirection) and merging along 2 axes.</li>\n</ul>\n<h3 id=\"consequences\">Consequences</h3>\n<ul>\n<li>Triangles: −50 to −80%.</li>\n<li>Mesh build time: +20–50% (greedy is more expensive per chunk but fewer\ntriangles to upload).</li>\n<li>Risk: Medium. Greedy meshing changes UV mapping (larger quads need tiled UVs).</li>\n</ul>\n<h3 id=\"validation-criteria\">Validation Criteria</h3>\n<ul>\n<li>Triangle count reduction measured via <code>stat scenerendering</code>.</li>\n<li>Visual correctness: no missing faces, no z-fighting, UVs tile correctly.</li>\n<li>AO visible in renders (corner darkening).</li>\n</ul>\n",
+  "headings": [
+    {
+      "id": "status",
+      "text": "Status",
+      "level": 2
+    },
+    {
+      "id": "date",
+      "text": "Date",
+      "level": 2
+    },
+    {
+      "id": "context",
+      "text": "Context",
+      "level": 2
+    },
+    {
+      "id": "problem-statement",
+      "text": "Problem Statement",
+      "level": 3
+    },
+    {
+      "id": "decision",
+      "text": "Decision",
+      "level": 3
+    },
+    {
+      "id": "implementation-notes",
+      "text": "Implementation Notes",
+      "level": 3
+    },
+    {
+      "id": "consequences",
+      "text": "Consequences",
+      "level": 3
+    },
+    {
+      "id": "validation-criteria",
+      "text": "Validation Criteria",
+      "level": 3
+    }
+  ]
+}

@@ -1,0 +1,122 @@
+{
+  "id": "the-iron-curtain",
+  "repo": "RoGxGlory/TheIronCurtain",
+  "syncedAt": "2026-12-11T13:20:10.573Z",
+  "source": "github",
+  "progress": {
+    "syncedAt": "2026-12-11T13:20:10.573Z",
+    "source": "github",
+    "branch": "main",
+    "activity": {
+      "commits": [
+        {
+          "hash": "d218f95",
+          "date": "2025-05-28",
+          "message": "Commit",
+          "url": "https://github.com/RoGxGlory/TheIronCurtain/commit/d218f959559010b866b983d27270f09c09cba5e3"
+        },
+        {
+          "hash": "5e2c045",
+          "date": "2025-05-28",
+          "message": "Last Update ( really )",
+          "url": "https://github.com/RoGxGlory/TheIronCurtain/commit/5e2c0459db33fd367445df336e27e762d6236004"
+        },
+        {
+          "hash": "6f377ab",
+          "date": "2025-05-28",
+          "message": "LastUpdate",
+          "url": "https://github.com/RoGxGlory/TheIronCurtain/commit/6f377ab0f3a31881b863cf6cad80a512416e9124"
+        },
+        {
+          "hash": "7fa96b3",
+          "date": "2025-05-27",
+          "message": "AI Navmesh Fix + AI Boss",
+          "url": "https://github.com/RoGxGlory/TheIronCurtain/commit/7fa96b344662c569631ff4720f89390618a0bb4b"
+        },
+        {
+          "hash": "2daf3a0",
+          "date": "2025-05-27",
+          "message": "nav mesh fix (WIP)",
+          "url": "https://github.com/RoGxGlory/TheIronCurtain/commit/2daf3a07d124f224be186af6ae70e2d842fae9b2"
+        },
+        {
+          "hash": "6e26222",
+          "date": "2025-05-27",
+          "message": "Teleporter + Small Project Clean",
+          "url": "https://github.com/RoGxGlory/TheIronCurtain/commit/6e262223a98a49818e240f2d76721b63daad54a4"
+        },
+        {
+          "hash": "f5ffc7f",
+          "date": "2025-05-27",
+          "message": "prompt modif",
+          "url": "https://github.com/RoGxGlory/TheIronCurtain/commit/f5ffc7fb4b5df405d38efcf4f87fffd580078b84"
+        },
+        {
+          "hash": "2a12dc0",
+          "date": "2025-05-27",
+          "message": "Finish phase 1",
+          "url": "https://github.com/RoGxGlory/TheIronCurtain/commit/2a12dc0a5eaf0ebc1d3edd55099ee9298f31dae9"
+        },
+        {
+          "hash": "c47577e",
+          "date": "2025-05-27",
+          "message": "Map change",
+          "url": "https://github.com/RoGxGlory/TheIronCurtain/commit/c47577ec8956de0194615589c2958a26995f4a85"
+        },
+        {
+          "hash": "649129a",
+          "date": "2025-05-27",
+          "message": "Merge branch 'main' of https://github.com/RoGxGlory/PFA2ndYear",
+          "url": "https://github.com/RoGxGlory/TheIronCurtain/commit/649129a0515b48affe7f9a1eb4b9f70486da5d13"
+        },
+        {
+          "hash": "7b711db",
+          "date": "2025-05-27",
+          "message": "Massive overhaul",
+          "url": "https://github.com/RoGxGlory/TheIronCurtain/commit/7b711db853fc32564d1818e58eba34987da28b0f"
+        },
+        {
+          "hash": "006ce13",
+          "date": "2025-05-27",
+          "message": "je sais pas",
+          "url": "https://github.com/RoGxGlory/TheIronCurtain/commit/006ce139242ce7ced6c02da7d118ef2e7dc695e2"
+        }
+      ],
+      "lastCommit": {
+        "hash": "d218f95",
+        "date": "2025-05-28",
+        "message": "Commit",
+        "url": "https://github.com/RoGxGlory/TheIronCurtain/commit/d218f959559010b866b983d27270f09c09cba5e3"
+      },
+      "releases": [],
+      "stars": 1,
+      "forks": 0,
+      "openIssues": 0,
+      "pushedAt": "2025-05-28T10:49:37Z",
+      "languages": [
+        {
+          "name": "C++",
+          "percent": 98.6
+        },
+        {
+          "name": "C#",
+          "percent": 1.1
+        },
+        {
+          "name": "C",
+          "percent": 0.3
+        }
+      ]
+    }
+  },
+  "docs": [
+    {
+      "slug": "readme",
+      "title": "PFA2ndYear",
+      "group": "Overview",
+      "sourcePath": "README.md",
+      "updatedAt": "2025-05-28",
+      "contentHash": "6c6ba3aa46c0"
+    }
+  ]
+}

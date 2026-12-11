@@ -1,0 +1,111 @@
+{
+  "slug": "mob-skeleton",
+  "title": "GDD — Mob: Skeleton",
+  "group": "Design · GDD",
+  "sourcePath": "design/gdd/mob-skeleton.md",
+  "updatedAt": "2026-12-09",
+  "contentHash": "d9c0fd9485fb",
+  "html": "<blockquote>\n<p><strong>Superseded 2026-12-09.</strong> The Skeleton is no longer part of the natural-spawn ecology.\nIts replacement is the Eye Elemental: <code>design/gdd/mob-eye-elemental.md</code>.</p>\n</blockquote>\n<table>\n<thead>\n<tr>\n<th>Field</th>\n<th>Value</th>\n</tr>\n</thead>\n<tbody><tr>\n<td>Status</td>\n<td>Superseded (2026-12-09)</td>\n</tr>\n<tr>\n<td>System owner</td>\n<td>game-designer / ai-programmer</td>\n</tr>\n<tr>\n<td>Related</td>\n<td><code>Docs/MOB_REGISTRY.md</code>, <code>Docs/SYSTEMS_REFERENCE.md</code> §10–11, <code>design/gdd/items.md</code> §3.7, <code>design/gdd/weather-system.md</code> §3.4, <code>design/art/art-direction.md</code> §5</td>\n</tr>\n<tr>\n<td>Source of truth for code</td>\n<td><code>AMobCharacter</code>, <code>UMobSpawnerSystem</code>, <code>EMobType::Skeleton</code></td>\n</tr>\n</tbody></table>\n<hr>\n<h2 id=\"1-overview\">1. Overview</h2>\n<p>The Skeleton is the game&#39;s ranged undead marksman: a stained, half-dressed bone\ncreature that engages the player at distance with projectiles rather than melee.\nIt shares the Zombie&#39;s sunlight vulnerability and 20 HP but trades melee damage\nfor a longer engagement range (15 m) and a slower fire rate (2.0 s). Its role is\nto <strong>punish open-ground movement</strong> and to make the player value cover, terrain and\nlighting: a Skeleton on a hill at night can pin a player who would otherwise walk\npast a Zombie. Skeletons drop Bone (and occasionally String), award 5 XP, and burn\nin sunlight.</p>\n<h2 id=\"2-player-fantasy\">2. Player Fantasy</h2>\n<blockquote>\n<p><em>&quot;It does not chase you. It waits for you to step into the open.&quot;</em></p>\n</blockquote>\n<p>The player should feel that the Skeleton is <strong>a tactical threat, not a brute</strong>.\nWhere the Zombie is a wall of flesh to be cut down, the Skeleton is a problem to\nbe solved: break line of sight, close the distance, or take cover. The fantasy is\nthe <strong>sniper duel in the dark</strong> — the player learns to read terrain, use blocks as\ncover, and time their approach. A Skeleton that the player never sees (only hears\nthe twang) is working as intended.</p>\n<h2 id=\"3-detailed-rules\">3. Detailed Rules</h2>\n<h3 id=\"3-1-identity-and-stats\">3.1 Identity and stats</h3>\n<table>\n<thead>\n<tr>\n<th>Stat</th>\n<th>Value</th>\n<th>Notes</th>\n</tr>\n</thead>\n<tbody><tr>\n<td>Health</td>\n<td>20 HP (10 hearts)</td>\n<td>Same as Zombie/Creeper</td>\n</tr>\n<tr>\n<td>Attack damage</td>\n<td>4 HP (2.0 hearts) per projectile</td>\n<td>Ranged; higher per-hit than Zombie (3)</td>\n</tr>\n<tr>\n<td>Movement speed</td>\n<td>250 cm/s</td>\n<td>Faster than Zombie (230), slower than Spider (300)</td>\n</tr>\n<tr>\n<td>Detection range</td>\n<td>40 m (4000 cm)</td>\n<td>Longest of the humanoid mobs — it sees you first</td>\n</tr>\n<tr>\n<td>Attack range</td>\n<td>15 m (1500 cm)</td>\n<td>Ranged engagement distance</td>\n</tr>\n<tr>\n<td>Attack cooldown</td>\n<td>2.0 s</td>\n<td>One shot every 2 seconds</td>\n</tr>\n<tr>\n<td>Minimum range</td>\n<td>3 m (300 cm)</td>\n<td>Below this, the Skeleton backs away to re-establish range</td>\n</tr>\n<tr>\n<td>Projectile speed</td>\n<td>25 m/s (2500 cm/s)</td>\n<td>Arrow-equivalent; travels in a slight arc</td>\n</tr>\n<tr>\n<td>Capsule</td>\n<td>Standard humanoid (<code>SK_Mob_Base</code> 6-bone rig)</td>\n<td>—</td>\n</tr>\n<tr>\n<td><code>bBurnsInSunlight</code></td>\n<td><code>true</code></td>\n<td>Ignites and loses 1 HP/s in open sky during daytime</td>\n</tr>\n<tr>\n<td><code>bCanClimbWalls</code></td>\n<td><code>false</code></td>\n<td>—</td>\n</tr>\n<tr>\n<td><code>bExplodes</code></td>\n<td><code>false</code></td>\n<td>—</td>\n</tr>\n</tbody></table>\n<h3 id=\"3-2-spawn-rules\">3.2 Spawn rules</h3>\n<p>Same spawner as all hostile mobs (<code>UMobSpawnerSystem</code>):</p>\n<ul>\n<li><strong>Light level:</strong> spawn only where <code>CalculateLightLevel &lt; 7</code>.</li>\n<li><strong>Surface:</strong> valid solid surface.</li>\n<li><strong>Distance from player:</strong> between <code>MinSpawnDistance = 24 m</code> and <code>MaxSpawnDistance = 128 m</code>.</li>\n<li><strong>Time of day:</strong> night and dark interiors at any time.</li>\n<li><strong>Cap:</strong> shared <code>MaxMobCap = 20</code>.</li>\n<li><strong>Despawn:</strong> beyond 128 m.</li>\n</ul>\n<p>Skeletons have no special spawn preference (no &quot;high ground&quot; bias in v1), but\ntheir long detection range means a spawn on a hill is effectively a sniper.</p>\n<h3 id=\"3-3-ai-behavior\">3.3 AI behavior</h3>\n<pre><code>Idle → Wander\n     → Chase (player detected within DetectionRange)\n     → Strafe (within AttackRange, maintaining distance)\n     → Shoot (cooldown elapsed, line of sight clear)\n     → Retreat (player within MinimumRange)\n</code></pre>\n<ul>\n<li><strong>Idle / Wander:</strong> slow random walk; scans for targets.</li>\n<li><strong>Chase:</strong> move toward the player until within <code>AttackRange</code>, then transition to\nStrafe. If the player is beyond <code>AttackRange</code>, keep chasing.</li>\n<li><strong>Strafe:</strong> lateral movement while keeping the player in front; maintains a\npreferred distance of ~10–14 m. Tries to keep a block or terrain feature between\nitself and the player when possible (simple cover-seeking: move perpendicular to\nthe player&#39;s line of advance).</li>\n<li><strong>Shoot:</strong> when <code>AttackCooldown</code> has elapsed and line of sight to the player&#39;s\ntorso is clear, fire a projectile. The projectile travels at <code>ProjectileSpeed</code>\nwith a slight gravity arc.</li>\n<li><strong>Retreat:</strong> if the player closes to <code>MinimumRange</code> (3 m), the Skeleton backs\naway at <code>MovementSpeed</code> until range is re-established, firing while retreating.</li>\n<li><strong>Loss of target:</strong> if the player leaves <code>DetectionRange</code> for &gt; 5 s, return to\nWander. (Longer than the Zombie&#39;s 3 s — Skeletons are more patient.)</li>\n<li><strong>Sunlight burn:</strong> same as Zombie — 1 HP/s in open sky during daytime. Skeletons\ndo not seek shade actively; they continue to shoot while burning.</li>\n</ul>\n<h3 id=\"3-4-drops-and-xp\">3.4 Drops and XP</h3>\n<p>Per <code>design/gdd/items.md</code> §3.7:</p>\n<ul>\n<li><strong>Guaranteed:</strong> <code>Item.Bone × 1–2</code> (100 %).</li>\n<li><strong>Rolled:</strong> <code>Item.String</code> at 25 % chance (1 item).</li>\n<li><strong>Experience:</strong> 5 XP.</li>\n</ul>\n<h3 id=\"3-5-weather-effects\">3.5 Weather effects</h3>\n<table>\n<thead>\n<tr>\n<th>Weather</th>\n<th>Spawn rate mult.</th>\n<th>Aggression mult.</th>\n<th>Effect on Skeleton</th>\n</tr>\n</thead>\n<tbody><tr>\n<td>Clear</td>\n<td>1.0</td>\n<td>1.0</td>\n<td>Baseline; long sight lines favor Skeletons</td>\n</tr>\n<tr>\n<td>Overcast</td>\n<td>1.0</td>\n<td>1.0</td>\n<td>Baseline</td>\n</tr>\n<tr>\n<td>Rain</td>\n<td>0.7</td>\n<td>0.8</td>\n<td>Fewer spawns; projectiles slightly less accurate (wind)</td>\n</tr>\n<tr>\n<td>Fog</td>\n<td>1.3</td>\n<td>1.2</td>\n<td>More spawns; detection range reduced to 20 m (fog); still dangerous at close range</td>\n</tr>\n<tr>\n<td>Ash Storm</td>\n<td>1.5</td>\n<td>1.5</td>\n<td>Most dangerous; detection range reduced to 15 m but spawn surge</td>\n</tr>\n</tbody></table>\n<p><strong>Fog interaction:</strong> in Fog weather, the Skeleton&#39;s effective detection range is\nhalved (<code>40 m → 20 m</code>) because visibility is reduced. This is a partial\ncounterbalance to the spawn surge.</p>\n<h2 id=\"4-formulas\">4. Formulas</h2>\n<h3 id=\"4-1-time-to-kill-player-ranged-exchange\">4.1 Time to kill (player, ranged exchange)</h3>\n<p>Skeleton projectile damage = 4 HP. Player with a sword deals <code>SwordDamage</code> per hit\nat melee range. The Skeleton will not let the player close easily, so the\neffective exchange depends on terrain.</p>\n<pre><code>SkeletonTTK_player = SkeletonHealth / PlayerSwordDamage   (if player closes to melee)\nPlayerTTK_skeleton = PlayerHealth / (4 * ShotsLanded)     (ranged, player cannot easily retaliate)\n</code></pre>\n<h3 id=\"4-2-projectile-travel-time\">4.2 Projectile travel time</h3>\n<pre><code>TravelTime = Distance / ProjectileSpeed = d / 2500  (seconds, d in cm)\n</code></pre>\n<p>At max attack range (1500 cm): <code>TravelTime = 1500 / 2500 = 0.6 s</code>.</p>\n<h3 id=\"4-3-lead-prediction-simple\">4.3 Lead / prediction (simple)</h3>\n<p>The Skeleton aims at the player&#39;s current position plus a lead based on player\nvelocity:</p>\n<pre><code>AimPoint = PlayerPos + PlayerVelocity * (Distance / ProjectileSpeed)\n</code></pre>\n<p>No advanced prediction; this keeps the Skeleton beatable by changing direction.</p>\n<h3 id=\"4-4-detection\">4.4 Detection</h3>\n<pre><code>Detected = (Distance(Player, Skeleton) &lt;= EffectiveDetectionRange)\n         AND (LineOfSight(Player, Skeleton) == true)\n         AND (LightLevelAt(Skeleton) &lt; 7 OR IsNight)\n</code></pre>\n<p>where <code>EffectiveDetectionRange = DetectionRange * WeatherVisibilityFactor</code>\n(Clear/Overcast = 1.0, Rain = 0.9, Fog = 0.5, Ash Storm = 0.375).</p>\n<h3 id=\"4-5-sunlight-burn-time-to-death\">4.5 Sunlight burn time-to-death</h3>\n<pre><code>BurnTTD = 20 / 1 = 20 s   (same as Zombie)\n</code></pre>\n<h3 id=\"4-6-spawn-eligibility\">4.6 Spawn eligibility</h3>\n<p>Same as Zombie (§4.4 of mob-zombie.md), with the same weather multipliers.</p>\n<h3 id=\"4-7-xp-award\">4.7 XP award</h3>\n<pre><code>XP = 5\n</code></pre>\n<h2 id=\"5-edge-cases\">5. Edge Cases</h2>\n<ul>\n<li><strong>Skeleton on high ground:</strong> no special spawn bias, but a naturally spawned\nSkeleton on a hill is a severe threat. The player must use cover or close the\ndistance. This is intended.</li>\n<li><strong>Skeleton with no line of sight:</strong> does not fire; moves to re-establish LOS.\nWill not fire through solid blocks.</li>\n<li><strong>Skeleton at minimum range:</strong> retreats while firing. A player who sprints\ndirectly at a Skeleton will take 1–2 shots before closing to melee.</li>\n<li><strong>Skeleton in a 1-block-wide corridor:</strong> cannot strafe; fires in a straight\nline. The player can use the corridor as a kill funnel.</li>\n<li><strong>Skeleton and Zombie in the same fight:</strong> Skeleton pins the player at range\nwhile Zombie closes. This is the intended combined threat.</li>\n<li><strong>Skeleton dies from sunlight burn:</strong> still drops loot and XP.</li>\n<li><strong>Skeleton shot at a player behind a torch:</strong> torch is non-solid, so the shot\npasses through. The player is not protected by a torch.</li>\n<li><strong>Skeleton in fog:</strong> detection range halved; fires only when it can see the\nplayer. Spawn surge compensates.</li>\n<li><strong>Skeleton shot lands on a block:</strong> projectile is destroyed on impact with\nsolid terrain; no block damage.</li>\n<li><strong>Multiple Skeletons focusing one player:</strong> each fires independently on its own\ncooldown. No coordination in v1.</li>\n<li><strong>Weather transition during strafe:</strong> aggression multiplier lerps; strafe speed\nand fire rate adjust gradually.</li>\n</ul>\n<h2 id=\"6-dependencies\">6. Dependencies</h2>\n<table>\n<thead>\n<tr>\n<th>System</th>\n<th>Why</th>\n<th>Status</th>\n</tr>\n</thead>\n<tbody><tr>\n<td><code>UMobSpawnerSystem</code></td>\n<td>Spawn cycle, light level, despawn</td>\n<td>Implemented</td>\n</tr>\n<tr>\n<td><code>AMobCharacter</code></td>\n<td>Health, damage, sunlight burn, drops, XP</td>\n<td>Implemented</td>\n</tr>\n<tr>\n<td><code>UDayNightCycleSystem</code></td>\n<td>Day/night, weather multipliers</td>\n<td>Implemented</td>\n</tr>\n<tr>\n<td><code>UPlayerVitalSystem</code></td>\n<td>Damage application, death</td>\n<td>Implemented</td>\n</tr>\n<tr>\n<td><code>UBaublesSystem</code></td>\n<td>Sword damage (melee counter)</td>\n<td>Implemented</td>\n</tr>\n<tr>\n<td>Projectile system</td>\n<td>Arrow/bolt actor</td>\n<td><strong>Not implemented</strong> (placeholder melee in current code)</td>\n</tr>\n<tr>\n<td>Item layer (<code>design/gdd/items.md</code>)</td>\n<td>Bone, String drops</td>\n<td>Not implemented (block proxies today)</td>\n</tr>\n<tr>\n<td><code>AXPOrbPickup</code></td>\n<td>XP drop</td>\n<td>Implemented</td>\n</tr>\n<tr>\n<td><code>NavigationSystem</code></td>\n<td>Pathing, cover-seeking</td>\n<td>Implemented (basic)</td>\n</tr>\n</tbody></table>\n<h2 id=\"7-tuning-knobs\">7. Tuning Knobs</h2>\n<table>\n<thead>\n<tr>\n<th>Knob</th>\n<th>Default</th>\n<th>Range</th>\n<th>Effect</th>\n</tr>\n</thead>\n<tbody><tr>\n<td><code>Health</code></td>\n<td>20</td>\n<td>10–40</td>\n<td>Survivability</td>\n</tr>\n<tr>\n<td><code>AttackDamage</code></td>\n<td>4</td>\n<td>2–8</td>\n<td>Per-shot threat</td>\n</tr>\n<tr>\n<td><code>MovementSpeed</code></td>\n<td>250 cm/s</td>\n<td>150–400</td>\n<td>Chase/strafe speed</td>\n</tr>\n<tr>\n<td><code>DetectionRange</code></td>\n<td>4000 cm</td>\n<td>2000–6000</td>\n<td>How early the player is spotted</td>\n</tr>\n<tr>\n<td><code>AttackRange</code></td>\n<td>1500 cm</td>\n<td>800–2500</td>\n<td>Ranged engagement distance</td>\n</tr>\n<tr>\n<td><code>MinimumRange</code></td>\n<td>300 cm</td>\n<td>100–600</td>\n<td>Retreat trigger distance</td>\n</tr>\n<tr>\n<td><code>AttackCooldown</code></td>\n<td>2.0 s</td>\n<td>1.0–4.0</td>\n<td>Fire rate</td>\n</tr>\n<tr>\n<td><code>ProjectileSpeed</code></td>\n<td>2500 cm/s</td>\n<td>1500–4000</td>\n<td>Projectile travel speed</td>\n</tr>\n<tr>\n<td><code>ProjectileGravity</code></td>\n<td>0.5×</td>\n<td>0–1.0</td>\n<td>Arc steepness</td>\n</tr>\n<tr>\n<td><code>BurnRate</code></td>\n<td>1 HP/s</td>\n<td>0.5–2</td>\n<td>Sunlight lethality</td>\n</tr>\n<tr>\n<td><code>LightLevelThreshold</code></td>\n<td>7</td>\n<td>0–15</td>\n<td>Darkness required to spawn</td>\n</tr>\n<tr>\n<td><code>DetectionLossTimeout</code></td>\n<td>5.0 s</td>\n<td>2–10</td>\n<td>Patience before giving up</td>\n</tr>\n<tr>\n<td><code>BoneDropMin/Max</code></td>\n<td>1 / 2</td>\n<td>0–4</td>\n<td>Loot quantity</td>\n</tr>\n<tr>\n<td><code>StringDropChance</code></td>\n<td>0.25</td>\n<td>0–0.5</td>\n<td>Rare loot rate</td>\n</tr>\n<tr>\n<td><code>XPDropped</code></td>\n<td>5</td>\n<td>1–15</td>\n<td>Progression reward</td>\n</tr>\n<tr>\n<td><code>FogDetectionFactor</code></td>\n<td>0.5</td>\n<td>0.25–0.75</td>\n<td>Detection range in fog</td>\n</tr>\n</tbody></table>\n<h2 id=\"8-acceptance-criteria\">8. Acceptance Criteria</h2>\n<ol>\n<li>A Skeleton spawns only where light level &lt; 7, between 24 m and 128 m from the\nplayer, on a solid surface, while total mob count &lt; 20.</li>\n<li>A Skeleton detects the player within 40 m with line of sight.</li>\n<li>A Skeleton fires a projectile dealing 4 HP every 2.0 s within 15 m when line of\nsight is clear.</li>\n<li>A Skeleton retreats when the player is within 3 m, firing while retreating.</li>\n<li>A Skeleton strafes to maintain ~10–14 m distance from the player.</li>\n<li>A Skeleton under open sky during daytime ignites and loses 1 HP/s.</li>\n<li>A Skeleton drops 1–2 Bone (100 %) and String at 25 % chance, plus 5 XP, on death.</li>\n<li>A Skeleton does not fire through solid blocks.</li>\n<li>In Fog weather, a Skeleton&#39;s detection range is halved (40 m → 20 m).</li>\n<li>Loot rolls are deterministic given a fixed seed.</li>\n<li>A Skeleton despawns when further than 128 m from the player.</li>\n</ol>\n",
+  "headings": [
+    {
+      "id": "1-overview",
+      "text": "1. Overview",
+      "level": 2
+    },
+    {
+      "id": "2-player-fantasy",
+      "text": "2. Player Fantasy",
+      "level": 2
+    },
+    {
+      "id": "3-detailed-rules",
+      "text": "3. Detailed Rules",
+      "level": 2
+    },
+    {
+      "id": "3-1-identity-and-stats",
+      "text": "3.1 Identity and stats",
+      "level": 3
+    },
+    {
+      "id": "3-2-spawn-rules",
+      "text": "3.2 Spawn rules",
+      "level": 3
+    },
+    {
+      "id": "3-3-ai-behavior",
+      "text": "3.3 AI behavior",
+      "level": 3
+    },
+    {
+      "id": "3-4-drops-and-xp",
+      "text": "3.4 Drops and XP",
+      "level": 3
+    },
+    {
+      "id": "3-5-weather-effects",
+      "text": "3.5 Weather effects",
+      "level": 3
+    },
+    {
+      "id": "4-formulas",
+      "text": "4. Formulas",
+      "level": 2
+    },
+    {
+      "id": "4-1-time-to-kill-player-ranged-exchange",
+      "text": "4.1 Time to kill (player, ranged exchange)",
+      "level": 3
+    },
+    {
+      "id": "4-2-projectile-travel-time",
+      "text": "4.2 Projectile travel time",
+      "level": 3
+    },
+    {
+      "id": "4-3-lead-prediction-simple",
+      "text": "4.3 Lead / prediction (simple)",
+      "level": 3
+    },
+    {
+      "id": "4-4-detection",
+      "text": "4.4 Detection",
+      "level": 3
+    },
+    {
+      "id": "4-5-sunlight-burn-time-to-death",
+      "text": "4.5 Sunlight burn time-to-death",
+      "level": 3
+    },
+    {
+      "id": "4-6-spawn-eligibility",
+      "text": "4.6 Spawn eligibility",
+      "level": 3
+    },
+    {
+      "id": "4-7-xp-award",
+      "text": "4.7 XP award",
+      "level": 3
+    },
+    {
+      "id": "5-edge-cases",
+      "text": "5. Edge Cases",
+      "level": 2
+    },
+    {
+      "id": "6-dependencies",
+      "text": "6. Dependencies",
+      "level": 2
+    },
+    {
+      "id": "7-tuning-knobs",
+      "text": "7. Tuning Knobs",
+      "level": 2
+    },
+    {
+      "id": "8-acceptance-criteria",
+      "text": "8. Acceptance Criteria",
+      "level": 2
+    }
+  ]
+}

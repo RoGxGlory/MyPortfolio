@@ -1,11 +1,14 @@
 import { useParams, Link, Navigate } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
-import { ArrowLeft, ExternalLink } from "lucide-react";
+import { ArrowLeft, BookOpen, ExternalLink } from "lucide-react";
 import { Icon } from "@iconify/react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import VideoPlayer from "@/components/VideoPlayer";
 import DownloadGameCard from "@/components/DownloadGameCard";
+import ProjectProgress from "@/components/ProjectProgress";
+import ProjectDocs from "@/components/ProjectDocs";
+import { ProjectStatusBadge } from "@/components/ProjectStatusBadge";
 import { projects } from "@/data/projects";
 
 const ProjectDetail = () => {
@@ -22,7 +25,7 @@ const ProjectDetail = () => {
   const ogImage = project.image
     ? project.image.startsWith("http")
       ? project.image
-      : `${siteUrl}${project.image.startsWith("/") ? "" : "/"}${project.image}`
+      : `${siteUrl}${project.image.replace(import.meta.env.BASE_URL, "/").replace(/^\/?/, "/")}`
     : undefined;
 
   const creativeWorkLd = {
@@ -64,6 +67,7 @@ const ProjectDetail = () => {
         </div>
       </nav>
 
+      <main>
       {/* Hero Section */}
       <section className="relative py-16 overflow-hidden">
         <div className="absolute inset-0 opacity-20">
@@ -79,10 +83,18 @@ const ProjectDetail = () => {
         </div>
         <div className="container mx-auto px-6 relative">
           <div className="max-w-4xl mx-auto text-center animate-fade-in">
-            <h1 className="text-5xl md:text-6xl font-bold mb-6">
+            <div className="mb-4 flex justify-center">
+              <ProjectStatusBadge status={project.status} label={project.statusLabel} />
+            </div>
+            <h1 className="text-5xl md:text-6xl font-bold mb-3">
               {project.title}
             </h1>
-            <p className="text-xl text-muted-foreground mb-8">
+            {project.subtitle && (
+              <p className="text-sm font-medium uppercase tracking-[0.24em] text-primary">
+                {project.subtitle}
+              </p>
+            )}
+            <p className="mt-6 text-xl text-muted-foreground mb-8">
               {project.description}
             </p>
             <div className="flex flex-wrap justify-center gap-2 mb-8">
@@ -118,6 +130,14 @@ const ProjectDetail = () => {
                     <ExternalLink className="w-5 h-5" />
                     Visit Website
                   </a>
+                </Button>
+              )}
+              {project.docs && project.docs.length > 0 && (
+                <Button size="lg" variant="secondary" className="gap-2" asChild>
+                  <Link to={`/project/${project.id}/docs/${project.docs[0].slug}`}>
+                    <BookOpen className="w-5 h-5" />
+                    Documentation
+                  </Link>
                 </Button>
               )}
             </div>
@@ -162,6 +182,9 @@ const ProjectDetail = () => {
               <DownloadGameCard project={project} />
             )}
 
+            {/* Live development dashboard */}
+            <ProjectProgress project={project} />
+
             {/* Full Description */}
             <Card className="glass-card border-border">
               <CardContent className="p-6">
@@ -197,6 +220,9 @@ const ProjectDetail = () => {
               </CardContent>
             </Card>
 
+            {/* Documentation */}
+            <ProjectDocs project={project} />
+
             {/* My Role */}
             <Card className="glass-card border-border">
               <CardContent className="p-6">
@@ -221,6 +247,7 @@ const ProjectDetail = () => {
           </Link>
         </div>
       </section>
+      </main>
     </div>
   );
 };

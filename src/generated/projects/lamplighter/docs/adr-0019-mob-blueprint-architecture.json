@@ -1,0 +1,146 @@
+{
+  "slug": "adr-0019-mob-blueprint-architecture",
+  "title": "ADR-0019: Mob Blueprint Architecture — C++ Base, Blueprint Content, StateTree Decisions",
+  "group": "Architecture · ADR",
+  "sourcePath": "Docs/architecture/adr-0019-mob-blueprint-architecture.md",
+  "updatedAt": "2026-12-09",
+  "contentHash": "03144dd79f80",
+  "html": "<h2 id=\"status\">Status</h2>\n<p>Accepted</p>\n<h2 id=\"date\">Date</h2>\n<p>2026-11-11</p>\n<h2 id=\"deciders\">Deciders</h2>\n<p>Technical Director, with UE Blueprint Specialist and Technical Artist</p>\n<h2 id=\"references\">References</h2>\n<ul>\n<li><code>Docs/architecture/adr-0009-mob-behavior-architecture.md</code> (behavior decisions, spawner, StateTree)</li>\n<li><code>Docs/architecture/adr-0010-mob-skeletons.md</code> (shared skeleton, animation sharing, budget)</li>\n<li><code>Docs/MOB_BLUEPRINT_ARCHITECTURE.md</code> (asset-by-asset Blueprint wiring guide)</li>\n<li><code>Source/MinecraftDeWish/Public/MobCharacter.h</code> (<code>AMobCharacter</code> C++ base)</li>\n<li><code>Source/MinecraftDeWish/Public/MobAIController.h</code> (<code>AMobAIController</code>, StateTree + perception)</li>\n<li><code>.opencode/rules/ue-blueprint.md</code>, <code>.opencode/rules/ue-cpp.md</code>, <code>.opencode/rules/ue-ui.md</code></li>\n</ul>\n<h2 id=\"context\">Context</h2>\n<h3 id=\"problem-statement\">Problem Statement</h3>\n<p><code>AMobCharacter</code> exists in C++ with health, damage, drops, XP, sunlight burn,\nspider climbing, and a hand-written state machine inside <code>Tick</code>. The spawner\n(<code>UMobSpawnerSystem::SpawnMob</code>) instantiates the base class with an <code>EMobType</code>.\nMobs are therefore invisible, unanimated, and their behavior cannot be tuned\nwithout recompiling. The overhaul requires four visible, animated, hostile mobs\n(Zombie, Skeleton, Spider, Creeper) whose models, materials, animations, and\nbehavior can be iterated by designers in the Unreal Editor.</p>\n<p>The studio rules (<code>.opencode/rules/ue-blueprint.md</code>) put systems, performance-\ncritical loops, replication, and save/load in C++, and content assembly, level\nwiring, visual effects, and designer tuning in Blueprint. The <code>GameplayStateTree</code>\nplugin is already enabled, and <code>AMobAIController</code> already owns a\n<code>UStateTreeAIComponent</code> plus <code>UAIPerceptionComponent</code>. A shared skeleton\n(<code>SK_Mob_Base</code>, 7 bones, rigid weights) and a shared animation blueprint\n(<code>ABP_Mob_Base</code>) are specified by ADR-0010.</p>\n<p>The open question this ADR resolves is <strong>where the boundary between C++ and\nBlueprint sits for mobs</strong>, and <strong>which concrete assets constitute the mob content\nlayer</strong>, so that every mob is a Blueprint child of <code>AMobCharacter</code> carrying\nmesh, material, animation, and tunables, driven by a single StateTree, without\nduplicating logic.</p>\n<h3 id=\"constraints\">Constraints</h3>\n<ul>\n<li>Engine: Unreal Engine 5.8, Chaos physics, Lumen (ADR-0001).</li>\n<li><code>AMobCharacter</code> has <code>bCanEverTick = false</code>; all updates are timer-driven\n(sunlight burn @ 1.0 s, mob update @ 10 Hz). No per-frame behavior decisions\nmay be added back to the character.</li>\n<li><code>AMobAIController</code> is the only owner of perception and StateTree; the\ncharacter exposes behavior helpers (<code>StartPatrol</code>, <code>ChaseTarget</code>,\n<code>PerformAttack</code>, <code>FleeFrom</code>, <code>StartFuse</code>, <code>CancelFuse</code>, <code>UpdateFuse</code>) as\n<code>BlueprintCallable</code> entry points for StateTree tasks.</li>\n<li>Shared skeleton <code>SK_Mob_Base</code> (7 bones including root, rigid weights) covers\nall humanoid mobs; Spider keeps a separate skeleton (ADR-0010). Note: ADR-0010\nstates &quot;6 bones&quot;; the exported skeleton counts the root bone, giving 7 named\nbones (root, spine, head, arm_l, arm_r, leg_l, leg_r). Keep 7 (root at feet)\nfor correct locomotion origin (see <code>Docs/MOB_BLUEPRINT_ARCHITECTURE.md</code> ��0).</li>\n<li>Shared <code>ABP_Mob_Base</code> locomotion state machine driven by <code>Speed</code>,\n<code>bIsFalling</code>, and <code>CurrentAIState</code> exposed as <code>BlueprintReadOnly</code> from C++.</li>\n<li>Performance budget: 60 FPS / 16.6 ms frame, gameplay &lt; 4 ms; 20+ mobs must\nstay inside budget via <code>UAnimBudgetAllocatorComponent</code> + significance manager\n(ADR-0010).</li>\n<li>Textures: 128x128, Nearest filter, mipmaps ON (Patrix entity tier).</li>\n<li>Nanite OFF on mob meshes; 3 LODs; dithered fade ON.</li>\n<li>No third-party plugin without an ADR; only <code>ModelingToolsEditorMode</code> and\n<code>GameplayStateTree</code> are enabled.</li>\n</ul>\n<h3 id=\"requirements\">Requirements</h3>\n<ul>\n<li>Mobs must be visible, animated, and spawnable through <code>UMobSpawnerSystem</code>\nresolving a <code>TSubclassOf&lt;AMobCharacter&gt;</code> from <code>DT_Mobs</code>.</li>\n<li>Designers must be able to tune mesh, material, animation, stats, and loot\nwithout recompiling C++.</li>\n<li>Behavior decisions must live in StateTree tasks/conditions, never in\n<code>AMobCharacter::Tick</code> or in Blueprint graphs.</li>\n<li>One damage path: <code>AMobCharacter::ApplyMobDamage</code> is the single entry point for\nhealth changes; UI and gameplay both read from <code>AMobCharacter</code> health state.\n(ADR-0009&#39;s shared vitals component is a future refactor, not yet landed;\nhealth currently lives directly on <code>AMobCharacter</code>.)</li>\n<li>Blueprint graphs must stay small (no function &gt; ~20 nodes); logic that exceeds\nthat moves to C++.</li>\n<li>Save/load and replication (future) must be unaffected: mob identity is the\n<code>EMobType</code> + stable DataTable row, never a Blueprint asset path.</li>\n</ul>\n<h2 id=\"decision\">Decision</h2>\n<h3 id=\"1-layered-architecture-c-rules-blueprint-content-statetree-decisions\">1. Layered architecture: C++ rules, Blueprint content, StateTree decisions</h3>\n<p>Three strictly separated layers, matching the studio&#39;s C++/Blueprint boundary:</p>\n<table>\n<thead>\n<tr>\n<th>Layer</th>\n<th>Owns</th>\n<th>Lives in</th>\n</tr>\n</thead>\n<tbody><tr>\n<td><strong>Rules</strong></td>\n<td>Health, damage, death, drops, XP, sunlight burn, spider climb, creeper fuse math, skeleton ranged projectiles, zombie melee, timer cadence, perception target bookkeeping</td>\n<td><code>AMobCharacter</code> (C++)</td>\n</tr>\n<tr>\n<td><strong>Content</strong></td>\n<td>Skeletal mesh, material instances, animation blueprint, AIController class, tunables, loot table reference</td>\n<td><code>BP_Mob_*</code> (Blueprint children of <code>AMobCharacter</code>)</td>\n</tr>\n<tr>\n<td><strong>Decisions</strong></td>\n<td>Patrol/chase/attack/flee/fuse state machine, transitions, perception-driven target selection</td>\n<td><code>ST_Mob_Behavior</code> + <code>AMobAIController</code> (StateTree)</td>\n</tr>\n</tbody></table>\n<p><code>AMobCharacter</code> is <code>BlueprintType</code>/<code>Blueprintable</code> and exposes behavior helpers\nas <code>BlueprintCallable</code> so StateTree tasks (and, where needed, designer hooks via\n<code>BlueprintNativeEvent</code>) can invoke them. It never calls a widget, never owns a\nmesh, and never decides which state to enter. <code>BP_Mob_*</code> never overrides\nbehavior logic; it only assembles components and sets class defaults.</p>\n<h3 id=\"2-blueprint-child-hierarchy\">2. Blueprint child hierarchy</h3>\n<pre><code>AMobCharacter (C++)\n└── BP_Mob_Base (Blueprint, Content/Blueprints/Mobs/)\n    ├── BP_Mob_Zombie       (MobType = Zombie,   MI_Mob_Zombie)\n    ├── BP_Mob_Skeleton     (MobType = Skeleton, MI_Mob_Skeleton)\n    ├── BP_Mob_Spider       (MobType = Spider,    own skeleton per ADR-0010)\n    └── BP_Mob_Creeper      (MobType = Creeper,   MI_Mob_Creeper)\n</code></pre>\n<ul>\n<li><code>BP_Mob_Base</code> carries the shared <code>SkeletalMeshComponent</code> (mesh =\n<code>SK_Mob_Base</code>, anim class = <code>ABP_Mob_Base</code>, material = <code>M_Mob_Base</code>) and the\ninherited capsule. It sets <code>MobType = Zombie</code> as the default, overridden per\nchild.</li>\n<li>Each child sets only <code>MobType</code> and its material instance (<code>MI_Mob_*</code>). No\nchild re-implements health, AI, or drops.</li>\n<li><code>bCanEverTick</code> is already false in C++; Blueprint cannot re-enable it.</li>\n<li><code>AIControllerClass</code> on every mob BP is set to <code>BP_MobAIController</code>\n(a Blueprint child of <code>AMobAIController</code>), which owns the\n<code>UStateTreeAIComponent</code> with <code>StateTree = ST_Mob_Behavior</code> and the\n<code>UAIPerceptionComponent</code> (sight + hearing, range from <code>FMobDefinition</code>).</li>\n</ul>\n<h3 id=\"3-shared-animation-layer\">3. Shared animation layer</h3>\n<ul>\n<li>One skeleton <code>SK_Mob_Base</code> (7 bones, rigid weights) for all humanoid mobs;\nSpider uses a separate skeleton (ADR-0010).</li>\n<li>One animation blueprint <code>ABP_Mob_Base</code> (parent <code>UAnimInstance</code>) with a\nlocomotion state machine (Idle / Walk / Run / Attack / HitReact / Death)\ndriven by <code>Speed</code>, <code>bIsFalling</code>, and <code>CurrentAIState</code> exposed from C++ as\n<code>BlueprintReadOnly</code>.</li>\n<li>Animation sequences (<code>A_Mob_Idle/Walk/Run/Attack/HitReact/Death</code>) are\nauthored once and shared across humanoid mobs; per-mob differences are\nmontages and material/parameter tweaks, not skeletons or ABPs.</li>\n<li>Derived ABPs are permitted only where a mob genuinely differs (Spider).</li>\n<li><code>UAnimBudgetAllocatorComponent</code> + significance manager are mandatory from the\nstart (ADR-0010), so 20+ mobs reduce tick rate and LOD by distance.</li>\n</ul>\n<h3 id=\"4-statetree-as-the-single-decision-authority\">4. StateTree as the single decision authority</h3>\n<ul>\n<li><code>ST_Mob_Behavior</code> (one asset, <code>UStateTreeAIComponent</code> schema) owns all\nbehavior decisions: Patrol, Chase, Attack, Flee, Fuse (creeper). Transitions\nare driven by perception (<code>UAIPerceptionComponent</code>) and by C++-exposed state\n(<code>CurrentAIState</code>, health, fuse timer).</li>\n<li><code>AMobAIController</code> owns perception and the StateTree; it never lives on the\ncharacter. An AIController Blueprint (<code>BP_MobAIController</code>) is required to\nassign the StateTree asset and perception config.</li>\n<li><code>AMobCharacter</code> exposes <code>BlueprintCallable</code> helpers (<code>StartPatrol</code>,\n<code>ChaseTarget</code>, <code>PerformAttack</code>, <code>FleeFrom</code>, <code>StartFuse</code>, <code>CancelFuse</code>,\n<code>UpdateFuse</code>, <code>GetPerceptionTarget</code>) that StateTree tasks call; it also\nexposes <code>CurrentTarget</code> (weak) and <code>CurrentAIState</code> for conditions.</li>\n<li><code>TickAIStateMachine</code> and the legacy <code>ProcessWander/Chase/Attack/Explosion</code>\npaths are retained only as compatibility shims and are not the authority; new\nbehavior must be authored in StateTree.</li>\n<li><code>bCanEverTick = false</code> is preserved; the 10 Hz <code>MobUpdateTimer</code> updates\n<code>Speed</code>/<code>bIsFalling</code>/<code>CurrentAIState</code> for the ABP and spider climb, nothing\nelse.</li>\n</ul>\n<h3 id=\"5-data-driven-content-resolution\">5. Data-driven content resolution</h3>\n<ul>\n<li><code>DT_Mobs</code> (row struct <code>FMobTableRow</code>) maps <code>EMobType → MobClass, mesh, ABP, stats, loot</code>. <code>UMobSpawnerSystem::SpawnMob</code> takes a\n<code>TSubclassOf&lt;AMobCharacter&gt;</code> resolved from this table.</li>\n<li><code>MobClasses</code> map on the <code>WorldGenerator</code> (Zombie→<code>BP_Mob_Zombie</code>, etc.) and\nthe optional <code>MobDataTable</code> are the wiring points; no mob class is hardcoded\nin C++.</li>\n<li><code>EMobType</code> + <code>GetMobTexturePaths</code> (hardcoded paths) are removed per\nADR-0009; stats come from <code>FMobDefinition</code> populated by <code>InitializeMob</code>.</li>\n<li>Mob identity for save/load and replication is the stable <code>EMobType</code> + DataTable\nrow id, never a Blueprint asset path.</li>\n</ul>\n<h3 id=\"6-ui-and-presentation-boundary\">6. UI and presentation boundary</h3>\n<ul>\n<li>UI never references a mob widget or mesh; it reads health/state through\n<code>AMobCharacter</code> properties and sends intent via delegates\n(<code>.opencode/rules/ue-ui.md</code>). (No shared vitals component yet; health lives\non <code>AMobCharacter</code>.)</li>\n<li>Damage feedback (hit react, death) is driven by <code>OnMobDied</code> and\n<code>ApplyMobDamage</code> return value, not by Blueprint polling.</li>\n</ul>\n<h2 id=\"consequences\">Consequences</h2>\n<h3 id=\"positive\">Positive</h3>\n<ul>\n<li><strong>Designer-tunable content</strong>: mesh, material, ABP, tunables, and loot are\nedited in <code>BP_Mob_*</code> without recompiling; stats flow from <code>DT_Mobs</code>/\n<code>FMobDefinition</code>.</li>\n<li><strong>Shared animations</strong>: one skeleton + one locomotion set cover all humanoid\nmobs; production cost is divided by ~4 (ADR-0010).</li>\n<li><strong>Single decision authority</strong>: StateTree owns behavior; <code>AMobCharacter</code> stops\naccumulating per-mob special cases; <code>Tick</code> stays disabled.</li>\n<li><strong>Single damage path</strong>: <code>ApplyMobDamage</code> is the only entry point for health\nchanges; UI and gameplay agree (health lives on <code>AMobCharacter</code>).</li>\n<li><strong>Performance</strong>: timer-driven updates (10 Hz mob update, 1 Hz sunlight burn)\nplus animation budgeting keep 20+ mobs inside the 4 ms gameplay budget.</li>\n<li><strong>Extensibility</strong>: a new mob is a new <code>BP_Mob_*</code> child + a <code>DT_Mobs</code> row +\n(optionally) a StateTree branch, with no C++ change when rules are unchanged.</li>\n<li><strong>Save/replication safety</strong>: identity is <code>EMobType</code> + row id, not an asset\npath, so renames do not break saves.</li>\n</ul>\n<h3 id=\"negative\">Negative</h3>\n<ul>\n<li><strong>StateTree learning curve</strong>: authors must learn StateTree tasks/conditions\nand the <code>UStateTreeAIComponent</code> schema; Blueprint-only designers need\nonboarding. Mitigation: <code>BP_MobAIController</code> is the single assignment point\nand <code>ST_Mob_Behavior</code> is the only StateTree asset in v1.</li>\n<li><strong>Two-asset wiring</strong>: every mob needs both a <code>BP_Mob_*</code> and a <code>DT_Mobs</code> row\nkept in sync; mismatched <code>MobClass</code> breaks spawning. Mitigation: an\nautomation test validates <code>DT_Mobs</code> rows resolve to valid classes.</li>\n<li><strong>Shared-skeleton constraint</strong>: all humanoid mobs share proportions; a mob\nneeding a unique silhouette requires a skeleton variant (ADR-0010 risk).</li>\n<li><strong>Retained legacy paths</strong>: <code>TickAIStateMachine</code>/<code>Process*</code> shims remain in\nC++ until fully migrated, creating a risk of duplicate logic. Mitigation:\nthey are documented as compatibility-only and must not be extended.</li>\n<li><strong>Asset creation is manual</strong>: UE assets (mesh, ABP, StateTree, DT) cannot be\ngenerated headlessly; <code>Docs/MOB_BLUEPRINT_ARCHITECTURE.md</code> is the checklist.</li>\n</ul>\n<h3 id=\"risks\">Risks</h3>\n<ul>\n<li><strong>Blueprint spaghetti</strong>: a <code>BP_Mob_*</code> function exceeding ~20 nodes signals a\nmove to C++. Mitigation: code review + <code>/code-review</code> on Blueprint-facing\nchanges; no logic in content Blueprints.</li>\n<li><strong>StateTree/C++ drift</strong>: if <code>AMobCharacter</code> helpers and StateTree tasks\ndisagree on cooldowns or fuse timing, behavior becomes non-deterministic.\nMitigation: helpers are the single source of truth; StateTree only calls them.</li>\n<li><strong>Animation budget overrun</strong>: 20+ mobs with full-rate ABPs can exceed budget.\nMitigation: <code>UAnimBudgetAllocatorComponent</code> + significance manager mandatory;\nverify with <code>stat game</code>/Unreal Insights at 20+ mobs (checklist in\n<code>Docs/MOB_BLUEPRINT_ARCHITECTURE.md</code>).</li>\n<li><strong>Perception cost</strong>: sight+hearing on every mob AIController. Mitigation:\nrange from <code>FMobDefinition</code>, update on a throttle, profile with\n<code>Net PktLag</code>/latency simulation if multiplayer is added later.</li>\n<li><strong>Shared skeleton rigidity</strong>: rigid weights prevent smooth deformation; any\nmob needing soft skinning needs a new skeleton. Mitigation: keep base skeleton\nas the common denominator; variants are additive.</li>\n<li><strong>UE 5.8 API drift</strong>: <code>UStateTreeAIComponent</code>/perception APIs may differ\nfrom the 5.7 reference. Mitigation: verify against installed engine source\n(<code>D:\\Developpement\\UE_5.8\\Engine\\Source</code>) before shipping.</li>\n</ul>\n<h2 id=\"performance-implications\">Performance Implications</h2>\n<ul>\n<li><strong>CPU</strong>: behavior decisions run in StateTree at perception cadence, not per\nframe; mob update @ 10 Hz; sunlight burn @ 1 Hz. No <code>Tick</code> on mobs.</li>\n<li><strong>GPU</strong>: 128x128 Nearest textures, Nanite OFF, 3 LODs with dithered fade,\nshared skeleton keeps draw-call and skinning cost flat per mob count.</li>\n<li><strong>Memory</strong>: one shared skeleton + one ABP + one texture set reused across\nhumanoid mobs; per-mob cost is mesh instance + material instance only.</li>\n<li><strong>Load time</strong>: <code>DT_Mobs</code> rows resolve <code>TSubclassOf</code> lazily; spawner loads\nmob classes on first spawn. Soft references (<code>TSoftObjectPtr</code>) preferred for\nassets not always needed.</li>\n<li><strong>Network</strong>: not applicable for v1 (single player); replication changes\nrequire an ADR if they alter ownership/authority/save data.</li>\n</ul>\n<h2 id=\"alternatives-considered\">Alternatives Considered</h2>\n<h3 id=\"alternative-1-behavior-tree-instead-of-statetree\">Alternative 1: Behavior Tree instead of StateTree</h3>\n<ul>\n<li><strong>Description</strong>: Drive mob decisions with <code>UBehaviorTree</code> + <code>UBTTaskNode</code>s\ninstead of <code>UStateTreeAIComponent</code>, reusing the existing <code>AAIController</code>\nperception setup.</li>\n<li><strong>Pros</strong>: Familiar to most UE developers; large ecosystem of task nodes;\nwell-documented.</li>\n<li><strong>Cons</strong>: StateTree is the modern, data-driven replacement already enabled via\n<code>GameplayStateTree</code>; Behavior Tree tasks are code-heavy and harder for\ndesigners to tune; running both is explicitly forbidden (ADR-0009).</li>\n<li><strong>Rejection Reason</strong>: StateTree is preferred and the plugin is already on.\nBehavior Tree remains an acceptable fallback only if the team cannot adopt\nStateTree; pick one, never both.</li>\n</ul>\n<h3 id=\"alternative-2-c-state-machine-status-quo\">Alternative 2: C++ state machine (status quo)</h3>\n<ul>\n<li><strong>Description</strong>: Keep <code>TickAIStateMachine</code> + <code>ProcessWander/Chase/Attack/ Explosion</code> in <code>AMobCharacter</code>, adding per-mob branches.</li>\n<li><strong>Pros</strong>: No new authoring surface; deterministic; no plugin dependency.</li>\n<li><strong>Cons</strong>: Blocks designer iteration; accumulates special cases per mob type;\ncontradicts the studio rule that content/behavior decisions live in\nBlueprint/data; <code>Tick</code>-based updates fight the <code>bCanEverTick = false</code> goal.</li>\n<li><strong>Rejection Reason</strong>: Rejected by ADR-0009. Retained only as a compatibility\nshim, not extended.</li>\n</ul>\n<h3 id=\"alternative-3-unique-skeleton-and-abp-per-mob\">Alternative 3: Unique skeleton and ABP per mob</h3>\n<ul>\n<li><strong>Description</strong>: Author a separate skeleton and animation blueprint for each\nof Zombie/Skeleton/Spider/Creeper.</li>\n<li><strong>Pros</strong>: Full per-mob silhouette and animation freedom.</li>\n<li><strong>Cons</strong>: 4x authoring cost; no visual gain at the chosen low-poly stylized\nstyle; breaks the animation budgeting assumption.</li>\n<li><strong>Rejection Reason</strong>: Rejected by ADR-0010. Shared skeleton is the common\ndenominator; variants are additive.</li>\n</ul>\n<h3 id=\"alternative-4-logic-in-blueprint-children-bp-mob\">Alternative 4: Logic in Blueprint children (<code>BP_Mob_*</code>)</h3>\n<ul>\n<li><strong>Description</strong>: Put health, damage, AI decisions, and drops directly in\nBlueprint graphs of <code>BP_Mob_*</code>.</li>\n<li><strong>Pros</strong>: Fastest iteration; no C++ compile.</li>\n<li><strong>Cons</strong>: Violates the studio C++/Blueprint boundary; duplicates logic across\nfour BPs; untestable; performance risk in Blueprint VM; save/load and\nreplication become asset-path dependent.</li>\n<li><strong>Rejection Reason</strong>: Rejected. <code>BP_Mob_*</code> is content-only; rules live in\n<code>AMobCharacter</code>.</li>\n</ul>\n<h2 id=\"validation-criteria\">Validation Criteria</h2>\n<ul>\n<li><code>BP_Mob_Base</code>, <code>BP_Mob_Zombie</code>, <code>BP_Mob_Skeleton</code>, <code>BP_Mob_Spider</code>,\n<code>BP_Mob_Creeper</code> all spawn in PIE with visible mesh and playing animation.</li>\n<li><code>ST_Mob_Behavior</code> drives patrol/chase/attack (and fuse for Creeper) with no\nC++ <code>Tick</code> (verify <code>bCanEverTick == false</code> and no behavior in <code>Tick</code>).</li>\n<li><code>stat game</code> shows mob cost within budget at 20+ mobs; Unreal Insights capture\nattached to the PR.</li>\n<li>No Blueprint graph exceeds 20 nodes per function.</li>\n<li><code>DT_Mobs</code> rows resolve to valid <code>TSubclassOf&lt;AMobCharacter&gt;</code> (automation\ntest).</li>\n<li>Save/load round-trips a mob by <code>EMobType</code> + row id, not asset path.</li>\n<li>Textures 128x128, Nearest filter, mipmaps ON; Nanite OFF; 3 LODs present.</li>\n</ul>\n<h2 id=\"related-decisions\">Related Decisions</h2>\n<ul>\n<li><code>Docs/architecture/adr-0009-mob-behavior-architecture.md</code></li>\n<li><code>Docs/architecture/adr-0010-mob-skeletons.md</code></li>\n<li><code>Docs/architecture/adr-0008-blender-pipeline.md</code></li>\n<li><code>Docs/MOB_BLUEPRINT_ARCHITECTURE.md</code></li>\n<li><code>Docs/SYSTEMS_REFERENCE.md</code> §10–11</li>\n<li><code>.opencode/rules/ue-blueprint.md</code>, <code>.opencode/rules/ue-cpp.md</code>,\n<code>.opencode/rules/ue-data.md</code>, <code>.opencode/rules/ue-ui.md</code></li>\n</ul>\n",
+  "headings": [
+    {
+      "id": "status",
+      "text": "Status",
+      "level": 2
+    },
+    {
+      "id": "date",
+      "text": "Date",
+      "level": 2
+    },
+    {
+      "id": "deciders",
+      "text": "Deciders",
+      "level": 2
+    },
+    {
+      "id": "references",
+      "text": "References",
+      "level": 2
+    },
+    {
+      "id": "context",
+      "text": "Context",
+      "level": 2
+    },
+    {
+      "id": "problem-statement",
+      "text": "Problem Statement",
+      "level": 3
+    },
+    {
+      "id": "constraints",
+      "text": "Constraints",
+      "level": 3
+    },
+    {
+      "id": "requirements",
+      "text": "Requirements",
+      "level": 3
+    },
+    {
+      "id": "decision",
+      "text": "Decision",
+      "level": 2
+    },
+    {
+      "id": "1-layered-architecture-c-rules-blueprint-content-statetree-decisions",
+      "text": "1. Layered architecture: C++ rules, Blueprint content, StateTree decisions",
+      "level": 3
+    },
+    {
+      "id": "2-blueprint-child-hierarchy",
+      "text": "2. Blueprint child hierarchy",
+      "level": 3
+    },
+    {
+      "id": "3-shared-animation-layer",
+      "text": "3. Shared animation layer",
+      "level": 3
+    },
+    {
+      "id": "4-statetree-as-the-single-decision-authority",
+      "text": "4. StateTree as the single decision authority",
+      "level": 3
+    },
+    {
+      "id": "5-data-driven-content-resolution",
+      "text": "5. Data-driven content resolution",
+      "level": 3
+    },
+    {
+      "id": "6-ui-and-presentation-boundary",
+      "text": "6. UI and presentation boundary",
+      "level": 3
+    },
+    {
+      "id": "consequences",
+      "text": "Consequences",
+      "level": 2
+    },
+    {
+      "id": "positive",
+      "text": "Positive",
+      "level": 3
+    },
+    {
+      "id": "negative",
+      "text": "Negative",
+      "level": 3
+    },
+    {
+      "id": "risks",
+      "text": "Risks",
+      "level": 3
+    },
+    {
+      "id": "performance-implications",
+      "text": "Performance Implications",
+      "level": 2
+    },
+    {
+      "id": "alternatives-considered",
+      "text": "Alternatives Considered",
+      "level": 2
+    },
+    {
+      "id": "alternative-1-behavior-tree-instead-of-statetree",
+      "text": "Alternative 1: Behavior Tree instead of StateTree",
+      "level": 3
+    },
+    {
+      "id": "alternative-2-c-state-machine-status-quo",
+      "text": "Alternative 2: C++ state machine (status quo)",
+      "level": 3
+    },
+    {
+      "id": "alternative-3-unique-skeleton-and-abp-per-mob",
+      "text": "Alternative 3: Unique skeleton and ABP per mob",
+      "level": 3
+    },
+    {
+      "id": "alternative-4-logic-in-blueprint-children-bp-mob",
+      "text": "Alternative 4: Logic in Blueprint children (BP_Mob_*)",
+      "level": 3
+    },
+    {
+      "id": "validation-criteria",
+      "text": "Validation Criteria",
+      "level": 2
+    },
+    {
+      "id": "related-decisions",
+      "text": "Related Decisions",
+      "level": 2
+    }
+  ]
+}

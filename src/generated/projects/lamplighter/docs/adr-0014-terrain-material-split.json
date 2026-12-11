@@ -1,0 +1,46 @@
+{
+  "slug": "adr-0014-terrain-material-split",
+  "title": "ADR-0014: Terrain material split (Opaque / Cutout / Translucent)",
+  "group": "Architecture · ADR",
+  "sourcePath": "Docs/architecture/adr-0014-terrain-material-split.md",
+  "updatedAt": "2026-11-11",
+  "contentHash": "8cef6c1f6eed",
+  "html": "<h2 id=\"status\">Status</h2>\n<p>Proposed</p>\n<h2 id=\"date\">Date</h2>\n<p>2026-11-11</p>\n<h2 id=\"context\">Context</h2>\n<p><code>M_Global</code> is a single <code>BLEND_Masked</code> (alpha-tested) material for all terrain.\nThis kills early-Z because every pixel runs the opacity mask test. The plan\ncalls for splitting into Opaque / Cutout / Translucent material paths.</p>\n<h3 id=\"problem-statement\">Problem Statement</h3>\n<ul>\n<li><code>M_Global</code> blend mode: Masked (alpha-tested) for all blocks including stone,\ndirt, etc. that are fully opaque.</li>\n<li>Early-Z is disabled for masked materials → GPU wastes fill on occluded pixels.</li>\n<li>Leaves, glass, fences, doors need alpha testing; stone/dirt/grass do not.</li>\n</ul>\n<h3 id=\"decision\">Decision</h3>\n<ol>\n<li><p><strong>Opaque path</strong>: Stone, dirt, grass, sand, cobblestone, ores, planks, etc.\nuse a new <code>M_Global_Opaque</code> material (Blend Mode: Opaque). Early-Z enabled.</p>\n</li>\n<li><p><strong>Cutout path</strong>: Leaves, fences, doors, torches use <code>M_Global_Cutout</code>\n(Blend Mode: Masked). Alpha test only where needed.</p>\n</li>\n<li><p><strong>Translucent path</strong>: Glass, water use <code>M_Global_Translucent</code>\n(Blend Mode: Translucent). Separate render pass.</p>\n</li>\n<li><p><strong>Vertex color contract</strong>: Unchanged. R=slice, G=wind, B=biome blend, A=AO.\nThe cutout path adds opacity mask from the alpha-tested texture channels.</p>\n</li>\n<li><p><strong>Fast leaves (lot 3)</strong>: Leaf faces write 0 into VertexColor.G (currently\ncarries wind flag — needs reallocation). Opacity mask chain becomes\n<code>max(existing, 1 - G)</code>. Then leaf-to-leaf culling can be re-enabled.</p>\n</li>\n</ol>\n<h3 id=\"consequences\">Consequences</h3>\n<ul>\n<li>Base pass: −10 to −25% (fewer masked pixels, early-Z on opaque).</li>\n<li>Material instances: 3 instead of 1; slightly more PSO count.</li>\n<li>Risk: Medium. Requires visual pass over every block type to ensure no\nrendering regression (especially biome blending on opaque materials).</li>\n</ul>\n<h3 id=\"validation-criteria\">Validation Criteria</h3>\n<ul>\n<li>Visual diff &lt; 1% vs single-material baseline (screenshot comparison).</li>\n<li>Early-Z pass visible in GPU profiler (r.EarlyZPass=1).</li>\n<li>No flickering or z-fighting on block boundaries.</li>\n</ul>\n",
+  "headings": [
+    {
+      "id": "status",
+      "text": "Status",
+      "level": 2
+    },
+    {
+      "id": "date",
+      "text": "Date",
+      "level": 2
+    },
+    {
+      "id": "context",
+      "text": "Context",
+      "level": 2
+    },
+    {
+      "id": "problem-statement",
+      "text": "Problem Statement",
+      "level": 3
+    },
+    {
+      "id": "decision",
+      "text": "Decision",
+      "level": 3
+    },
+    {
+      "id": "consequences",
+      "text": "Consequences",
+      "level": 3
+    },
+    {
+      "id": "validation-criteria",
+      "text": "Validation Criteria",
+      "level": 3
+    }
+  ]
+}

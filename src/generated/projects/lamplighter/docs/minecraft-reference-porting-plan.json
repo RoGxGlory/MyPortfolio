@@ -1,0 +1,316 @@
+{
+  "slug": "minecraft-reference-porting-plan",
+  "title": "Minecraft Reference Porting Plan",
+  "group": "Architecture · ADR",
+  "sourcePath": "Docs/architecture/minecraft-reference-porting-plan.md",
+  "updatedAt": "2026-12-09",
+  "contentHash": "96a67288398e",
+  "html": "<p>Status: <strong>Active</strong>\nCreated: 2026-12-07\nLast verified: 2026-12-09 (52/52 automation tests)<br>Reference catalog: <code>Docs/MINECRAFT_REFERENCE_MAP.md</code></p>\n<h2 id=\"objective\">Objective</h2>\n<p>Use Minecraft 26.3 as the production-proven technical and behavioral reference for applicable\nMinecraftDeWish systems, then upgrade those systems for UE 5.8, native C++ data locality,\ndeterministic multicore computation, and the project&#39;s horror-survival design.</p>\n<p>This is a migration plan, not a parity checklist. Each work package must preserve project GDD\ndecisions and explicitly record where MinecraftDeWish diverges.</p>\n<h2 id=\"definition-of-a-completed-port\">Definition of a Completed Port</h2>\n<p>A system is not considered ported merely because it behaves similarly in a happy-path demo. It\nmust have:</p>\n<ol>\n<li>A documented list of inspected Minecraft source files.</li>\n<li>Extracted invariants and edge cases.</li>\n<li>An approved GDD or explicit statement that behavior follows the reference.</li>\n<li>An ADR for architecture or ownership changes.</li>\n<li>Plain-data schemas with stable identifiers.</li>\n<li>Clear Game Thread and worker ownership.</li>\n<li>Determinism, invariant, edge-case, and cancellation tests where applicable.</li>\n<li>Unreal Insights/VoxelBench evidence against an agreed budget.</li>\n<li>Updated implementation documentation and registries.</li>\n</ol>\n<h2 id=\"workstream-0-baselines-and-guardrails\">Workstream 0: Baselines and Guardrails</h2>\n<h3 id=\"deliverables\">Deliverables</h3>\n<ul>\n<li>Keep <code>minecraft_src/</code> local and ignored.</li>\n<li>Maintain <code>Docs/MINECRAFT_REFERENCE_MAP.md</code> as new systems are inspected.</li>\n<li>Add fixed-seed test worlds and scripted scenarios.</li>\n<li>Record baseline Game Thread, worker, memory, Actor, tick, timer, AI, spawn, path, and save costs.</li>\n<li>Add static/code-review checks preventing worker lambdas from capturing <code>UObject</code> pointers.</li>\n</ul>\n<h3 id=\"exit-criteria\">Exit criteria</h3>\n<ul>\n<li>Every following workstream has measurable before/after data.</li>\n<li>No performance claim relies only on FPS.</li>\n</ul>\n<h2 id=\"workstream-1-stable-runtime-data\">Workstream 1: Stable Runtime Data</h2>\n<h3 id=\"reference\">Reference</h3>\n<ul>\n<li>Registries, block states, item stacks, tags, recipes, attributes.</li>\n</ul>\n<h3 id=\"deliverables-2\">Deliverables</h3>\n<ul>\n<li>Stable <code>FBlockStateId</code>, <code>FBlockId</code>, <code>FItemId</code>, <code>FMobTypeId</code>, and registry versioning.</li>\n<li>Dense immutable runtime tables for hot properties.</li>\n<li>Compiled tags for block, item, tool, spawn, collision, lighting, and loot categories.</li>\n<li>Remove block IDs as item proxies.</li>\n<li>Migration path from current <code>uint8</code> IDs and sparse metadata.</li>\n</ul>\n<h3 id=\"dependencies\">Dependencies</h3>\n<ul>\n<li>Save schema and content registries.</li>\n</ul>\n<h3 id=\"exit-criteria-2\">Exit criteria</h3>\n<ul>\n<li>Unknown/duplicate IDs fail validation.</li>\n<li>Hot loops contain no DataTable scans or string comparisons.</li>\n<li>Save/load tests preserve IDs across restarts and content reorderings.</li>\n</ul>\n<h2 id=\"workstream-2-deterministic-simulation-foundation\">Workstream 2: Deterministic Simulation Foundation</h2>\n<h3 id=\"reference-2\">Reference</h3>\n<ul>\n<li><code>MinecraftServer</code>, <code>ServerLevel</code>, <code>LevelTicks</code>, <code>DistanceManager</code>.</li>\n</ul>\n<h3 id=\"deliverables-3\">Deliverables</h3>\n<ul>\n<li>ADR-0020 fixed-step subsystem.</li>\n<li>Explicit phase order and domain scheduler.</li>\n<li>Chunk-scoped scheduled work with stable ordering and budgets.</li>\n<li>Ticket-driven loaded, visible, block-ticking, entity-ticking, and collision-active states.</li>\n<li>Snapshot versioning, command buffers, cancellation generations, and telemetry.</li>\n</ul>\n<h3 id=\"migration-order\">Migration order</h3>\n<ul>\n<li><input checked=\"\" disabled=\"\" type=\"checkbox\"> 1. Instrument current ticks/timers.</li>\n<li><input checked=\"\" disabled=\"\" type=\"checkbox\"> 2. Introduce clock and scheduler in shadow mode.</li>\n<li><input checked=\"\" disabled=\"\" type=\"checkbox\"> 3. Implement day/night and vitals scheduler cadence behind runtime rollback CVars.\nDefault remains legacy until authoritative state equivalence is automated.</li>\n<li><input disabled=\"\" type=\"checkbox\"> 4. Move spawner cadence.</li>\n<li><input disabled=\"\" type=\"checkbox\"> 5. Move mob sensor/decision cadence.</li>\n<li><input disabled=\"\" type=\"checkbox\"> 6. Remove replaced timers only after behavior-equivalence tests pass.</li>\n</ul>\n<h3 id=\"package-1-evidence-2026-12-07\">Package 1 evidence (2026-12-07)</h3>\n<ul>\n<li><code>MinecraftDeWishEditor</code> build succeeded on UE 5.8.2 (CL 56702186).</li>\n<li>Seven <code>MinecraftDeWish.Simulation.*</code> tests passed, including cadence rollback policy.</li>\n<li>Full <code>MinecraftDeWish.*</code> run: <strong>22/22 passed</strong> at the time (2026-12-07). The wind-persistence test was corrected to\ncreate a real <code>UGameInstance</code> through <code>FTestWorldWrapper</code>, preserving\n<code>UGameSettingsSubsystem</code> as the single writer.</li>\n<li>Shadow expected cadence is synthetic and aggregated per path. It is not yet proof of\nper-instance equivalence, and no gameplay timer has been removed.</li>\n<li>Fixed 120 s stationary baseline recorded:\n<code>Docs/architecture/simulation-reference-baseline-2026-12-07.md</code>. Effective cadence after\nstartup was 19.98 Hz, frame p95 was 6.599 ms, and no shadow work was deferred or coalesced.</li>\n<li>Day/night and vitals migration implemented behind <code>mdw.Sim.MigrateAll</code>,\n<code>mdw.Sim.MigrateDayNight</code>, and <code>mdw.Sim.MigrateVitals</code> rollback CVars.</li>\n<li>Migrated 120 s comparison on the same build: <code>DayNight 1191/1191 dispatched/0 legacy</code>,\n<code>Vitals 476/476/0 legacy</code>, frame p95 7.802 ms versus 7.837 ms legacy.</li>\n<li>Not yet proven: per-instance authoritative state equivalence. Default migration remains off.</li>\n</ul>\n<h3 id=\"exit-criteria-3\">Exit criteria</h3>\n<ul>\n<li>Identical results across frame rates and worker counts.</li>\n<li>Inactive chunks produce no simulation work.</li>\n<li>Gameplay simulation remains under 4 ms on the reference scenario.</li>\n</ul>\n<h2 id=\"workstream-3-voxel-world-pipeline\">Workstream 3: Voxel World Pipeline</h2>\n<h3 id=\"reference-3\">Reference</h3>\n<ul>\n<li>Paletted sections, heightmaps, chunk statuses, generation tasks, light engine, section compiler.</li>\n</ul>\n<h3 id=\"deliverables-4\">Deliverables</h3>\n<ul>\n<li>Complete ADR-0011 migration.</li>\n<li>Versioned paletted section persistence.</li>\n<li>Async worldgen, light, meshing, collision preparation, and upload budgets.</li>\n<li>Incremental sky/block light and scheduled block updates.</li>\n</ul>\n<h3 id=\"exit-criteria-4\">Exit criteria</h3>\n<ul>\n<li>Defined by ADR-0011 and <code>design/gdd/voxel-chunk-pipeline.md</code>.</li>\n</ul>\n<h2 id=\"workstream-4-entity-records-and-activation\">Workstream 4: Entity Records and Activation</h2>\n<h3 id=\"v1-implemented-2026-12-08\">v1 implemented (2026-12-08)</h3>\n<ul>\n<li>Stable <code>uint64 EntityId</code>, versioned <code>FEntityRecord</code>, and <code>UEntityRecordSubsystem</code>.</li>\n<li><code>Actor &lt;-&gt; Record</code> activation at the <code>EntityTicking</code> boundary; deferred activation preserves\ntype/health.</li>\n<li>Versioned <code>Entities.dat</code> save/load and record merge on load.</li>\n<li><code>bPersistent</code> captured/restored; soft despawn (32 blocks / 30 s + entity jitter) added under\nADR-0025.</li>\n<li>Still deferred: section spatial index, AI memory/inventory/effects in records, &quot;moved while\naway&quot; simulation, async/atomic record I/O, non-mob records.</li>\n</ul>\n<h3 id=\"reference-4\">Reference</h3>\n<ul>\n<li>Entity lifecycle, persistent entity sections, mob persistence/despawn, simulation tickets.</li>\n</ul>\n<h3 id=\"deliverables-5\">Deliverables</h3>\n<ul>\n<li>Stable <code>FEntityId</code> and versioned <code>FEntityRecord</code>.</li>\n<li>Explicit active Actor versus inactive record states.</li>\n<li>Activation/deactivation preserving health, memory, inventory, target intent, and position.</li>\n<li>Persistence-required and natural-despawn policies.</li>\n<li>Spatial index by chunk/section.</li>\n</ul>\n<h3 id=\"exit-criteria-5\">Exit criteria</h3>\n<ul>\n<li>Distant entities own no Actor or per-entity timer.</li>\n<li>Activation round-trips without state loss.</li>\n<li>Entity counts and caps remain correct through unload/reload.</li>\n</ul>\n<h2 id=\"workstream-5-spawn-and-ecology\">Workstream 5: Spawn and Ecology</h2>\n<h3 id=\"v1-implemented-2026-12-07\">v1 implemented (2026-12-07)</h3>\n<ul>\n<li><code>design/gdd/natural-spawning.md</code> defines caps, solo distribution, placement, RNG, and tuning.</li>\n<li>Deterministic cycle RNG: world seed + simulation tick + cycle + player index.</li>\n<li>Loaded-column surface scan with predicted-height validation (±24 blocks) and a real\n<code>ECC_WorldStatic</code> floor trace; no spawn on collision that is not built.</li>\n<li>Global, category, and per-player local caps; weighted types; solo distribution (group size 1).</li>\n<li>Runtime AI controller + <code>bRunPhysicsWithNoController</code> so spawned mobs wander, chase, and take\nphysical knockback.</li>\n<li>Night smoke test: filled the 20-mob cap in 30 s with all four hostile types and valid fallbacks.</li>\n<li>Soft despawn/persistence implemented 2026-12-08 (32 blocks / 30 s + entity jitter; persistent\nPOI/boss/Angel records).</li>\n<li>Still deferred: biome/structure tables, name-tag persistence exceptions, multi-player local\ncaps, cached heightmap/light queries, and Angel-specific ecology.</li>\n</ul>\n<h3 id=\"reference-5\">Reference</h3>\n<ul>\n<li><code>NaturalSpawner</code>, <code>LocalMobCapCalculator</code>, <code>SpawnPlacements</code>, biome spawn settings.</li>\n</ul>\n<h3 id=\"deliverables-6\">Deliverables</h3>\n<ul>\n<li>Category caps scaled by eligible simulation chunks.</li>\n<li>Per-player local caps.</li>\n<li>Data-driven placement, biome/POI/structure, light, and surface predicates.</li>\n<li>Group/cluster spawning and deterministic RNG streams.</li>\n<li>Worker candidate generation over snapshots; final Game Thread validation.</li>\n<li>Soft/hard despawn and persistence exclusions.</li>\n</ul>\n<h3 id=\"project-specific-extension\">Project-specific extension</h3>\n<ul>\n<li>Darkness, powered light infrastructure, weather, Angel density, and horror POIs modify spawn\ntables through explicit GDD rules rather than ad hoc multipliers.</li>\n</ul>\n<h3 id=\"exit-criteria-6\">Exit criteria</h3>\n<ul>\n<li>Same seed/input produces identical spawn event logs.</li>\n<li>No spawn occurs in unloaded, collision-invalid, over-cap, protected, or stale locations.</li>\n<li>Spawn candidate work respects its budget under worst-case darkness.</li>\n</ul>\n<h2 id=\"workstream-6-navigation\">Workstream 6: Navigation</h2>\n<h3 id=\"v1-implemented-2026-12-07-2\">v1 implemented (2026-12-07)</h3>\n<ul>\n<li><code>design/gdd/mob-navigation.md</code> defines node rules, costs, bounds, and runtime integration.</li>\n<li>Pure bounded A* over an injected voxel query; no world access in the algorithm.</li>\n<li>Step-up 1, drop 3, diagonal corner cutting refused, partial path to closest reachable node.</li>\n<li>Chase repaths every 0.45 s or after a 2-block target move; stuck path clears after 0.8 s.</li>\n<li>Runtime budget: 256 visited nodes, path cost 96, radius 48.</li>\n<li>Six <code>MinecraftDeWish.Navigation.*</code> tests pass.</li>\n<li>Still deferred: async worker jobs, path cache, spider climb evaluator, door/water traversal,\nwander pathing, and revision-aware snapshots.</li>\n</ul>\n<h3 id=\"reference-6\">Reference</h3>\n<ul>\n<li><code>PathFinder</code>, <code>NodeEvaluator</code>, <code>WalkNodeEvaluator</code>, <code>PathNavigation</code>.</li>\n</ul>\n<h3 id=\"deliverables-7\">Deliverables</h3>\n<ul>\n<li>Immutable voxel navigation snapshots.</li>\n<li>Bounded asynchronous A* with terrain penalties and partial paths.</li>\n<li>Path cache, recompute throttle, revision rejection, stuck detection, and timeout.</li>\n<li>Capability profiles for humanoid, spider, Angel, and future NPC movement.</li>\n<li>Game Thread path following through Unreal movement components.</li>\n</ul>\n<h3 id=\"exit-criteria-7\">Exit criteria</h3>\n<ul>\n<li>Paths never traverse invalid clearance or unsupported floor.</li>\n<li>Block edits invalidate only affected path regions.</li>\n<li>Pathfinding remains bounded under unreachable targets and mass requests.</li>\n</ul>\n<h2 id=\"workstream-7-mob-intelligence\">Workstream 7: Mob Intelligence</h2>\n<h3 id=\"v1-implemented-2026-12-07-3\">v1 implemented (2026-12-07)</h3>\n<ul>\n<li><code>design/gdd/mob-ai.md</code>: goal priorities, memory lifetime, sensor cadence, and edge cases.</li>\n<li><code>FMobGoalScheduler</code>: highest-priority valid goal, tie stability, interruptible vs locked goals.</li>\n<li><code>FMobMemoryBank</code>: expiring actor/location memories.</li>\n<li><code>TickAIStateMachine</code> now builds candidates from memory and range instead of hard-coded\ntransitions; existing Chase/Attack/Flee/Explode/Wander functions execute the selected goal.</li>\n<li>Perception refresh staggered per mob; default target memory 5 s.</li>\n<li>Five <code>MinecraftDeWish.AI.*</code> tests pass; full suite <strong>33/33</strong> at the time (2026-12-07).</li>\n<li>Still deferred: shared sensor broadphase, typed multi-sensor rates, Brain activities/ schedules,\nlast-seen pathing, StateTree task migration, and server-authoritative perception.</li>\n</ul>\n<h3 id=\"reference-7\">Reference</h3>\n<ul>\n<li><code>GoalSelector</code>, <code>Brain</code>, memories, sensors, behaviors, activities.</li>\n</ul>\n<h3 id=\"deliverables-8\">Deliverables</h3>\n<ul>\n<li>Native prioritized goals with exclusive control flags.</li>\n<li>Typed expiring memory store.</li>\n<li>Staggered sensors publishing memories.</li>\n<li>Activity requirements and cleanup rules.</li>\n<li>StateTree integration as UE orchestration/content authoring, not replacement for core rules.</li>\n<li>Remove <code>TickAIStateMachine()</code> compatibility authority.</li>\n</ul>\n<h3 id=\"initial-migration\">Initial migration</h3>\n<ol>\n<li>Zombie: target acquisition, path, melee, sunlight response.</li>\n<li>Skeleton: ranged spacing, line of sight, projectile prediction.</li>\n<li>Spider: climbing capability and path evaluator.</li>\n<li>Creeper: swell goal, fuse interruption, explosion command buffer.</li>\n<li>Angels: observation/light memories and bespoke activities from the Angel GDD.</li>\n</ol>\n<h3 id=\"exit-criteria-8\">Exit criteria</h3>\n<ul>\n<li>Goals start, continue, interrupt, and stop deterministically.</li>\n<li>Sensor spikes are staggered.</li>\n<li>No AI decision scans all Actors directly.</li>\n<li>Twenty-plus active mobs remain within the agreed gameplay budget.</li>\n</ul>\n<h2 id=\"workstream-8-combat-attributes-effects-loot-and-xp\">Workstream 8: Combat, Attributes, Effects, Loot, and XP</h2>\n<h3 id=\"v1-implemented-2026-12-08-2\">v1 implemented (2026-12-08)</h3>\n<ul>\n<li>ADR-0023: shared <code>UCharacterAttributeSet</code> for the player and every enemy; GAS on\n<code>UPlayerVitalSystem</code> and <code>AMobCharacter</code>.</li>\n<li>Instant damage/healing effects with <code>Data.Damage</code> / <code>Data.Healing</code> SetByCaller tags.</li>\n<li>Periodic burning/poison effects; armor mitigation; move-speed attribute.</li>\n<li>Player melee on <code>IA_Break</code> with controller-priority Started+Ongoing consumption, mob retaliation,\nmutual knockback, spider poison, mob grounding, and timed death/respawn.</li>\n<li>Still deferred: typed damage context, one death pipeline, generic status effects/immunity,\ngameplay cues/hit feedback, loot tables, and attribute/effect persistence.</li>\n</ul>\n<h3 id=\"reference-8\">Reference</h3>\n<ul>\n<li>Attribute map, damage sources, effects, LivingEntity combat, loot tables, XP orbs.</li>\n</ul>\n<h3 id=\"deliverables-9\">Deliverables</h3>\n<ul>\n<li>Shared vitals/attribute model compatible with project GAS requirements.</li>\n<li>Typed damage context and one death pipeline.</li>\n<li>Data-driven loot with deterministic context.</li>\n<li>Batched explosion evaluation and block mutation.</li>\n<li>Correct death versus despawn distinction.</li>\n</ul>\n<h3 id=\"exit-criteria-9\">Exit criteria</h3>\n<ul>\n<li>Damage, modifiers, immunity, death, drops, and XP have deterministic tests.</li>\n<li>Loot never uses block proxy IDs.</li>\n<li>Explosions produce one coalesced voxel update/remesh transaction.</li>\n</ul>\n<h2 id=\"workstream-9-items-inventory-containers-crafting-and-furnaces\">Workstream 9: Items, Inventory, Containers, Crafting, and Furnaces</h2>\n<h3 id=\"reference-9\">Reference</h3>\n<ul>\n<li>Item stacks/components, player inventory, container menus, recipes, furnace block entity.</li>\n</ul>\n<h3 id=\"deliverables-10\">Deliverables</h3>\n<ul>\n<li>Item registry and stack component model.</li>\n<li>Authoritative player/container inventories independent of UI.</li>\n<li>Validated slot transactions and change notifications.</li>\n<li>Indexed recipe registry and cached matching.</li>\n<li>Per-furnace persistent processing records scheduled centrally.</li>\n<li>View-model-only UI integration.</li>\n</ul>\n<h3 id=\"exit-criteria-10\">Exit criteria</h3>\n<ul>\n<li>Property-based tests prove item-count conservation.</li>\n<li>Crafting/furnace results are deterministic and consume exact inputs/fuel.</li>\n<li>UI can be recreated without losing or duplicating inventory state.</li>\n</ul>\n<h2 id=\"workstream-10-persistence-and-i-o\">Workstream 10: Persistence and I/O</h2>\n<h3 id=\"reference-10\">Reference</h3>\n<ul>\n<li>Serializable chunk snapshots, region storage, I/O worker, saved data, data fixers.</li>\n</ul>\n<h3 id=\"deliverables-11\">Deliverables</h3>\n<ul>\n<li>Immutable save snapshot captured on the Game Thread.</li>\n<li>Worker encoding/compression and atomic file replacement.</li>\n<li>Versioned world, chunk, entity, inventory, scheduler, POI, and weather schemas.</li>\n<li>Dirty tracking, autosave budget, backups, and recovery reporting.</li>\n<li>Explicit migration or incompatibility policy per version.</li>\n</ul>\n<h3 id=\"exit-criteria-11\">Exit criteria</h3>\n<ul>\n<li>Forced shutdown/corruption tests retain the last valid save.</li>\n<li>No worker reads live mutable Actors or containers.</li>\n<li>Autosave causes no frame-budget violation in the reference world.</li>\n</ul>\n<h2 id=\"workstream-11-pois-npcs-and-world-ecology\">Workstream 11: POIs, NPCs, and World Ecology</h2>\n<h3 id=\"reference-11\">Reference</h3>\n<ul>\n<li>POI manager/sections, structure pools, Villager Brain, schedules, memories.</li>\n</ul>\n<h3 id=\"deliverables-12\">Deliverables</h3>\n<ul>\n<li>Section-local POI index and async spatial queries.</li>\n<li>Deterministic authored-POI placement integrated with chunk stages.</li>\n<li>Colonist schedules, jobs, observation staffing, and power dependencies driven by the project\nGDD.</li>\n<li>Persistent POI/NPC records and activation.</li>\n</ul>\n<h3 id=\"exit-criteria-12\">Exit criteria</h3>\n<ul>\n<li>POI queries do not scan Actors.</li>\n<li>Placement remains deterministic across generation order.</li>\n<li>Colonist activity survives activation and save/load.</li>\n</ul>\n<h2 id=\"priority-and-dependencies\">Priority and Dependencies</h2>\n<pre><code class=\"language-text\">0 Baselines\n  -&gt; 1 Stable IDs/registries\n  -&gt; 2 Simulation foundation\n       -&gt; 3 Voxel pipeline\n       -&gt; 4 Entity activation\n            -&gt; 5 Spawn\n            -&gt; 6 Navigation\n                 -&gt; 7 Mob intelligence\n                      -&gt; 8 Combat/loot\n  -&gt; 9 Items/inventory/recipes\n  -&gt; 10 Persistence (integrates continuously with 1-9)\n  -&gt; 11 POI/NPC ecology\n</code></pre>\n<p>Persistence schema design begins with Workstream 1 and is implemented incrementally; it is not\ndeferred until every gameplay system is complete.</p>\n<h2 id=\"immediate-next-package\">Immediate Next Package</h2>\n<p>Foundation packages completed by 2026-12-09:</p>\n<ul>\n<li><input checked=\"\" disabled=\"\" type=\"checkbox\"> Fixed-step clock, deterministic scheduler, telemetry, and cadence rollback CVars.</li>\n<li><input checked=\"\" disabled=\"\" type=\"checkbox\"> Chunk simulation domains and player tickets.</li>\n<li><input checked=\"\" disabled=\"\" type=\"checkbox\"> Entity records, activation, versioned persistence, and soft despawn.</li>\n<li><input checked=\"\" disabled=\"\" type=\"checkbox\"> GAS stats/combat v1, mob movement/knockback, grounding, and solo spawn distribution.</li>\n<li><input checked=\"\" disabled=\"\" type=\"checkbox\"> Celestial Vault sky integration (ADR-0024).</li>\n<li><input checked=\"\" disabled=\"\" type=\"checkbox\"> Full automation suite: <strong>52/52 Success</strong>.</li>\n</ul>\n<p>Next package: <strong>Workstream 3, async voxel pipeline</strong> — paletted section storage, heightmaps,\nimmutable snapshots, worker generation/light/meshing/collision, revision-validated publication, and\nincremental light. This is the gate for 192-block height, large render distances, and cheaper\nspawn/light queries.</p>\n<p>Exit gate for the package:</p>\n<ol>\n<li>No synchronous generation/remesh on the Game Thread in the reference scenario.</li>\n<li>Stale worker results are rejected by revision.</li>\n<li>Spawn and light queries use heightmaps/cached data rather than column scans.</li>\n<li>Reference baseline shows no regression in p95/p99 frame time.</li>\n<li>New tests cover snapshot publication, cancellation, and chunk-boundary seams.</li>\n</ol>\n<p>No existing timer is removed until its replacement is tested and approved.</p>\n",
+  "headings": [
+    {
+      "id": "objective",
+      "text": "Objective",
+      "level": 2
+    },
+    {
+      "id": "definition-of-a-completed-port",
+      "text": "Definition of a Completed Port",
+      "level": 2
+    },
+    {
+      "id": "workstream-0-baselines-and-guardrails",
+      "text": "Workstream 0: Baselines and Guardrails",
+      "level": 2
+    },
+    {
+      "id": "deliverables",
+      "text": "Deliverables",
+      "level": 3
+    },
+    {
+      "id": "exit-criteria",
+      "text": "Exit criteria",
+      "level": 3
+    },
+    {
+      "id": "workstream-1-stable-runtime-data",
+      "text": "Workstream 1: Stable Runtime Data",
+      "level": 2
+    },
+    {
+      "id": "reference",
+      "text": "Reference",
+      "level": 3
+    },
+    {
+      "id": "deliverables-2",
+      "text": "Deliverables",
+      "level": 3
+    },
+    {
+      "id": "dependencies",
+      "text": "Dependencies",
+      "level": 3
+    },
+    {
+      "id": "exit-criteria-2",
+      "text": "Exit criteria",
+      "level": 3
+    },
+    {
+      "id": "workstream-2-deterministic-simulation-foundation",
+      "text": "Workstream 2: Deterministic Simulation Foundation",
+      "level": 2
+    },
+    {
+      "id": "reference-2",
+      "text": "Reference",
+      "level": 3
+    },
+    {
+      "id": "deliverables-3",
+      "text": "Deliverables",
+      "level": 3
+    },
+    {
+      "id": "migration-order",
+      "text": "Migration order",
+      "level": 3
+    },
+    {
+      "id": "package-1-evidence-2026-12-07",
+      "text": "Package 1 evidence (2026-12-07)",
+      "level": 3
+    },
+    {
+      "id": "exit-criteria-3",
+      "text": "Exit criteria",
+      "level": 3
+    },
+    {
+      "id": "workstream-3-voxel-world-pipeline",
+      "text": "Workstream 3: Voxel World Pipeline",
+      "level": 2
+    },
+    {
+      "id": "reference-3",
+      "text": "Reference",
+      "level": 3
+    },
+    {
+      "id": "deliverables-4",
+      "text": "Deliverables",
+      "level": 3
+    },
+    {
+      "id": "exit-criteria-4",
+      "text": "Exit criteria",
+      "level": 3
+    },
+    {
+      "id": "workstream-4-entity-records-and-activation",
+      "text": "Workstream 4: Entity Records and Activation",
+      "level": 2
+    },
+    {
+      "id": "v1-implemented-2026-12-08",
+      "text": "v1 implemented (2026-12-08)",
+      "level": 3
+    },
+    {
+      "id": "reference-4",
+      "text": "Reference",
+      "level": 3
+    },
+    {
+      "id": "deliverables-5",
+      "text": "Deliverables",
+      "level": 3
+    },
+    {
+      "id": "exit-criteria-5",
+      "text": "Exit criteria",
+      "level": 3
+    },
+    {
+      "id": "workstream-5-spawn-and-ecology",
+      "text": "Workstream 5: Spawn and Ecology",
+      "level": 2
+    },
+    {
+      "id": "v1-implemented-2026-12-07",
+      "text": "v1 implemented (2026-12-07)",
+      "level": 3
+    },
+    {
+      "id": "reference-5",
+      "text": "Reference",
+      "level": 3
+    },
+    {
+      "id": "deliverables-6",
+      "text": "Deliverables",
+      "level": 3
+    },
+    {
+      "id": "project-specific-extension",
+      "text": "Project-specific extension",
+      "level": 3
+    },
+    {
+      "id": "exit-criteria-6",
+      "text": "Exit criteria",
+      "level": 3
+    },
+    {
+      "id": "workstream-6-navigation",
+      "text": "Workstream 6: Navigation",
+      "level": 2
+    },
+    {
+      "id": "v1-implemented-2026-12-07-2",
+      "text": "v1 implemented (2026-12-07)",
+      "level": 3
+    },
+    {
+      "id": "reference-6",
+      "text": "Reference",
+      "level": 3
+    },
+    {
+      "id": "deliverables-7",
+      "text": "Deliverables",
+      "level": 3
+    },
+    {
+      "id": "exit-criteria-7",
+      "text": "Exit criteria",
+      "level": 3
+    },
+    {
+      "id": "workstream-7-mob-intelligence",
+      "text": "Workstream 7: Mob Intelligence",
+      "level": 2
+    },
+    {
+      "id": "v1-implemented-2026-12-07-3",
+      "text": "v1 implemented (2026-12-07)",
+      "level": 3
+    },
+    {
+      "id": "reference-7",
+      "text": "Reference",
+      "level": 3
+    },
+    {
+      "id": "deliverables-8",
+      "text": "Deliverables",
+      "level": 3
+    },
+    {
+      "id": "initial-migration",
+      "text": "Initial migration",
+      "level": 3
+    },
+    {
+      "id": "exit-criteria-8",
+      "text": "Exit criteria",
+      "level": 3
+    },
+    {
+      "id": "workstream-8-combat-attributes-effects-loot-and-xp",
+      "text": "Workstream 8: Combat, Attributes, Effects, Loot, and XP",
+      "level": 2
+    },
+    {
+      "id": "v1-implemented-2026-12-08-2",
+      "text": "v1 implemented (2026-12-08)",
+      "level": 3
+    },
+    {
+      "id": "reference-8",
+      "text": "Reference",
+      "level": 3
+    },
+    {
+      "id": "deliverables-9",
+      "text": "Deliverables",
+      "level": 3
+    },
+    {
+      "id": "exit-criteria-9",
+      "text": "Exit criteria",
+      "level": 3
+    },
+    {
+      "id": "workstream-9-items-inventory-containers-crafting-and-furnaces",
+      "text": "Workstream 9: Items, Inventory, Containers, Crafting, and Furnaces",
+      "level": 2
+    },
+    {
+      "id": "reference-9",
+      "text": "Reference",
+      "level": 3
+    },
+    {
+      "id": "deliverables-10",
+      "text": "Deliverables",
+      "level": 3
+    },
+    {
+      "id": "exit-criteria-10",
+      "text": "Exit criteria",
+      "level": 3
+    },
+    {
+      "id": "workstream-10-persistence-and-i-o",
+      "text": "Workstream 10: Persistence and I/O",
+      "level": 2
+    },
+    {
+      "id": "reference-10",
+      "text": "Reference",
+      "level": 3
+    },
+    {
+      "id": "deliverables-11",
+      "text": "Deliverables",
+      "level": 3
+    },
+    {
+      "id": "exit-criteria-11",
+      "text": "Exit criteria",
+      "level": 3
+    },
+    {
+      "id": "workstream-11-pois-npcs-and-world-ecology",
+      "text": "Workstream 11: POIs, NPCs, and World Ecology",
+      "level": 2
+    },
+    {
+      "id": "reference-11",
+      "text": "Reference",
+      "level": 3
+    },
+    {
+      "id": "deliverables-12",
+      "text": "Deliverables",
+      "level": 3
+    },
+    {
+      "id": "exit-criteria-12",
+      "text": "Exit criteria",
+      "level": 3
+    },
+    {
+      "id": "priority-and-dependencies",
+      "text": "Priority and Dependencies",
+      "level": 2
+    },
+    {
+      "id": "immediate-next-package",
+      "text": "Immediate Next Package",
+      "level": 2
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "id": "mangademon",
+  "title": "MangaDemon",
+  "description": "The MangaDemon team builds its community by operating as a manga scanlation group and developing the web game Veyra, where players defend a realm from monster waves through a stamina-based combat and crafting system",
+  "fullDescription": "MangaDemon is a multifaceted community project that combines manga scanlation with web game development. As community manager and developer, I oversee both the content creation pipeline and the development of Veyra, a browser-based RPG. The project emphasizes community engagement, regular content updates, and cross-platform accessibility.",
+  "detailedFeatures": [
+    "Active manga scanlation group with weekly releases",
+    "Web-based RPG with stamina system and crafting",
+    "Community events and social media presence",
+    "Discord integration for community management",
+    "Regular content updates and player engagement systems"
+  ],
+  "technicalChallenges": "Building a web game that runs smoothly across different browsers and devices while maintaining engaging gameplay. Balancing community management responsibilities with technical development work.",
+  "myRole": "Community Manager & Developer - Lead the scanlation team, manage social media presence, and develop the Veyra web game. Organize community events and maintain engagement across multiple platforms.",
+  "tags": [
+    "Community",
+    "Social Media",
+    "Events"
+  ],
+  "image": "ProjectsImages/MangaDemon.png",
+  "video": "",
+  "videoType": "local",
+  "gradient": "from-orange-500 to-pink-500",
+  "website": "https://demonicscans.org/index.php",
+  "demo": "",
+  "order": 15,
+  "status": "live",
+  "statusLabel": "Community"
+}

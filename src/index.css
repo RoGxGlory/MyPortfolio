@@ -95,6 +95,46 @@ All colors MUST be HSL.
     from { box-shadow: 0 0 20px hsl(263 70% 50% / 0.5); }
     to { box-shadow: 0 0 40px hsl(330 81% 60% / 0.8); }
   }
+
+  /* Rendered repository documentation (generated Markdown -> HTML). */
+  .doc-prose {
+    @apply prose prose-invert max-w-none;
+    @apply prose-headings:font-bold prose-headings:text-foreground;
+    @apply prose-h2:mt-10 prose-h2:border-b prose-h2:border-border prose-h2:pb-2 prose-h2:text-2xl;
+    @apply prose-h3:mt-8 prose-h3:text-xl;
+    @apply prose-p:text-muted-foreground prose-li:text-muted-foreground;
+    @apply prose-strong:text-foreground;
+    @apply prose-a:text-primary prose-a:no-underline hover:prose-a:underline;
+    @apply prose-blockquote:border-primary/40 prose-blockquote:text-muted-foreground;
+    @apply prose-code:text-amber-200 prose-pre:border prose-pre:border-border prose-pre:bg-black/50;
+    @apply prose-img:rounded-lg prose-img:border prose-img:border-border;
+    @apply prose-hr:border-border;
+  }
+
+  .doc-prose :where(h1, h2, h3, h4) {
+    scroll-margin-top: 6rem;
+  }
+
+  .doc-prose :where(table) {
+    @apply block w-full overflow-x-auto text-sm;
+  }
+
+  .doc-prose :where(th) {
+    @apply border border-border bg-muted/40 px-3 py-2 text-left text-foreground;
+  }
+
+  .doc-prose :where(td) {
+    @apply border border-border px-3 py-2 align-top;
+  }
+
+  .doc-prose :where(code):not(:where(pre *)) {
+    @apply rounded bg-muted px-1.5 py-0.5 text-[0.85em] font-normal;
+  }
+
+  .doc-prose :where(code):not(:where(pre *))::before,
+  .doc-prose :where(code):not(:where(pre *))::after {
+    content: "";
+  }
 }
 
 @layer base {

@@ -1,0 +1,41 @@
+{
+  "id": "vault-of-shadows",
+  "title": "Vault of Shadows",
+  "description": "A Unity-based dungeon exploration game with multi-account support, encrypted save management, and interactive menus for exploration, combat, and leaderboard tracking.",
+  "fullDescription": "Vault of Shadows is a Unity-based dungeon crawler featuring a robust account system, procedural dungeon generation, and turn-based combat. The game emphasizes player progression, strategic decision-making, and competitive leaderboards. Developed in C# with a focus on modular architecture and secure data persistence.",
+  "detailedFeatures": [
+    "Multi-account system with encrypted save files",
+    "Procedural dungeon generation algorithm",
+    "Turn-based combat with multiple enemy types",
+    "Character progression and equipment system",
+    "Global leaderboard tracking",
+    "Interactive console-based UI with colored text"
+  ],
+  "technicalChallenges": "Implementing secure save file encryption to prevent cheating while maintaining cross-platform compatibility. Designed a modular system architecture that separates game logic, data persistence, and UI rendering.",
+  "myRole": "Solo Developer - Designed and programmed all game systems. Architected the entire codebase and implemented all core systems, including the encrypted save management, procedural dungeon generation, turn-based combat, and character progression.",
+  "tags": [
+    "Unity",
+    "C#",
+    "Multiplayer"
+  ],
+  "image": "ProjectsImages/VaultOfShadows_Cropped3.png",
+  "video": "",
+  "videoType": "local",
+  "gradient": "from-blue-500 to-purple-500",
+  "github": "https://github.com/RoGxGlory/VaultOfShadows",
+  "demo": "",
+  "order": 13,
+  "status": "prototype",
+  "statusLabel": "Student project",
+  "sync": {
+    "repo": "RoGxGlory/VaultOfShadows",
+    "docs": [
+      {
+        "group": "Overview",
+        "files": [
+          "README.md"
+        ]
+      }
+    ]
+  }
+}

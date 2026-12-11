@@ -1,0 +1,42 @@
+{
+  "id": "voidrift-survivors",
+  "title": "Voidrift Survivors",
+  "description": "As the last survivor against the void, you must harness its own power to destroy the relentless swarms that pour from the rift",
+  "fullDescription": "Voidrift Survivors is an intense action roguelike where players face endless waves of void creatures. The game combines fast-paced combat with strategic power-up choices, creating a unique experience each playthrough. Built with Unity and C#, this project showcases advanced game mechanics, particle systems, and procedural enemy spawning.",
+  "detailedFeatures": [
+    "Wave-based enemy spawning system with progressive difficulty",
+    "Dynamic power-up system with synergies",
+    "Particle effects and visual feedback systems",
+    "Score and leaderboard tracking",
+    "Multiple character abilities and upgrades"
+  ],
+  "technicalChallenges": "Implementing an efficient object pooling system to handle hundreds of enemies simultaneously while maintaining 60 FPS. Designed a flexible ability system that allows for easy addition of new powers and synergies.",
+  "myRole": "Solo Developer - Designed and programmed all game systems. Implemented the core gameplay loop, the dynamic power-up system, and the object pooling architecture to ensure high performance.",
+  "tags": [
+    "Unity",
+    "C#",
+    "Roguelike",
+    "Game Design"
+  ],
+  "image": "ProjectsImages/Voidrift_Cropped.png",
+  "video": "",
+  "videoType": "local",
+  "gradient": "from-purple-500 to-pink-500",
+  "github": "https://github.com/RoGxGlory/Vampire-Survivors",
+  "demo": "",
+  "itchioUrl": "https://html-classic.itch.zone/html/12773046/VampireSurvivor1.1/index.html",
+  "order": 10,
+  "status": "prototype",
+  "statusLabel": "Prototype",
+  "sync": {
+    "repo": "RoGxGlory/Vampire-Survivors",
+    "docs": [
+      {
+        "group": "Overview",
+        "files": [
+          "README.md"
+        ]
+      }
+    ]
+  }
+}

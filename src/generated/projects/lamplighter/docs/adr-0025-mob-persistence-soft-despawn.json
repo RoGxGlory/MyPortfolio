@@ -1,0 +1,61 @@
+{
+  "slug": "adr-0025-mob-persistence-soft-despawn",
+  "title": "ADR-0025: Mob persistence and Minecraft-style soft despawn",
+  "group": "Architecture · ADR",
+  "sourcePath": "Docs/architecture/adr-0025-mob-persistence-soft-despawn.md",
+  "updatedAt": "2026-12-09",
+  "contentHash": "a6281b054589",
+  "html": "<h2 id=\"status\">Status</h2>\n<p>Accepted</p>\n<h2 id=\"date\">Date</h2>\n<p>2026-12-08</p>\n<h2 id=\"references\">References</h2>\n<ul>\n<li><code>minecraft_src/net/minecraft/world/entity/Mob.java</code> (<code>checkDespawn</code>, <code>removeWhenFarAway</code>,\n<code>noActionTime</code>)</li>\n<li><code>minecraft_src/net/minecraft/world/entity/MobCategory.java</code> (<code>noDespawnDistance = 32</code>,\nmonster <code>despawnDistance = 128</code>)</li>\n<li><code>Source/MinecraftDeWish/Public/MobCharacter.h</code></li>\n<li><code>Source/MinecraftDeWish/Private/MobCharacter.cpp</code></li>\n<li><code>Source/MinecraftDeWish/Private/World/EntityRecordSubsystem.cpp</code></li>\n<li>ADR-0022 (entity records and activation)</li>\n</ul>\n<h2 id=\"context\">Context</h2>\n<p>Entity records v1 kept every mob alive forever once spawned; only the spawner&#39;s hard distance\nremoved far actors. Minecraft separates three ideas: immediate despawn beyond the category\ndistance, soft despawn after a long idle period outside the no-despawn radius, and persistence for\nnamed/POI entities. Without the soft rule, the world accumulates a static zoo of distant mobs and\nthe population cap fills with entities the player will never meet.</p>\n<p>The project also needs a durable persistence flag for POI bosses, nests, and the Weeping Angel,\nwhich must survive chunk unload and save/load even when far from the player.</p>\n<h2 id=\"decision\">Decision</h2>\n<ol>\n<li><strong>Every mob has <code>bPersistent</code>.</strong> <code>FMobDefinition::bPersistent</code> seeds it; the Weeping Angel sets\nit true. POIs and named entities can set it through their definition or Blueprint.</li>\n<li><strong>Natural mobs soft-despawn.</strong> A mob with <code>bPersistent == false</code>, more than\n<code>SoftDespawnDistance</code> (3200 cm = 32 blocks) from the player, with no target, accumulates\n<code>NoActionTime</code>. Once it exceeds <code>SoftDespawnTime</code> (30 s) plus a deterministic per-entity jitter\nof <code>EntityId % 20</code> seconds, it is removed with <strong>no loot and no XP</strong>.</li>\n<li><strong>Proximity and targets reset the timer.</strong> Within 32 blocks, or with a target in\n<code>FMobMemoryBank</code>, <code>NoActionTime</code> resets to zero. This matches Minecraft&#39;s <code>noActionTime</code> reset\ninside <code>noDespawnDistance</code>.</li>\n<li><strong>The hard despawn stays.</strong> The spawner still removes mobs beyond its 128-block <code>DespawnDistance</code>;\nthe soft rule is the gradual, AI-aware layer between 32 and 128 blocks.</li>\n<li><strong>Records preserve the policy.</strong> <code>FEntityRecord::bPersistent</code> is captured from the actor and\nrestored on activation, so a persistent POI mob cannot become a natural despawn after a chunk\nreload. No new save field is needed; version 1 already stores the flag.</li>\n<li><strong>The decision is deterministic and testable.</strong> <code>AMobCharacter::ShouldSoftDespawn</code> is a pure\nstatic function; <code>MinecraftDeWish.Mobs.SoftDespawn</code> covers nearby, idle, persistent, jitter, and\nradius-boundary cases.</li>\n</ol>\n<h2 id=\"consequences\">Consequences</h2>\n<h3 id=\"positive\">Positive</h3>\n<ul>\n<li>Distant natural mobs stop accumulating and free the population cap.</li>\n<li>Persistent POI/boss/Angel entities survive chunk unload and save/load.</li>\n<li>Despawn is deterministic and does not depend on global random state.</li>\n<li>The rule follows <code>Mob.checkDespawn</code> without copying Java structure.</li>\n</ul>\n<h3 id=\"negative\">Negative</h3>\n<ul>\n<li>The 32-block no-despawn radius is measured in 2D; a mob directly above/below the player is\ntreated as nearby. This is acceptable for the current surface-focused spawner.</li>\n<li>A player who walks away from a natural mob for 30+ seconds may return to find it gone. This is\nMinecraft behavior, not a bug.</li>\n<li>Despawn does not yet consider difficulty (peaceful), mob category, or name tags; those are\nexplicit future extensions.</li>\n</ul>\n<h3 id=\"risks\">Risks</h3>\n<ul>\n<li><strong>Persistent drift:</strong> <code>bPersistent</code> must be captured/restored in every record path. Mitigation:\n<code>RegisterActor</code>, <code>RegisterActiveActor</code>, <code>UpdateRecordFromActor</code>, and <code>ActivateRecord</code> all write\nor restore it; the persistence test covers the round-trip.</li>\n<li><strong>Premature despawn:</strong> a bug in the distance check could remove nearby mobs. Mitigation: the\npure function and the 32-block exclusive boundary test.</li>\n<li><strong>Record leak:</strong> natural despawn must remove the record, not only the actor. Mitigation:\n<code>DespawnNaturally</code> calls <code>RemoveRecord</code> before <code>Destroy</code>.</li>\n</ul>\n<h2 id=\"validation\">Validation</h2>\n<ul>\n<li><code>MinecraftDeWish.Mobs.SoftDespawn</code>: nearby protection, full idle time, persistent immunity,\nper-entity jitter, and the exclusive radius boundary.</li>\n<li>Full <code>MinecraftDeWish.*</code> suite: <strong>51/51 Success</strong> after the change.</li>\n<li>Editor build succeeded with the engine relocated to <code>D:\\Developpement\\UE_5.8</code>.</li>\n</ul>\n",
+  "headings": [
+    {
+      "id": "status",
+      "text": "Status",
+      "level": 2
+    },
+    {
+      "id": "date",
+      "text": "Date",
+      "level": 2
+    },
+    {
+      "id": "references",
+      "text": "References",
+      "level": 2
+    },
+    {
+      "id": "context",
+      "text": "Context",
+      "level": 2
+    },
+    {
+      "id": "decision",
+      "text": "Decision",
+      "level": 2
+    },
+    {
+      "id": "consequences",
+      "text": "Consequences",
+      "level": 2
+    },
+    {
+      "id": "positive",
+      "text": "Positive",
+      "level": 3
+    },
+    {
+      "id": "negative",
+      "text": "Negative",
+      "level": 3
+    },
+    {
+      "id": "risks",
+      "text": "Risks",
+      "level": 3
+    },
+    {
+      "id": "validation",
+      "text": "Validation",
+      "level": 2
+    }
+  ]
+}

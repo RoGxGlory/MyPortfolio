@@ -1,0 +1,76 @@
+{
+  "slug": "adr-0008-blender-pipeline",
+  "title": "ADR-0008 — Blender to Unreal asset pipeline",
+  "group": "Architecture · ADR",
+  "sourcePath": "Docs/architecture/adr-0008-blender-pipeline.md",
+  "updatedAt": "2026-11-11",
+  "contentHash": "9e3f08fb5812",
+  "html": "<p><strong>Status:</strong> Accepted\n<strong>Date:</strong> 2026-11-10\n<strong>Deciders:</strong> Technical Director, Technical Artist\n<strong>References:</strong> .opencode/docs/technical-preferences.md, Docs/SYSTEMS_REFERENCE.md §13</p>\n<h2 id=\"context\">Context</h2>\n<p>The overhaul requires a large volume of original 3D assets (mobs, tools,\nprops, Angel poses). Blender 5.2.3 LTS is available via the <code>blender-mcp</code>\nserver (single live instance, procedural generation disabled, no Poly Haven /\nSketchfab). Without a written pipeline, 100+ assets will be reworked\nindividually. The engine is UE 5.8; the voxel scale is 100 UU = 1 m = 1 block.</p>\n<h2 id=\"decision\">Decision</h2>\n<h3 id=\"scale-and-axes\">Scale and axes</h3>\n<ol>\n<li>Blender works in metres: 1 unit = 1 m. <strong>1 block = 1 m = 100 UU.</strong> FBX\nexport uses &quot;Apply Unit&quot; with import scale 1.0. A 1x1x1 cube must arrive as\n100x100x100 UU.</li>\n<li>Export: Forward <code>-Z</code>, Up <code>Y</code>, <code>Apply Transform</code> ON, so a character faces +X\nin Unreal.</li>\n</ol>\n<h3 id=\"pivots\">Pivots</h3>\n<ol start=\"3\">\n<li>Tools: origin at the grip centre, handle along local +Z.</li>\n<li>Mobs: origin between the feet, on the vertical centre of mass.</li>\n<li>Props: origin at the logical base (ground contact).</li>\n</ol>\n<h3 id=\"naming\">Naming</h3>\n<ol start=\"6\">\n<li><code>SM_</code> static, <code>SK_</code> skeletal, <code>A_</code> anim sequence, <code>M_</code>/<code>MI_</code> materials,\n<code>ABP_</code> anim blueprint, <code>NS_</code> Niagara. No spaces, no version suffixes, no\n<code>_New</code>/<code>_Final</code> (per technical-preferences.md).</li>\n</ol>\n<h3 id=\"skeletons\">Skeletons</h3>\n<ol start=\"7\">\n<li>One shared skeleton <code>SK_Mob_Base</code> for all humanoid mobs (Zombie, Skeleton,\nfuture), 6 bones, rigid weights. Spider gets a separate skeleton (8 legs).\nShared skeleton allows animation sharing and retargeting.</li>\n</ol>\n<h3 id=\"materials\">Materials</h3>\n<ol start=\"8\">\n<li>New master <code>M_Item_PBR</code> (Opaque, non-masked) reusing the LabPBR decoding of\n<code>M_Global</code> (R = smoothness, G = reflectance, A = emissive). Textures 32x32\nwith Nearest filter and mipmaps ON. <code>MI_&lt;Master&gt;_&lt;Variant&gt;</code> naming.</li>\n</ol>\n<h3 id=\"collision\">Collision</h3>\n<ol start=\"9\">\n<li>Auto-generate OFF. <code>NoCollision</code> when equipped; simple box for world-dropped\nitems. No convex hulls on tools.</li>\n</ol>\n<h3 id=\"lods\">LODs</h3>\n<ol start=\"10\">\n<li>Tools: 1 LOD (200-800 tris). Mobs: LOD0 2-5k / LOD1 ~800 / LOD2 ~200\nwith dithered fade. Statues: Nanite (ADR-0004).</li>\n</ol>\n<h3 id=\"automation\">Automation</h3>\n<ol start=\"11\">\n<li>Blender export script + FBX import presets (asset <code>FbxImportOptions</code>) +\nvalidation script (scale, pivot, naming, LOD count, material slots). No\nmanual import of more than 5 assets without the preset.</li>\n</ol>\n<h3 id=\"texture-note\">Texture note</h3>\n<ol start=\"12\">\n<li>Patrix textures are 32x32 pixel art. In first-person view, a 100 UU object\nwith a 32x32 texture will blur. Decision (art-director): either mips with\nNearest + anisotropy, or dedicated 64x64 textures for weapons (negligible\nVRAM, clear visual gain). To be resolved before P3 production.</li>\n</ol>\n<h2 id=\"consequences\">Consequences</h2>\n<ul>\n<li><strong>Positive:</strong> one source of truth for all 3D production; no rework from\nscale/axis mistakes; validation catches errors before import.</li>\n<li><strong>Negative:</strong> upfront cost of writing the export and validation scripts.</li>\n<li><strong>Risk:</strong> single Blender instance means serialized operations; two agents\ncannot work on the same scene. Commit <code>.blend</code> sources + exports or the bus\nfactor is 1.</li>\n</ul>\n<h2 id=\"alternatives-considered\">Alternatives considered</h2>\n<ul>\n<li><strong>Per-asset manual import:</strong> rejected. 100+ assets cannot be imported\nconsistently by hand.</li>\n<li><strong>AI generation for all models:</strong> rejected. Generation is one object at a\ntime, 1-3 minutes, may cost credits, and cannot guarantee scale/pivot. Use\nfor hero props only, after the pipeline is proven.</li>\n</ul>\n",
+  "headings": [
+    {
+      "id": "context",
+      "text": "Context",
+      "level": 2
+    },
+    {
+      "id": "decision",
+      "text": "Decision",
+      "level": 2
+    },
+    {
+      "id": "scale-and-axes",
+      "text": "Scale and axes",
+      "level": 3
+    },
+    {
+      "id": "pivots",
+      "text": "Pivots",
+      "level": 3
+    },
+    {
+      "id": "naming",
+      "text": "Naming",
+      "level": 3
+    },
+    {
+      "id": "skeletons",
+      "text": "Skeletons",
+      "level": 3
+    },
+    {
+      "id": "materials",
+      "text": "Materials",
+      "level": 3
+    },
+    {
+      "id": "collision",
+      "text": "Collision",
+      "level": 3
+    },
+    {
+      "id": "lods",
+      "text": "LODs",
+      "level": 3
+    },
+    {
+      "id": "automation",
+      "text": "Automation",
+      "level": 3
+    },
+    {
+      "id": "texture-note",
+      "text": "Texture note",
+      "level": 3
+    },
+    {
+      "id": "consequences",
+      "text": "Consequences",
+      "level": 2
+    },
+    {
+      "id": "alternatives-considered",
+      "text": "Alternatives considered",
+      "level": 2
+    }
+  ]
+}

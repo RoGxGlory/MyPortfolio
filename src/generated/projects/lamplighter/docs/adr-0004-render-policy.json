@@ -1,0 +1,31 @@
+{
+  "slug": "adr-0004-render-policy",
+  "title": "ADR-0004 — Rendering policy: ray tracing, Nanite scope, Substrate",
+  "group": "Architecture · ADR",
+  "sourcePath": "Docs/architecture/adr-0004-render-policy.md",
+  "updatedAt": "2026-12-08",
+  "contentHash": "365416e4556e",
+  "html": "<p><strong>Status:</strong> Accepted\n<strong>Date:</strong> 2026-11-10\n<strong>Deciders:</strong> Technical Director, with Creative Director and Technical Artist\n<strong>References:</strong> ADR-0001 (Lumen mandatory), Docs/architecture/voxel-performance-plan.md</p>\n<h2 id=\"context\">Context</h2>\n<p>ADR-0001 made Lumen mandatory everywhere. The visual overhaul (D1=B) requires a\nsecond, equally binding decision: the scope of ray tracing, Nanite and Substrate.\nThe terrain is generated at runtime into <code>UProceduralMeshComponent</code> (never Nanite),\nand <code>M_Global</code> is a Masked material sampling four <code>Texture2DArray</code>s per pixel.\nThe current <code>DefaultEngine.ini</code> enables <code>r.RayTracing=True</code>,\n<code>RayTracingProxies.ProjectEnabled=True</code> and <code>r.Substrate=True</code> with no documented\nrationale. On a runtime-remeshed world, ray tracing rebuilds bottom-level\nacceleration structures on every mesh update, which is the single worst\ncost/effort ratio in the project.</p>\n<h2 id=\"decision\">Decision</h2>\n<ol>\n<li><strong>Ray tracing is OFF by default.</strong> <code>r.RayTracing=False</code> on the default\nscalability preset. An opt-in &quot;Ultra&quot; preset may enable it for users who want\nhardware RT Lumen, at their own performance cost. Ray tracing is independent of\nLumen (ADR-0001) and is never required for the visual identity.</li>\n<li><strong>Nanite is ON for static props and statues only.</strong> Terrain (procedural mesh)\nand skeletal meshes (mobs, first-person arms) stay on classic LODs. Nanite\nis used where geometry is stable and high-triangle: the Weeping Angel statue,\nprops above ~20k triangles, structures. Nanite materials must be Opaque,\nTwoSided-free, and free of WPO and Pixel Depth Offset.</li>\n<li><strong>Substrate stays in legacy authoring mode.</strong> Materials are authored with the\nclassic pins (BaseColor/Normal/Roughness/Metallic/Emissive). Substrate slabs\nare reserved for the Weeping Angel only, if a dry/wet/moss multi-layer is\ndesired. Rationale: the terrain material samples three arrays per pixel; legacy\nauthoring gives predictable permutations and faster iteration, and no current\nsystem depends on Substrate slabs.</li>\n<li><strong>VSM shadows are disabled on small dynamic objects.</strong> Torches, debris,\npickups, XP orbs and the crack overlay cast no dynamic shadow. Only the sun,\nthe player and mobs cast shadows.</li>\n<li><strong>Virtual Shadow Maps are disabled project-wide.</strong> The terrain consists of broad\nnon-Nanite <code>ProceduralMeshComponent</code> chunks; VSM reports a non-Nanite marking-job-queue\noverflow on them. Cascaded shadow maps are the supported shadow path until the custom\nscene proxy / Nanite-compatible terrain work lands.</li>\n</ol>\n<h2 id=\"consequences\">Consequences</h2>\n<ul>\n<li><strong>Positive:</strong> removes permanent BLAS rebuilds on the game thread&#39;s render\npath; frees base-pass budget for the overhaul; keeps the material pipeline\nsimple enough for a small team.</li>\n<li><strong>Negative:</strong> no RT reflections on the default preset; Nanite cannot help the\nterrain (acceptable — the terrain&#39;s cost is addressed by the proxy-scene work in\nvoxel-performance-plan lot 3). VSM-specific contact shadow quality is traded for a\nstable cascaded-shadow path on procedural terrain.</li>\n<li><strong>Risk:</strong> if a future art direction requires RT reflections, the opt-in preset\nmust be validated against the streaming mesh updates.</li>\n</ul>\n<h2 id=\"alternatives-considered\">Alternatives considered</h2>\n<ul>\n<li><strong>Nanite on the terrain:</strong> rejected. Runtime <code>CreateMeshSection</code> does not\nproduce a Nanite resource, and the runtime build path is not production-grade\nin UE 5.8. The terrain&#39;s answer is proxy scene + LOD rings (plan lot 3-4).</li>\n<li><strong>Substrate everywhere:</strong> rejected for now. No system needs slabs; the cost in\npermutation count and iteration speed is not justified. Revisit when the Angel\nmaterial is authored.</li>\n<li><strong>Ray tracing on by default:</strong> rejected. Conflicts with the 1060 performance\ntarget (D3=A) and with runtime mesh updates.</li>\n</ul>\n",
+  "headings": [
+    {
+      "id": "context",
+      "text": "Context",
+      "level": 2
+    },
+    {
+      "id": "decision",
+      "text": "Decision",
+      "level": 2
+    },
+    {
+      "id": "consequences",
+      "text": "Consequences",
+      "level": 2
+    },
+    {
+      "id": "alternatives-considered",
+      "text": "Alternatives considered",
+      "level": 2
+    }
+  ]
+}

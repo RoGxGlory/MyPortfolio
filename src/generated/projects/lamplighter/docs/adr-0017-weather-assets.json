@@ -1,0 +1,131 @@
+{
+  "slug": "adr-0017-weather-assets",
+  "title": "ADR-0017: Weather Niagara and Post-Process Material Assets",
+  "group": "Architecture · ADR",
+  "sourcePath": "Docs/architecture/adr-0017-weather-assets.md",
+  "updatedAt": "2026-11-11",
+  "contentHash": "1baf5e08cdc9",
+  "html": "<h2 id=\"status\">Status</h2>\n<p>Accepted</p>\n<h2 id=\"date\">Date</h2>\n<p>2026-11-11</p>\n<h2 id=\"deciders\">Deciders</h2>\n<p>Technical Director, with Technical Artist</p>\n<h2 id=\"references\">References</h2>\n<ul>\n<li>ADR-0016 (Weather &amp; Day/Night system architecture)</li>\n<li><code>design/gdd/weather-system.md</code></li>\n<li><code>Docs/art/weather-asset-creation-guide.md</code></li>\n<li><code>Docs/art/weather-asset-parameters.md</code></li>\n<li><code>Docs/art/material-parameters.md</code></li>\n</ul>\n<h2 id=\"context\">Context</h2>\n<h3 id=\"problem-statement\">Problem Statement</h3>\n<p>ADR-0016 fixed the weather system architecture: <code>UDayNightCycleSystem</code> drives fog, rain\nand ash effects at runtime from soft references to content assets. The C++ side is\nimplemented and compiled, but the content assets it references do not exist yet. The\nsystem requires three (optionally four) authored assets:</p>\n<ul>\n<li><code>NS_Rain</code> — Niagara system for rain particles.</li>\n<li><code>NS_AshStorm</code> — Niagara system for ash motes.</li>\n<li><code>M_PP_Fog</code> — post-process material for distance fog.</li>\n<li><code>MI_PP_Fog</code> (optional) — material instance for designer tuning.</li>\n</ul>\n<p>Without these assets the soft references stay null and the weather logic runs with no\nvisual output (no fog, no rain, no ash). This ADR records the contract those assets\nmust satisfy so content authoring stays aligned with the C++ side and with the\nperformance budget.</p>\n<h3 id=\"constraints\">Constraints</h3>\n<ul>\n<li>PC Windows only, single player, Unreal Engine 5.8.</li>\n<li>Particle budget: <strong>2000 total</strong> across all weather particles (GDD §5, edge case\n&quot;Performance&quot;).</li>\n<li>Fog is <strong>post-process only</strong> — no volumetric fog, no VDB, no ray-marched volume.</li>\n<li>No third-party rendering plugin without an ADR (ADR-0016 constraint).</li>\n<li>The C++ side must not change to accommodate an asset: assets conform to the code\ncontract, not the reverse. Any rename of the <code>SpawnRate</code> parameter requires both a\nC++ change and an ADR update.</li>\n<li>Lumen mandatory (ADR-0001); the fog material must not disable or bypass Lumen.</li>\n</ul>\n<h3 id=\"requirements\">Requirements</h3>\n<ul>\n<li>Rain particles scale with the C++-driven spawn rate via a user float parameter\nnamed exactly <code>SpawnRate</code>.</li>\n<li>Ash particles scale the same way, via an identically named <code>SpawnRate</code> user float.</li>\n<li>Fog is driven entirely by the component&#39;s <code>BlendWeight</code> (no code-set material\nparameters); all look tuning lives in the material / material instance.</li>\n<li>Indoor suppression (sky exposure) activates/deactivates the Niagara components;\nassets must tolerate rapid activate/deactivate without hitches.</li>\n<li>Assets load synchronously on first transition in <code>CreateEffectComponents</code>; they must\nbe small enough and pre-loadable to avoid frame hitches.</li>\n<li>Fixed bounds on both Niagara systems so they are not incorrectly culled.</li>\n</ul>\n<h2 id=\"decision\">Decision</h2>\n<p>Author four content assets under <code>Content/Weather/</code>, each conforming to the\ncontracts below. Full step-by-step authoring instructions live in\n<code>Docs/art/weather-asset-creation-guide.md</code>; full parameter tables in\n<code>Docs/art/weather-asset-parameters.md</code>. This ADR records the binding decisions, not\nthe editor steps.</p>\n<h3 id=\"1-ns-rain-niagara-system\">1. NS_Rain (Niagara System)</h3>\n<ul>\n<li>Path: <code>Content/Weather/NS_Rain</code>.</li>\n<li>One emitter <code>RainDrops</code>, looping, active.</li>\n<li><strong>Must expose a User float parameter named exactly <code>SpawnRate</code></strong> (default 500.0,\nrange 100–2000), bound to the emitter&#39;s Spawn Rate module. This is the contract\nwith <code>RainNiagaraComponent-&gt;SetFloatParameter(FName(&quot;SpawnRate&quot;), ...)</code>.</li>\n<li>Max particle count: <strong>1500</strong> (stays within the 2000 global budget, leaving room\nfor dust/ash).</li>\n<li>Spawn volume box <code>X=2000, Y=2000, Z=100</code> cm, offset <code>Z=+800</code> cm above the\ncomponent. Downward velocity <code>1500–2500</code> cm/s, small horizontal drift <code>±100</code>.</li>\n<li>Render: Sprite Renderer, translucent, unlit or default lit, <strong>no shadows</strong>, fixed\nbounds. Stretched streak sprite. Alpha <code>0.4–0.6</code>.</li>\n<li>No collision with world geometry required; kill after lifetime (1.0–1.5 s) or\nwhen below the spawn plane.</li>\n</ul>\n<h3 id=\"2-ns-ashstorm-niagara-system\">2. NS_AshStorm (Niagara System)</h3>\n<ul>\n<li>Path: <code>Content/Weather/NS_AshStorm</code>.</li>\n<li>One emitter <code>AshMotes</code>, looping, active.</li>\n<li><strong>Must expose a User float parameter named exactly <code>SpawnRate</code></strong> (default 300.0,\nrange 50–1000), bound to the emitter&#39;s Spawn Rate module. Contract with\n<code>AshNiagaraComponent-&gt;SetFloatParameter(FName(&quot;SpawnRate&quot;), ...)</code>.</li>\n<li>Max particle count: <strong>1000</strong>.</li>\n<li>Spawn volume box <code>X=3000, Y=3000, Z=1500</code> cm, offset <code>Z=+500</code> cm. Slow downward\nvelocity <code>50–150</code> cm/s, constant horizontal wind <code>+300</code> cm/s, curl-noise\nturbulence.</li>\n<li>Render: Sprite Renderer, translucent, unlit, <strong>depth fade enabled</strong>, no shadows,\nfixed bounds. Grey soft particle, alpha <code>0.3–0.5</code>, size <code>2.0–6.0</code> cm.</li>\n</ul>\n<h3 id=\"3-m-pp-fog-material-post-process-domain\">3. M_PP_Fog (Material, Post Process domain)</h3>\n<ul>\n<li>Path: <code>Content/Weather/M_PP_Fog</code>.</li>\n<li>Material Domain = <strong>Post Process</strong>. Blendable Location = <strong>Before Tonemapping</strong>,\nBlendable Priority = 0. Does not bypass Lumen.</li>\n<li>Distance-based fog: <code>FogFactor = saturate((PixelDepth - FogStart) / (FogEnd - FogStart)) * FogDensity</code>,\nthen lerp scene color toward <code>FogColor</code> by <code>FogFactor</code>, plus a contrast loss\n(<code>* (1 - FogFactor * ContrastLoss)</code>).</li>\n<li>Exposed scalar/vector parameters (defaults): <code>FogColor</code> (0.35, 0.37, 0.40),\n<code>FogDensity</code> (0.3), <code>FogStart</code> (500 cm), <code>FogEnd</code> (4000 cm), <code>ContrastLoss</code> (0.3).</li>\n<li><strong>No dynamic material parameters are set from code.</strong> The component sets\n<code>UPostProcessComponent::BlendWeight = CurrentFogDensity</code> and adds the material as\na <code>WeightedBlendable</code> (weight 1.0). All look tuning lives in the material /\nmaterial instance.</li>\n</ul>\n<h3 id=\"4-mi-pp-fog-material-instance-optional\">4. MI_PP_Fog (Material Instance, optional)</h3>\n<ul>\n<li>Path: <code>Content/Weather/MI_PP_Fog</code>, instance of <code>M_PP_Fog</code>.</li>\n<li>Purpose: designer-facing tuning without touching the master material.</li>\n<li>All five parameters from §3 exposed and overridable.</li>\n</ul>\n<h3 id=\"5-assignment\">5. Assignment</h3>\n<ul>\n<li>Soft references on the <code>AWorldGenerator</code>&#39;s <code>DayNightCycleSystem</code> component\n(category <code>Weather|Content</code>):<ul>\n<li><code>FogPostProcessMaterial</code> → <code>M_PP_Fog</code> (or <code>MI_PP_Fog</code>).</li>\n<li><code>RainNiagaraSystem</code> → <code>NS_Rain</code>.</li>\n<li><code>AshNiagaraSystem</code> → <code>NS_AshStorm</code>.</li>\n</ul>\n</li>\n</ul>\n<h3 id=\"6-budget-and-rendering-policy\">6. Budget and rendering policy</h3>\n<ul>\n<li>Combined Niagara max particle count across rain + ash ≤ <strong>2000</strong> (rain 1500,\nash 1000, but the two never peak simultaneously in practice; the GDD cap is the\nhard ceiling).</li>\n<li>Both Niagara systems: no shadows, fixed bounds, translucency.</li>\n<li>Fog is a single post-process blendable, not volumetric. No VDB, no ray-marched\nvolume, no volumetric fog component.</li>\n<li>Assets must be pre-loadable / small to avoid first-transition hitches from\n<code>LoadSynchronous</code> in <code>CreateEffectComponents</code>.</li>\n</ul>\n<h2 id=\"consequences\">Consequences</h2>\n<h3 id=\"positive\">Positive</h3>\n<ul>\n<li>Content conforms to a fixed, documented contract (<code>SpawnRate</code> name, post-process\nblendable, <code>BlendWeight</code>-driven fog), so the C++ side stays asset-agnostic.</li>\n<li>Particle budget enforced at the content side (max particle counts in Niagara),\nmatching the GDD performance edge case.</li>\n<li>Fog stays cheap: one post-process pass, no volumetric cost, no Lumen interaction.</li>\n<li>Designer tuning is isolated in <code>MI_PP_Fog</code> and the Niagara user parameters,\nwithout code changes.</li>\n<li>Indoor suppression and activate/deactivate are handled by toggling components;\nassets are authored to tolerate it.</li>\n</ul>\n<h3 id=\"negative\">Negative</h3>\n<ul>\n<li>Four assets must be authored and assigned manually in the editor; missing\nassignment means weather logic runs with no visual output (mitigation: default\nasset reference in the Blueprint / level, plus the verification checklist).</li>\n<li><code>SpawnRate</code> is a magic string shared between C++ and content. A mismatch\nsilently fails to drive spawn rate (mitigation: document in guide and parameters\ndoc, verify in editor).</li>\n<li><code>LoadSynchronous</code> on first transition can hitch; assets must be preloaded or kept\nsmall (mitigation: preload in <code>BeginPlay</code> or level streaming).</li>\n<li>Two Niagara systems plus a post-process pass add a small, constant overhead even\nwhen inactive (mitigation: components are created only if soft refs are assigned,\nand deactivated when not in the relevant weather state).</li>\n</ul>\n<h3 id=\"risks\">Risks</h3>\n<ul>\n<li><strong>Parameter name drift:</strong> renaming <code>SpawnRate</code> in either C++ or Niagara breaks\nthe contract. Mitigation: this ADR + parameters doc are the single source of\ntruth; any change requires an ADR update.</li>\n<li><strong>Budget overflow:</strong> if a designer raises max particle counts above the caps,\nthe 2000 total budget is exceeded. Mitigation: caps documented in parameters\ndoc; automation test could assert configured max counts.</li>\n<li><strong>Fog too heavy:</strong> a high <code>FogDensity</code>/<code>ContrastLoss</code> can obscure gameplay and\nhurt readability. Mitigation: safe ranges in parameters doc; playtest verification.</li>\n<li><strong>Indoor suppression false positives/negatives:</strong> vertical voxel scan may\nmisclassify partially enclosed spaces. Mitigation: test in caves and under\noverhangs (verification checklist).</li>\n</ul>\n<h2 id=\"performance-implications\">Performance Implications</h2>\n<ul>\n<li>Niagara: ≤ 2000 particles total, no shadows, fixed bounds, translucency.</li>\n<li>Fog: single post-process blendable before tonemapping; no volumetric pass.</li>\n<li>No per-frame material parameter updates from code (<code>BlendWeight</code> only, set on\ntransition/tick at 10 Hz).</li>\n<li>Asset load cost on first transition; mitigate via preload.</li>\n</ul>\n<h2 id=\"migration-plan\">Migration Plan</h2>\n<ol>\n<li>Author <code>NS_Rain</code>, <code>NS_AshStorm</code>, <code>M_PP_Fog</code> (and optionally <code>MI_PP_Fog</code>) per\n<code>Docs/art/weather-asset-creation-guide.md</code>.</li>\n<li>Assign soft references on the <code>DayNightCycleSystem</code> component in the level.</li>\n<li>Run the verification checklist in the guide (PIE weather states, <code>SpawnRate</code>\nscaling, indoor suppression, <code>stat unit</code> / Unreal Insights particle count).</li>\n<li>Preload assets in <code>BeginPlay</code> or via level streaming if first-transition hitches\nare observed.</li>\n</ol>\n<h2 id=\"validation-criteria\">Validation Criteria</h2>\n<ul>\n<li>PIE: weather starts as Overcast; fog visible at density 0.3.</li>\n<li><code>mdw.Weather.Set 3</code> (Fog) ramps fog density to <code>FogDensityMax</code> over ~45 s.</li>\n<li>Rain activates only in Rain state and deactivates indoors.</li>\n<li>Ash activates only in AshStorm state (night) and deactivates indoors.</li>\n<li><code>SpawnRate</code> parameter visibly scales particle count in both Niagara systems.</li>\n<li>No frame hitches on first weather transition.</li>\n<li><code>stat unit</code> / Unreal Insights: particle count ≤ 2000.</li>\n</ul>\n<h2 id=\"alternatives-considered\">Alternatives Considered</h2>\n<ul>\n<li><strong>Volumetric fog (exponential height fog / VDB):</strong> rejected. The GDD and\nADR-0016 explicitly require fog as a post-process, not volumetric, to keep the\ncost predictable on the target hardware and to avoid Lumen/volumetric interactions.\nA post-process distance fog gives the desired &quot;grey veil&quot; at a fraction of the\ncost.</li>\n<li><strong>Single combined Niagara system for rain + ash:</strong> rejected. Rain and ash have\ndifferent spawn volumes, velocities, lifetimes and appearances, and only one is\nactive at a time per weather state. Separate systems keep each simple, independently\ntunable, and independently activatable by the C++ side.</li>\n<li><strong>Code-set material parameters (dynamic <code>SetScalarParameterValue</code>):</strong> rejected.\nThe component already drives intensity via <code>BlendWeight</code>; pushing extra parameters\nfrom code would couple look tuning to code and require C++ changes for every tweak.\nAll tuning stays in the material / material instance.</li>\n<li><strong>Hardcoded asset references in code (not soft refs):</strong> rejected. Soft refs keep\nthe C++ asset-agnostic, allow swapping assets per level, and avoid forcing the\nassets to load at startup. Already decided in ADR-0016.</li>\n<li><strong>No material instance (designers edit the master):</strong> rejected. A material\ninstance (<code>MI_PP_Fog</code>) gives a safe, non-destructive tuning surface and matches\nthe project&#39;s data-driven tuning philosophy (Blueprint/C++ boundary rules).</li>\n</ul>\n<h2 id=\"related-decisions\">Related Decisions</h2>\n<ul>\n<li>ADR-0016 (Weather &amp; Day/Night system architecture)</li>\n<li>ADR-0001 (Lumen mandatory)</li>\n<li><code>design/gdd/weather-system.md</code></li>\n<li><code>Docs/art/weather-asset-creation-guide.md</code></li>\n<li><code>Docs/art/weather-asset-parameters.md</code></li>\n<li><code>Docs/SYSTEMS_REFERENCE.md</code> §9</li>\n</ul>\n",
+  "headings": [
+    {
+      "id": "status",
+      "text": "Status",
+      "level": 2
+    },
+    {
+      "id": "date",
+      "text": "Date",
+      "level": 2
+    },
+    {
+      "id": "deciders",
+      "text": "Deciders",
+      "level": 2
+    },
+    {
+      "id": "references",
+      "text": "References",
+      "level": 2
+    },
+    {
+      "id": "context",
+      "text": "Context",
+      "level": 2
+    },
+    {
+      "id": "problem-statement",
+      "text": "Problem Statement",
+      "level": 3
+    },
+    {
+      "id": "constraints",
+      "text": "Constraints",
+      "level": 3
+    },
+    {
+      "id": "requirements",
+      "text": "Requirements",
+      "level": 3
+    },
+    {
+      "id": "decision",
+      "text": "Decision",
+      "level": 2
+    },
+    {
+      "id": "1-ns-rain-niagara-system",
+      "text": "1. NS_Rain (Niagara System)",
+      "level": 3
+    },
+    {
+      "id": "2-ns-ashstorm-niagara-system",
+      "text": "2. NS_AshStorm (Niagara System)",
+      "level": 3
+    },
+    {
+      "id": "3-m-pp-fog-material-post-process-domain",
+      "text": "3. M_PP_Fog (Material, Post Process domain)",
+      "level": 3
+    },
+    {
+      "id": "4-mi-pp-fog-material-instance-optional",
+      "text": "4. MI_PP_Fog (Material Instance, optional)",
+      "level": 3
+    },
+    {
+      "id": "5-assignment",
+      "text": "5. Assignment",
+      "level": 3
+    },
+    {
+      "id": "6-budget-and-rendering-policy",
+      "text": "6. Budget and rendering policy",
+      "level": 3
+    },
+    {
+      "id": "consequences",
+      "text": "Consequences",
+      "level": 2
+    },
+    {
+      "id": "positive",
+      "text": "Positive",
+      "level": 3
+    },
+    {
+      "id": "negative",
+      "text": "Negative",
+      "level": 3
+    },
+    {
+      "id": "risks",
+      "text": "Risks",
+      "level": 3
+    },
+    {
+      "id": "performance-implications",
+      "text": "Performance Implications",
+      "level": 2
+    },
+    {
+      "id": "migration-plan",
+      "text": "Migration Plan",
+      "level": 2
+    },
+    {
+      "id": "validation-criteria",
+      "text": "Validation Criteria",
+      "level": 2
+    },
+    {
+      "id": "alternatives-considered",
+      "text": "Alternatives Considered",
+      "level": 2
+    },
+    {
+      "id": "related-decisions",
+      "text": "Related Decisions",
+      "level": 2
+    }
+  ]
+}

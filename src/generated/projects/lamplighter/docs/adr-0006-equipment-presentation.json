@@ -1,0 +1,31 @@
+{
+  "slug": "adr-0006-equipment-presentation",
+  "title": "ADR-0006 — Equipment presentation: static-mesh tools on sockets, skeletal arms, montage contract",
+  "group": "Architecture · ADR",
+  "sourcePath": "Docs/architecture/adr-0006-equipment-presentation.md",
+  "updatedAt": "2026-11-11",
+  "contentHash": "fd33f7ecfbf7",
+  "html": "<p><strong>Status:</strong> Accepted\n<strong>Date:</strong> 2026-11-10\n<strong>Deciders:</strong> Technical Director, Technical Artist\n<strong>References:</strong> Docs/SYSTEMS_REFERENCE.md (§6 Baubles), ADR-0005</p>\n<h2 id=\"context\">Context</h2>\n<p>The overhaul needs first-person tools and weapons with production-quality\nfeedback. Today <code>FToolInstance</code> carries only a 2D icon; there is no viewmodel,\nno animation, no equip/unequip flow. The visual identity is Minecraft-like\nsilhouettes with post-apocalyptic detailing (D13=B), so heavy skeletal rigs per\ntool are wasteful.</p>\n<h2 id=\"decision\">Decision</h2>\n<ol>\n<li><strong>Tools and weapons are StaticMesh, not SkeletalMesh.</strong> No deformation, no\nskinning cost. Pivot at the grip centre, handle along local +Z. Animation\nlives on the arms, not the tool.</li>\n<li><strong>One <code>AEquippedToolActor</code></strong> with a <code>UStaticMeshComponent</code> whose mesh is\nswapped on equip. Never spawn/destroy per tool: keeps animation state warm and\navoids equip hitches.</li>\n<li><strong>First-person arms</strong> are a dedicated <code>USkeletalMeshComponent</code> with\n<code>bOnlyOwnerSee</code>, attached to the camera. The tool attaches to socket\n<code>weapon_r</code>.</li>\n<li><strong>Montages are per tool class</strong>, not per tier. Sections Windup/Impact/Recovery.\nNotifies: <code>AnimNotify_ActionWindow</code> (damage window), <code>AnimNotify_PlayCue</code>\n(VFX/SFX at the correct frame), <code>AnimNotify_ActionComplete</code>,\n<code>AnimNotifyState_MiningLoop</code>.</li>\n<li><strong>Layered blend</strong> on <code>spine_01</code> via <code>LayeredBlendPerBone</code> so locomotion\ncontinues under a swing. Full-body first, layered second.</li>\n<li><strong>Mining cadence</strong> is driven by the impact notify, not by the BP timer.\n<code>QueueBlockBreakAtVoxel</code> is called from the notify so the crack overlay\n(ADR-0003) and durability consumption cannot desync from the visual.</li>\n<li><strong>Auto-tool selection</strong> emits <code>OnActiveToolChanged(EToolType)</code> when the\ntargeted block category changes, with a 150-200 ms anti-bounce to avoid\nflicker at block boundaries. The exact timing is a game-feel decision for\nthe game designer.</li>\n</ol>\n<h2 id=\"consequences\">Consequences</h2>\n<ul>\n<li><strong>Positive:</strong> 25 meshes stay cheap (one draw call each, no skinning); equip\nis instant; animation set is 5 montages, not 25.</li>\n<li><strong>Negative:</strong> tools cannot deform (acceptable for the chosen silhouette\nstyle); tier differences are mesh/material/value only.</li>\n<li><strong>Risk:</strong> notify-driven mining must be validated against the existing\n<code>Progress01</code>/<code>GetBlockBreakTimeAtVoxel</code> path (ADR-0003) to avoid double\ndurability consumption. Integration test required.</li>\n</ul>\n<h2 id=\"alternatives-considered\">Alternatives considered</h2>\n<ul>\n<li><strong>SkeletalMesh per tool:</strong> rejected. Deformation cost and authoring burden\nfor no visual gain at the chosen style.</li>\n<li><strong>Spawn/destroy tool actors:</strong> rejected. Equip hitches and state loss.</li>\n</ul>\n",
+  "headings": [
+    {
+      "id": "context",
+      "text": "Context",
+      "level": 2
+    },
+    {
+      "id": "decision",
+      "text": "Decision",
+      "level": 2
+    },
+    {
+      "id": "consequences",
+      "text": "Consequences",
+      "level": 2
+    },
+    {
+      "id": "alternatives-considered",
+      "text": "Alternatives considered",
+      "level": 2
+    }
+  ]
+}

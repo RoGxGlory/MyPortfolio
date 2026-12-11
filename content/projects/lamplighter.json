@@ -1,0 +1,95 @@
+{
+  "id": "lamplighter",
+  "title": "Lamplighter",
+  "subtitle": "MinecraftDeWish",
+  "description": "A first-person voxel survival game where the Weeping Angels are the apex predator. Mine, craft and build — but every dark place is watching, and progress means controlling what you look at.",
+  "fullDescription": "Lamplighter (MinecraftDeWish) is a first-person voxel survival game set in a post-apocalyptic sandbox where the Weeping Angels are the dominant predator. The player mines, crafts, builds and automates exactly as they would in a block game — but every dark place is inhabited by creatures that can only move when nobody is looking at them. The game is not about fighting a stronger enemy: it is about managing attention. The player's gaze comes first, then the light they carry, then the light they install, then the machines that watch in their place. Progression is measured in how much of the world no longer needs to be looked at by a human being.",
+  "detailedFeatures": [
+    "Observation-gated Weeping Angels that only move when unobserved and in darkness",
+    "Infinite procedural voxel terrain with asynchronous chunk streaming and persisted player edits",
+    "Minecraft-style mining, placement, crafting, smelting, inventory and Baubles tool equipment",
+    "GAS-driven combat with melee, armor, stamina, burning/poison damage, knockback and death/respawn",
+    "Hostile mob ecosystem: zombie, skeleton, spider, creeper and the Weeping Angel core",
+    "Day/night cycle, dynamic weather and Celestial Vault sky",
+    "Light-as-infrastructure progression: torches, generators, powered lights and cameras (designed)",
+    "Documentation-driven production: 25 ADRs, per-system GDDs, registries and 52 automation tests"
+  ],
+  "technicalChallenges": "Building a stable voxel engine in Unreal Engine 5 with asynchronous chunk generation, meshing, lighting and collision, while keeping a deterministic simulation foundation. The Angel mechanic requires reliable observation gating across line of sight, light level and multiple observers — then scaling that ecology to nests, POIs and a colony without losing the 60 FPS target on the reference machine.",
+  "myRole": "Solo Developer & Creator — designed the game, wrote the C++/Blueprint systems, built the Blender asset pipeline, authored the GDDs and ADRs, and runs the production planning for the project.",
+  "tags": ["Unreal Engine 5", "C++", "Voxel", "Survival Horror", "Solo Dev"],
+  "image": "ProjectsImages/Lamplighter.jpg",
+  "video": "",
+  "videoType": "local",
+  "gradient": "from-amber-400 via-orange-600 to-slate-900",
+  "github": "https://github.com/RoGxGlory/MinecraftDeWish",
+  "demo": "",
+  "status": "alpha",
+  "statusLabel": "Alpha · M1",
+  "featured": true,
+  "order": 3,
+  "sync": {
+    "repo": "RoGxGlory/MinecraftDeWish",
+    "localPath": "F:/Dev/MinecraftDeWish",
+    "branch": "main",
+    "roadmap": "production/ROADMAP.md",
+    "kanban": "production/KANBAN.md",
+    "docs": [
+      {
+        "group": "Overview",
+        "files": ["README.md", "design/gdd/game-concept.md"]
+      },
+      {
+        "group": "Production",
+        "files": [
+          "production/ROADMAP.md",
+          "production/KANBAN.md",
+          "production/BACKLOG.md",
+          "production/risk-register.md"
+        ]
+      },
+      {
+        "group": "Design · GDD",
+        "glob": "design/gdd/*.md"
+      },
+      {
+        "group": "Architecture · ADR",
+        "files": [
+          "Docs/architecture/README.md",
+          "Docs/architecture/minecraft-gap-register.md",
+          "Docs/architecture/minecraft-reference-porting-plan.md",
+          "Docs/architecture/voxel-performance-plan.md",
+          "Docs/technical-contract.md"
+        ]
+      },
+      {
+        "group": "Architecture · ADR",
+        "glob": "Docs/architecture/adr-*.md"
+      },
+      {
+        "group": "Systems Reference",
+        "files": [
+          "Docs/SYSTEMS_REFERENCE.md",
+          "Docs/BLOCK_REGISTRY.md",
+          "Docs/MOB_REGISTRY.md",
+          "Docs/TOOL_REGISTRY.md"
+        ]
+      },
+      {
+        "group": "Art & UI",
+        "files": [
+          "Docs/art/art-bible.md",
+          "Docs/art/style-guide.md",
+          "design/ui/ui-direction.md"
+        ]
+      },
+      {
+        "group": "Release Notes",
+        "files": [
+          "RELEASE_v0.3.0-alpha.md",
+          "RELEASE_v0.2.0-alpha.md",
+          "PRE_RELEASE.md"
+        ]
+      }
+    ]
+  }
+}

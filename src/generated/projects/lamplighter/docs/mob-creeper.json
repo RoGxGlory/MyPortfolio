@@ -1,0 +1,111 @@
+{
+  "slug": "mob-creeper",
+  "title": "GDD — Mob: Creeper",
+  "group": "Design · GDD",
+  "sourcePath": "design/gdd/mob-creeper.md",
+  "updatedAt": "2026-12-09",
+  "contentHash": "1d2992a7a55c",
+  "html": "<table>\n<thead>\n<tr>\n<th>Field</th>\n<th>Value</th>\n</tr>\n</thead>\n<tbody><tr>\n<td>Status</td>\n<td>Draft (2026-11-11)</td>\n</tr>\n<tr>\n<td>System owner</td>\n<td>game-designer / ai-programmer</td>\n</tr>\n<tr>\n<td>Related</td>\n<td><code>Docs/MOB_REGISTRY.md</code>, <code>Docs/SYSTEMS_REFERENCE.md</code> §10–11, <code>design/gdd/items.md</code> §3.7, <code>design/gdd/weather-system.md</code> §3.4, <code>design/art/art-direction.md</code> §5</td>\n</tr>\n<tr>\n<td>Source of truth for code</td>\n<td><code>AMobCharacter</code>, <code>UMobSpawnerSystem</code>, <code>EMobType::Creeper</code></td>\n</tr>\n</tbody></table>\n<hr>\n<h2 id=\"1-overview\">1. Overview</h2>\n<p>The Creeper is the game&#39;s silent ambush stalker: a swollen, moss-covered organic\nform that approaches the player without sound, then detonates when within 3 m.\nIt is the only mob that <strong>destroys terrain</strong> — its explosion breaks all voxel\nblocks in a 3-block radius sphere and deals up to 43 HP at ground zero (lethal\nto a full-health player). Its role is to <strong>punish inattention and reward\nawareness</strong>: the hissing fuse is the tell, and a player who spots it has 1.5 s\nto flee beyond 6 m and cancel the detonation. Creepers do not burn in sunlight,\ndrop Gunpowder (and no other loot), and award 5 XP on death — but if they\ndetonate, they drop no item loot, only XP.</p>\n<h2 id=\"2-player-fantasy\">2. Player Fantasy</h2>\n<blockquote>\n<p><em>&quot;It was quiet. That was the warning.&quot;</em></p>\n</blockquote>\n<p>The player should feel that the Creeper is <strong>the consequence of not looking\nbehind you</strong>. Where the Zombie is a frontal threat and the Skeleton is a ranged\nthreat, the Creeper is the threat that <strong>was already there</strong>. The fantasy is the\n<strong>heart-stopping hiss</strong>: the moment the player realizes they are standing next\nto something that is about to explode. The Creeper teaches the player to scan\ntheir surroundings, to keep a buffer of open space, and to never mine with their\nback to an unlit cave. A Creeper that detonates in an unlit tunnel and\ndestroys a wall is a memorable, terrifying event — by design.</p>\n<h2 id=\"3-detailed-rules\">3. Detailed Rules</h2>\n<h3 id=\"3-1-identity-and-stats\">3.1 Identity and stats</h3>\n<table>\n<thead>\n<tr>\n<th>Stat</th>\n<th>Value</th>\n<th>Notes</th>\n</tr>\n</thead>\n<tbody><tr>\n<td>Health</td>\n<td>20 HP (10 hearts)</td>\n<td>Same as Zombie/Skeleton</td>\n</tr>\n<tr>\n<td>Attack damage</td>\n<td>Up to 43 HP at ground zero (lethal)</td>\n<td>Radial; scales with distance from blast center</td>\n</tr>\n<tr>\n<td>Movement speed</td>\n<td>250 cm/s</td>\n<td>Same speed as Skeleton (250); deliberate, stalking pace</td>\n</tr>\n<tr>\n<td>Detection range</td>\n<td>16 m (1600 cm)</td>\n<td>Same as Zombie/Spider</td>\n</tr>\n<tr>\n<td>Attack range (fuse trigger)</td>\n<td>3.0 m (300 cm)</td>\n<td>Enters Explode state within this distance</td>\n</tr>\n<tr>\n<td>Fuse duration</td>\n<td>1.5 s (<code>ExplosionFuseTimer</code>)</td>\n<td>Hissing countdown before detonation</td>\n</tr>\n<tr>\n<td>Fuse cancel distance</td>\n<td>6.0 m (600 cm)</td>\n<td>If player flees beyond this, fuse cancels, returns to Chase</td>\n</tr>\n<tr>\n<td>Explosion radius</td>\n<td>3 blocks (sphere: <code>Dx² + Dy² + Dz² ≤ 9</code>)</td>\n<td>Voxel destruction radius</td>\n</tr>\n<tr>\n<td>Capsule</td>\n<td>Standard humanoid (low-poly, swollen form)</td>\n<td>Non-standard silhouette (art-direction §5)</td>\n</tr>\n<tr>\n<td><code>bBurnsInSunlight</code></td>\n<td><code>false</code></td>\n<td><strong>Does not burn</strong> — active day and night</td>\n</tr>\n<tr>\n<td><code>bCanClimbWalls</code></td>\n<td><code>false</code></td>\n<td>—</td>\n</tr>\n<tr>\n<td><code>bExplodes</code></td>\n<td><code>true</code></td>\n<td>Self-detonates near player</td>\n</tr>\n</tbody></table>\n<h3 id=\"3-2-spawn-rules\">3.2 Spawn rules</h3>\n<ul>\n<li><strong>Light level:</strong> spawn only where <code>CalculateLightLevel &lt; 7</code>.</li>\n<li><strong>Surface:</strong> valid solid surface.</li>\n<li><strong>Distance from player:</strong> between <code>MinSpawnDistance = 24 m</code> and\n<code>MaxSpawnDistance = 128 m</code>.</li>\n<li><strong>Time of day:</strong> night and dark interiors at any time. Because Creepers do not\nburn, a Creeper spawned at night can survive into daytime on the surface.</li>\n<li><strong>Cap:</strong> shared <code>MaxMobCap = 20</code>.</li>\n<li><strong>Despawn:</strong> beyond 128 m.</li>\n</ul>\n<h3 id=\"3-3-ai-behavior\">3.3 AI behavior</h3>\n<pre><code>Idle → Wander (silent, slow)\n     → Chase (player detected within DetectionRange)\n     → Explode (player within AttackRange = 3 m → fuse begins)\n        → Detonate (fuse expires → radial damage + voxel destruction + self-destruct)\n        → Cancel (player flees beyond 6 m → return to Chase)\n</code></pre>\n<ul>\n<li><strong>Idle / Wander:</strong> slow, silent movement. Creepers do not make ambient noise\nwhile wandering. They do not hiss until the fuse begins.</li>\n<li><strong>Chase:</strong> move toward the player at <code>MovementSpeed</code> (250 cm/s). No strafing,\nno dodge. The Creeper closes distance deliberately.</li>\n<li><strong>Explode (fuse):</strong> when the player is within <code>AttackRange</code> (3 m), the Creeper\nstops moving, begins hissing, and swells visually (sodium cracks glow from\nwithin — art-direction §5). The fuse timer counts down for <code>FuseDuration</code> (1.5 s).<ul>\n<li><strong>Cancel:</strong> if the player moves beyond <code>FuseCancelDistance</code> (6 m) during the\nfuse, the hissing stops, the swelling reverses, and the Creeper returns to\nChase. The player &quot;escaped.&quot;</li>\n<li><strong>Detonate:</strong> if the fuse expires, the Creeper detonates (§3.4).</li>\n</ul>\n</li>\n<li><strong>Post-detonation:</strong> the Creeper is destroyed. No corpse, no item loot (only\nXP). The explosion is the event.</li>\n</ul>\n<h3 id=\"3-4-detonation\">3.4 Detonation</h3>\n<p>When the fuse expires:</p>\n<ol>\n<li><strong>Radial damage:</strong> applies damage to the player based on distance from the\nblast center:</li>\n</ol>\n<pre><code>Damage = MaxDamage * (1 - Distance / ExplosionRadius)   // linear falloff\n</code></pre>\n<p>   where <code>MaxDamage = 43 HP</code> at ground zero (<code>Distance = 0</code>), and <code>ExplosionRadius = 3 blocks</code>\n   (300 cm). At 3 blocks distance, damage = 0.</p>\n<table>\n<thead>\n<tr>\n<th>Distance from center</th>\n<th>Damage</th>\n</tr>\n</thead>\n<tbody><tr>\n<td>0 blocks (ground zero)</td>\n<td>43 HP (lethal)</td>\n</tr>\n<tr>\n<td>1 block</td>\n<td>~28.7 HP</td>\n</tr>\n<tr>\n<td>2 blocks</td>\n<td>~14.3 HP</td>\n</tr>\n<tr>\n<td>3 blocks</td>\n<td>0 HP</td>\n</tr>\n</tbody></table>\n<ol start=\"2\">\n<li><p><strong>Voxel destruction:</strong> all blocks within the sphere <code>Dx² + Dy² + Dz² ≤ 9</code>\nare broken (converted to air). This includes the block the Creeper is standing\non and surrounding terrain. The destruction is <strong>not</strong> affected by block\ndurability — Creepers ignore hardness.</p>\n</li>\n<li><p><strong>Self-destruction:</strong> the Creeper is removed from the world.</p>\n</li>\n<li><p><strong>XP drop:</strong> 5 XP (spawns <code>AXPOrbPickup</code>). No item loot.</p>\n</li>\n<li><p><strong>Visual/audio:</strong> explosion flash, debris, sound. (Creeper sodium flash per\nart-direction §11 priority 9.)</p>\n</li>\n</ol>\n<h3 id=\"3-5-drops-and-xp\">3.5 Drops and XP</h3>\n<ul>\n<li><strong>On death by player (killed before detonation):</strong> <code>Item.Gunpowder × 1</code> (100 %)<ul>\n<li>5 XP. No other loot.</li>\n</ul>\n</li>\n<li><strong>On detonation:</strong> no item loot, 5 XP only.</li>\n<li><strong>On death by other causes (sunlight — N/A, Creepers don&#39;t burn; fall damage):</strong>\nsame as player kill: Gunpowder + XP.</li>\n</ul>\n<h3 id=\"3-6-weather-effects\">3.6 Weather effects</h3>\n<table>\n<thead>\n<tr>\n<th>Weather</th>\n<th>Spawn rate mult.</th>\n<th>Aggression mult.</th>\n<th>Effect on Creeper</th>\n</tr>\n</thead>\n<tbody><tr>\n<td>Clear</td>\n<td>1.0</td>\n<td>1.0</td>\n<td>Baseline</td>\n</tr>\n<tr>\n<td>Overcast</td>\n<td>1.0</td>\n<td>1.0</td>\n<td>Baseline</td>\n</tr>\n<tr>\n<td>Rain</td>\n<td>0.7</td>\n<td>0.8</td>\n<td>Fewer spawns; fuse duration +0.3 s (wet gunpowder)</td>\n</tr>\n<tr>\n<td>Fog</td>\n<td>1.3</td>\n<td>1.2</td>\n<td>More spawns; harder to spot the hiss/swell tell</td>\n</tr>\n<tr>\n<td>Ash Storm</td>\n<td>1.5</td>\n<td>1.5</td>\n<td>Most dangerous; spawn surge, fuse -0.2 s (dry powder)</td>\n</tr>\n</tbody></table>\n<p><strong>Rain interaction:</strong> wet gunpowder slows the fuse (<code>1.5 → 1.8 s</code>), giving the\nplayer slightly more time to escape. This is a small mercy.</p>\n<p><strong>Ash Storm interaction:</strong> dry conditions accelerate the fuse (<code>1.5 → 1.3 s</code>),\nmaking detonation faster. Combined with the spawn surge, Ash Storm is the most\ndangerous weather for Creeper encounters.</p>\n<h2 id=\"4-formulas\">4. Formulas</h2>\n<h3 id=\"4-1-explosion-damage-falloff\">4.1 Explosion damage falloff</h3>\n<pre><code>Damage(d) = MaxDamage * max(0, 1 - d / R)\n</code></pre>\n<p>where <code>MaxDamage = 43</code>, <code>R = 300 cm</code> (3 blocks), <code>d = distance from blast center in cm</code>.</p>\n<p>At <code>d = 0</code>: <code>Damage = 43</code>.\nAt <code>d = 100</code> (1 block): <code>Damage = 43 * (1 - 100/300) = 43 * 0.667 ≈ 28.7</code>.\nAt <code>d = 200</code> (2 blocks): <code>Damage = 43 * (1 - 200/300) = 43 * 0.333 ≈ 14.3</code>.\nAt <code>d = 300</code> (3 blocks): <code>Damage = 0</code>.</p>\n<h3 id=\"4-2-voxel-destruction-sphere\">4.2 Voxel destruction (sphere)</h3>\n<pre><code>Destroyed = { (x,y,z) : (x-cx)² + (y-cy)² + (z-cz)² ≤ 9 }   // in block coordinates\n</code></pre>\n<p>All blocks in this set are set to air, regardless of durability. Bedrock is\n<strong>not</strong> destroyed (absolute rule, shared with Angel breaching).</p>\n<h3 id=\"4-3-fuse-timer\">4.3 Fuse timer</h3>\n<pre><code>FuseTimer starts at FuseDuration (1.5 s)\nFuseTimer -= DeltaTime each tick\nif FuseTimer &lt;= 0 → Detonate\nif Distance(Player, Creeper) &gt; FuseCancelDistance (6 m) → Cancel fuse, return to Chase\n</code></pre>\n<p>Weather-adjusted fuse:</p>\n<pre><code>EffectiveFuse = FuseDuration + WeatherFuseModifier\n</code></pre>\n<p>where <code>WeatherFuseModifier</code>: Clear/Overcast = 0, Rain = +0.3, Fog = 0, Ash Storm = -0.2.</p>\n<h3 id=\"4-4-detection\">4.4 Detection</h3>\n<pre><code>Detected = (Distance(Player, Creeper) &lt;= DetectionRange)\n         AND (LineOfSight(Player, Creeper) == true)\n         AND (LightLevelAt(Creeper) &lt; 7 OR IsNight)\n</code></pre>\n<p>Note: Creepers do <strong>not</strong> burn in sunlight, but they still <strong>spawn</strong> only in dark\nareas. The spawn gate is the same as other mobs; the activity gate is not.</p>\n<h3 id=\"4-5-spawn-eligibility\">4.5 Spawn eligibility</h3>\n<p>Same as Zombie (§4.4 of mob-zombie.md), with the same weather multipliers.</p>\n<h3 id=\"4-6-xp-award\">4.6 XP award</h3>\n<pre><code>XP = 5   (constant, whether killed or detonated)\n</code></pre>\n<h2 id=\"5-edge-cases\">5. Edge Cases</h2>\n<ul>\n<li><strong>Creeper detonates inside a player-built structure:</strong> destroys all blocks\nin the 3-block sphere, including walls, floors and roofs. This can breach a\nbase. This is intended — Creepers are a structural threat, not just a damage\nthreat.</li>\n<li><strong>Creeper detonates on Bedrock:</strong> Bedrock blocks in the sphere are not\ndestroyed. The explosion still deals damage and destroys non-Bedrock blocks.</li>\n<li><strong>Creeper detonates next to another Creeper:</strong> chain reaction — the second\nCreeper&#39;s fuse is triggered by the explosion (treated as a noise/damage event\nwithin DetectionRange). Multiple Creepers can chain-detonate.</li>\n<li><strong>Creeper detonates next to a Zombie/Skeleton/Spider:</strong> the explosion deals\nradial damage to nearby mobs too. Other mobs take damage and can die.</li>\n<li><strong>Player flees during fuse:</strong> if the player reaches 6 m before 1.5 s, the\nfuse cancels. The Creeper returns to Chase. The player &quot;escaped.&quot; This is\nthe intended counterplay.</li>\n<li><strong>Player is at exactly 6 m:</strong> cancel triggers at <code>&gt; 6.0 m</code> (strictly greater).\nAt exactly 6.0 m, the fuse continues.</li>\n<li><strong>Creeper in a 1-block-wide corridor:</strong> the explosion destroys the corridor\nwalls, potentially opening a path. This can be used tactically (by the player,\nif they can bait a Creeper) or catastrophically.</li>\n<li><strong>Creeper detonates underwater:</strong> explosion still deals damage and destroys\nblocks. No special water interaction in v1.</li>\n<li><strong>Creeper killed during fuse:</strong> if the player kills the Creeper during the\n1.5 s fuse (before detonation), it drops Gunpowder + XP (not just XP). This\nrewards fast reaction.</li>\n<li><strong>Creeper spawns at dawn on the surface:</strong> survives (no burn). Wanders\nsilently. Player may not notice until it is within 3 m.</li>\n<li><strong>Multiple Creepers in one area:</strong> each detonates independently. A group of\n3 Creepers can level a significant area.</li>\n<li><strong>Creeper hiss audible range:</strong> the hiss is audible within ~16 m (same as\ndetection range). A player who hears the hiss has ~1.5 s to react.</li>\n<li><strong>Weather transition during fuse:</strong> fuse duration is set at fuse start based\non current weather. Weather changes mid-fuse do not adjust the timer.</li>\n<li><strong>Creeper explosion and Angel interaction:</strong> if an Angel is within the\nexplosion radius, it takes damage (if mortal) but is not destroyed by the\nblast. The explosion does not affect Angel observation state.</li>\n</ul>\n<h2 id=\"6-dependencies\">6. Dependencies</h2>\n<table>\n<thead>\n<tr>\n<th>System</th>\n<th>Why</th>\n<th>Status</th>\n</tr>\n</thead>\n<tbody><tr>\n<td><code>UMobSpawnerSystem</code></td>\n<td>Spawn cycle, light level, despawn</td>\n<td>Implemented</td>\n</tr>\n<tr>\n<td><code>AMobCharacter</code></td>\n<td>Health, damage, explosion, drops, XP</td>\n<td>Implemented</td>\n</tr>\n<tr>\n<td><code>UDayNightCycleSystem</code></td>\n<td>Day/night, weather multipliers</td>\n<td>Implemented</td>\n</tr>\n<tr>\n<td><code>UPlayerVitalSystem</code></td>\n<td>Damage application, death</td>\n<td>Implemented</td>\n</tr>\n<tr>\n<td><code>UBaublesSystem</code></td>\n<td>Sword damage (melee counter before detonation)</td>\n<td>Implemented</td>\n</tr>\n<tr>\n<td>Voxel destruction</td>\n<td><code>BreakBlockAtVoxel</code> / sphere break</td>\n<td>Implemented (via <code>AWorldGenerator</code>)</td>\n</tr>\n<tr>\n<td>Item layer (<code>design/gdd/items.md</code>)</td>\n<td>Gunpowder drop</td>\n<td>Not implemented (block proxies today)</td>\n</tr>\n<tr>\n<td><code>AXPOrbPickup</code></td>\n<td>XP drop</td>\n<td>Implemented</td>\n</tr>\n<tr>\n<td><code>NavigationSystem</code></td>\n<td>Pathing</td>\n<td>Implemented</td>\n</tr>\n<tr>\n<td>Audio system</td>\n<td>Hiss, explosion sound</td>\n<td>Partial</td>\n</tr>\n<tr>\n<td>VFX system</td>\n<td>Swell, sodium cracks, explosion flash</td>\n<td>Partial</td>\n</tr>\n</tbody></table>\n<h2 id=\"7-tuning-knobs\">7. Tuning Knobs</h2>\n<table>\n<thead>\n<tr>\n<th>Knob</th>\n<th>Default</th>\n<th>Range</th>\n<th>Effect</th>\n</tr>\n</thead>\n<tbody><tr>\n<td><code>Health</code></td>\n<td>20</td>\n<td>10–40</td>\n<td>Survivability (before detonation)</td>\n</tr>\n<tr>\n<td><code>MaxExplosionDamage</code></td>\n<td>43</td>\n<td>20–60</td>\n<td>Lethality at ground zero</td>\n</tr>\n<tr>\n<td><code>ExplosionRadius</code></td>\n<td>3 blocks</td>\n<td>2–5</td>\n<td>Destruction radius</td>\n</tr>\n<tr>\n<td><code>MovementSpeed</code></td>\n<td>250 cm/s</td>\n<td>150–350</td>\n<td>Stalk pressure</td>\n</tr>\n<tr>\n<td><code>DetectionRange</code></td>\n<td>1600 cm</td>\n<td>800–3200</td>\n<td>How early the player is noticed</td>\n</tr>\n<tr>\n<td><code>FuseTriggerRange</code></td>\n<td>300 cm</td>\n<td>200–500</td>\n<td>Distance to start fuse</td>\n</tr>\n<tr>\n<td><code>FuseDuration</code></td>\n<td>1.5 s</td>\n<td>0.8–3.0</td>\n<td>Countdown time</td>\n</tr>\n<tr>\n<td><code>FuseCancelDistance</code></td>\n<td>600 cm</td>\n<td>400–1000</td>\n<td>Escape distance</td>\n</tr>\n<tr>\n<td><code>BurnRate</code></td>\n<td>N/A</td>\n<td>—</td>\n<td>Creepers do not burn</td>\n</tr>\n<tr>\n<td><code>LightLevelThreshold</code></td>\n<td>7</td>\n<td>0–15</td>\n<td>Darkness required to spawn</td>\n</tr>\n<tr>\n<td><code>GunpowderDropCount</code></td>\n<td>1</td>\n<td>0–3</td>\n<td>Loot on kill (not detonation)</td>\n</tr>\n<tr>\n<td><code>XPDropped</code></td>\n<td>5</td>\n<td>1–15</td>\n<td>Progression reward</td>\n</tr>\n<tr>\n<td><code>RainFuseModifier</code></td>\n<td>+0.3 s</td>\n<td>0–0.6</td>\n<td>Wet gunpowder slowdown</td>\n</tr>\n<tr>\n<td><code>AshStormFuseModifier</code></td>\n<td>-0.2 s</td>\n<td>-0.5–0</td>\n<td>Dry powder speedup</td>\n</tr>\n<tr>\n<td><code>HissAudibleRange</code></td>\n<td>1600 cm</td>\n<td>800–3200</td>\n<td>How far the hiss can be heard</td>\n</tr>\n</tbody></table>\n<h2 id=\"8-acceptance-criteria\">8. Acceptance Criteria</h2>\n<ol>\n<li>A Creeper spawns only where light level &lt; 7, between 24 m and 128 m from the\nplayer, on a solid surface, while total mob count &lt; 20.</li>\n<li>A Creeper does <strong>not</strong> burn in sunlight; it remains active on the surface\nduring daytime.</li>\n<li>A Creeper enters the Explode state when the player is within 3 m, beginning a\n1.5 s fuse with an audible hiss and visual swell.</li>\n<li>If the player moves beyond 6 m during the fuse, the fuse cancels and the\nCreeper returns to Chase.</li>\n<li>If the fuse expires, the Creeper detonates: deals up to 43 HP radial damage\n(linear falloff to 0 at 3 blocks) and destroys all blocks in a 3-block sphere\n(except Bedrock).</li>\n<li>A Creeper that detonates drops no item loot, only 5 XP.</li>\n<li>A Creeper killed by the player before detonation drops 1 Gunpowder + 5 XP.</li>\n<li>A Creeper destroyed during its fuse (killed mid-countdown) drops Gunpowder + XP.</li>\n<li>Creepers do not climb walls or break blocks (only the explosion does).</li>\n<li>In Rain weather, the fuse duration increases by 0.3 s.</li>\n<li>In Ash Storm weather, the fuse duration decreases by 0.2 s.</li>\n<li>Loot rolls are deterministic given a fixed seed.</li>\n<li>A Creeper despawns when further than 128 m from the player.</li>\n</ol>\n",
+  "headings": [
+    {
+      "id": "1-overview",
+      "text": "1. Overview",
+      "level": 2
+    },
+    {
+      "id": "2-player-fantasy",
+      "text": "2. Player Fantasy",
+      "level": 2
+    },
+    {
+      "id": "3-detailed-rules",
+      "text": "3. Detailed Rules",
+      "level": 2
+    },
+    {
+      "id": "3-1-identity-and-stats",
+      "text": "3.1 Identity and stats",
+      "level": 3
+    },
+    {
+      "id": "3-2-spawn-rules",
+      "text": "3.2 Spawn rules",
+      "level": 3
+    },
+    {
+      "id": "3-3-ai-behavior",
+      "text": "3.3 AI behavior",
+      "level": 3
+    },
+    {
+      "id": "3-4-detonation",
+      "text": "3.4 Detonation",
+      "level": 3
+    },
+    {
+      "id": "3-5-drops-and-xp",
+      "text": "3.5 Drops and XP",
+      "level": 3
+    },
+    {
+      "id": "3-6-weather-effects",
+      "text": "3.6 Weather effects",
+      "level": 3
+    },
+    {
+      "id": "4-formulas",
+      "text": "4. Formulas",
+      "level": 2
+    },
+    {
+      "id": "4-1-explosion-damage-falloff",
+      "text": "4.1 Explosion damage falloff",
+      "level": 3
+    },
+    {
+      "id": "4-2-voxel-destruction-sphere",
+      "text": "4.2 Voxel destruction (sphere)",
+      "level": 3
+    },
+    {
+      "id": "4-3-fuse-timer",
+      "text": "4.3 Fuse timer",
+      "level": 3
+    },
+    {
+      "id": "4-4-detection",
+      "text": "4.4 Detection",
+      "level": 3
+    },
+    {
+      "id": "4-5-spawn-eligibility",
+      "text": "4.5 Spawn eligibility",
+      "level": 3
+    },
+    {
+      "id": "4-6-xp-award",
+      "text": "4.6 XP award",
+      "level": 3
+    },
+    {
+      "id": "5-edge-cases",
+      "text": "5. Edge Cases",
+      "level": 2
+    },
+    {
+      "id": "6-dependencies",
+      "text": "6. Dependencies",
+      "level": 2
+    },
+    {
+      "id": "7-tuning-knobs",
+      "text": "7. Tuning Knobs",
+      "level": 2
+    },
+    {
+      "id": "8-acceptance-criteria",
+      "text": "8. Acceptance Criteria",
+      "level": 2
+    }
+  ]
+}

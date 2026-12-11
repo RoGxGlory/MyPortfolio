@@ -1,0 +1,106 @@
+{
+  "slug": "mob-spider",
+  "title": "GDD — Mob: Spider",
+  "group": "Design · GDD",
+  "sourcePath": "design/gdd/mob-spider.md",
+  "updatedAt": "2026-11-11",
+  "contentHash": "b15baf1a875b",
+  "html": "<table>\n<thead>\n<tr>\n<th>Field</th>\n<th>Value</th>\n</tr>\n</thead>\n<tbody><tr>\n<td>Status</td>\n<td>Draft (2026-11-11)</td>\n</tr>\n<tr>\n<td>System owner</td>\n<td>game-designer / ai-programmer</td>\n</tr>\n<tr>\n<td>Related</td>\n<td><code>Docs/MOB_REGISTRY.md</code>, <code>Docs/SYSTEMS_REFERENCE.md</code> §10–11, <code>design/gdd/items.md</code> §3.7, <code>design/gdd/weather-system.md</code> §3.4, <code>design/art/art-direction.md</code> §5</td>\n</tr>\n<tr>\n<td>Source of truth for code</td>\n<td><code>AMobCharacter</code>, <code>UMobSpawnerSystem</code>, <code>EMobType::Spider</code></td>\n</tr>\n</tbody></table>\n<hr>\n<h2 id=\"1-overview\">1. Overview</h2>\n<p>The Spider is the game&#39;s agile, low-profile arachnid: a wide, flat creature with\neight articulated legs that moves faster than any humanoid mob (300 cm/s) and\ncan climb vertical voxel walls. It does not burn in sunlight — it is active\nday and night — which makes it the mob that <strong>breaks the &quot;light = safe&quot; rule</strong>\non the surface. Its role is to introduce <strong>verticality and unpredictability</strong>:\na Spider that scales a wall and drops onto the player from above is a different\nthreat from anything that walks on the ground. Spiders drop String (and\noccasionally a Spider Eye), award 5 XP, and have the lowest health of the\nhostile roster (16 HP).</p>\n<h2 id=\"2-player-fantasy\">2. Player Fantasy</h2>\n<blockquote>\n<p><em>&quot;It is already above you.&quot;</em></p>\n</blockquote>\n<p>The player should feel that the Spider is <strong>the mob that refuses to stay on the\nground</strong>. Where Zombies and Skeletons are bound by gravity and terrain, the\nSpider ignores the player&#39;s walls, cliffs and roofs. The fantasy is the <strong>creeping\ndread of something in the rafters</strong>: the player must look up, not just ahead. A\nSpider is not the most damaging mob, but it is the one most likely to appear\nwhere the player thought they were safe. Its fast attack cooldown (0.8 s) makes\nit a stunlock risk in tight spaces.</p>\n<h2 id=\"3-detailed-rules\">3. Detailed Rules</h2>\n<h3 id=\"3-1-identity-and-stats\">3.1 Identity and stats</h3>\n<table>\n<thead>\n<tr>\n<th>Stat</th>\n<th>Value</th>\n<th>Notes</th>\n</tr>\n</thead>\n<tbody><tr>\n<td>Health</td>\n<td>16 HP (8 hearts)</td>\n<td>Lowest of the hostile roster</td>\n</tr>\n<tr>\n<td>Attack damage</td>\n<td>2 HP (1.0 heart) per hit</td>\n<td>Lowest per-hit, but fastest cooldown</td>\n</tr>\n<tr>\n<td>Movement speed</td>\n<td>300 cm/s</td>\n<td>Fastest mob; 30 % faster than Skeleton</td>\n</tr>\n<tr>\n<td>Detection range</td>\n<td>16 m (1600 cm)</td>\n<td>Same as Zombie; shorter than Skeleton (40 m)</td>\n</tr>\n<tr>\n<td>Attack range</td>\n<td>2.0 m (200 cm)</td>\n<td>Slightly longer than Zombie (1.5 m)</td>\n</tr>\n<tr>\n<td>Attack cooldown</td>\n<td>0.8 s</td>\n<td>Fastest attack rate in the roster</td>\n</tr>\n<tr>\n<td>Capsule</td>\n<td>Half-Height 50 cm, Radius 60 cm (wide and low)</td>\n<td>Distinct silhouette from humanoids</td>\n</tr>\n<tr>\n<td><code>bBurnsInSunlight</code></td>\n<td><code>false</code></td>\n<td><strong>Does not burn</strong> — active day and night on the surface</td>\n</tr>\n<tr>\n<td><code>bCanClimbWalls</code></td>\n<td><code>true</code></td>\n<td>Scales vertical voxel blocks</td>\n</tr>\n<tr>\n<td><code>bExplodes</code></td>\n<td><code>false</code></td>\n<td>—</td>\n</tr>\n<tr>\n<td>Climbing velocity</td>\n<td>0.7 × MoveSpeed = 210 cm/s upward</td>\n<td>Applied when forward motion is blocked by a vertical block</td>\n</tr>\n</tbody></table>\n<h3 id=\"3-2-spawn-rules\">3.2 Spawn rules</h3>\n<ul>\n<li><strong>Light level:</strong> spawn only where <code>CalculateLightLevel &lt; 7</code> (same as other\nhostile mobs). However, because Spiders do not burn in sunlight, a Spider that\nspawns in a dark cave at night can <strong>wander onto the surface at dawn</strong> and\nsurvive. This is intended — Spiders are the daytime surface threat.</li>\n<li><strong>Surface:</strong> valid solid surface (including vertical walls for climbing\ntransitions, but spawn is on a horizontal surface).</li>\n<li><strong>Distance from player:</strong> between <code>MinSpawnDistance = 24 m</code> and\n<code>MaxSpawnDistance = 128 m</code>.</li>\n<li><strong>Time of day:</strong> spawns at night and in dark interiors at any time. Unlike\nZombies/Skeletons, a Spider spawned at night does not die at dawn.</li>\n<li><strong>Cap:</strong> shared <code>MaxMobCap = 20</code>.</li>\n<li><strong>Despawn:</strong> beyond 128 m.</li>\n</ul>\n<h3 id=\"3-3-ai-behavior\">3.3 AI behavior</h3>\n<pre><code>Idle → Wander\n     → Chase (player detected within DetectionRange)\n     → Attack (player within AttackRange, cooldown elapsed)\n     → Climb (forward blocked by vertical block)\n</code></pre>\n<ul>\n<li><strong>Idle / Wander:</strong> low, scuttling movement; plays idle animation. Spiders\nwander more erratically than humanoids (random direction changes every 1–2 s).</li>\n<li><strong>Chase:</strong> move directly toward the player at <code>MovementSpeed</code>. Does not strafe;\ncloses distance aggressively.</li>\n<li><strong>Attack:</strong> when within <code>AttackRange</code>, deal <code>AttackDamage</code> every <code>AttackCooldown</code>.\nThe fast cooldown (0.8 s) makes Spiders dangerous in sustained contact.</li>\n<li><strong>Climb:</strong> when forward motion is blocked by a vertical voxel block (raycast\nahead detects a solid block at body height), apply upward climbing velocity\n(<code>0.7 × MoveSpeed = 210 cm/s</code>) to scale over the block and continue pursuit\non the other side or on top. The Spider does not &quot;stick&quot; to walls indefinitely;\nit climbs only while chasing or when a wall blocks its path to a target.</li>\n<li><strong>Loss of target:</strong> if the player leaves <code>DetectionRange</code> for &gt; 2 s, return to\nWander. (Shorter than Zombie 3 s — Spiders are more easily distracted but\nalso re-engage quickly.)</li>\n<li><strong>No sunlight burn:</strong> Spiders are fully active during daytime on the surface.\nThey do not seek shade.</li>\n</ul>\n<h3 id=\"3-4-drops-and-xp\">3.4 Drops and XP</h3>\n<p>Per <code>design/gdd/items.md</code> §3.7:</p>\n<ul>\n<li><strong>Guaranteed:</strong> <code>Item.String × 1–2</code> (100 %).</li>\n<li><strong>Rolled:</strong> <code>Item.SpiderEye</code> at 33 % chance (1 item).</li>\n<li><strong>Experience:</strong> 5 XP.</li>\n</ul>\n<h3 id=\"3-5-weather-effects\">3.5 Weather effects</h3>\n<table>\n<thead>\n<tr>\n<th>Weather</th>\n<th>Spawn rate mult.</th>\n<th>Aggression mult.</th>\n<th>Effect on Spider</th>\n</tr>\n</thead>\n<tbody><tr>\n<td>Clear</td>\n<td>1.0</td>\n<td>1.0</td>\n<td>Baseline; daytime surface activity is the Spider&#39;s niche</td>\n</tr>\n<tr>\n<td>Overcast</td>\n<td>1.0</td>\n<td>1.0</td>\n<td>Baseline</td>\n</tr>\n<tr>\n<td>Rain</td>\n<td>0.7</td>\n<td>0.8</td>\n<td>Fewer spawns; climbing speed reduced (wet surfaces)</td>\n</tr>\n<tr>\n<td>Fog</td>\n<td>1.3</td>\n<td>1.2</td>\n<td>More spawns; harder to spot at ground level</td>\n</tr>\n<tr>\n<td>Ash Storm</td>\n<td>1.5</td>\n<td>1.5</td>\n<td>Most dangerous; spawn surge, faster pursuit</td>\n</tr>\n</tbody></table>\n<p><strong>Rain interaction:</strong> in Rain weather, the Spider&#39;s climbing velocity is reduced\nby 30 % (<code>210 → 147 cm/s</code>) to simulate slippery surfaces. This is a partial\ncounterbalance.</p>\n<h2 id=\"4-formulas\">4. Formulas</h2>\n<h3 id=\"4-1-time-to-kill-player-melee\">4.1 Time to kill (player, melee)</h3>\n<pre><code>TTK_player = SpiderHealth / PlayerSwordDamage = 16 / SwordDamage\n</code></pre>\n<p>At sword damage 4: <code>16 / 4 = 4 hits</code>.</p>\n<h3 id=\"4-2-time-for-spider-to-kill-player-sustained-contact\">4.2 Time for Spider to kill player (sustained contact)</h3>\n<pre><code>PlayerTTK_spider = PlayerHealth / (AttackDamage / AttackCooldown)\n                 = 20 / (2 / 0.8) = 20 / 2.5 = 8 s\n</code></pre>\n<p>A Spider that maintains contact kills a full-health player in ~8 s. This is\nthe stunlock risk in tight spaces.</p>\n<h3 id=\"4-3-detection\">4.3 Detection</h3>\n<pre><code>Detected = (Distance(Player, Spider) &lt;= DetectionRange)\n         AND (LineOfSight(Player, Spider) == true)\n         AND (LightLevelAt(Spider) &lt; 7 OR IsNight OR true)   // Spiders ignore the daylight burn, but still spawn in dark\n</code></pre>\n<p>Note: Spiders <strong>spawn</strong> only in dark areas (light &lt; 7), but once spawned they\nare <strong>active</strong> in any light. The spawn gate is the same; the activity gate is\nnot.</p>\n<h3 id=\"4-4-climb-trigger\">4.4 Climb trigger</h3>\n<pre><code>Climb = (ForwardRaycast hits solid block within 1 body-length)\n      AND (ChaseState == true OR WanderState == true)\n      AND (BlockAboveIsPassable)\n</code></pre>\n<p>Climbing velocity:</p>\n<pre><code>ClimbVelocity = 0.7 * MovementSpeed = 0.7 * 300 = 210 cm/s   (base)\n              = 210 * WeatherClimbFactor                        (Rain: 0.7 → 147 cm/s)\n</code></pre>\n<h3 id=\"4-5-spawn-eligibility\">4.5 Spawn eligibility</h3>\n<p>Same as Zombie (§4.4 of mob-zombie.md), with the same weather multipliers. The\n<code>bBurnsInSunlight</code> flag does not affect spawn eligibility.</p>\n<h3 id=\"4-6-xp-award\">4.6 XP award</h3>\n<pre><code>XP = 5\n</code></pre>\n<h2 id=\"5-edge-cases\">5. Edge Cases</h2>\n<ul>\n<li><strong>Spider on a ceiling:</strong> Spiders do not spawn on ceilings, but a climbing\nSpider can reach a ceiling and continue moving along it (inverted). In v1,\nceiling movement is limited to 2 s before the Spider drops (gravity reasserts).\nThis prevents permanent ceiling camping.</li>\n<li><strong>Spider climbing a player-built wall:</strong> climbs over it and continues pursuit.\nA 1-block wall does not stop a Spider. A 2-block overhang (lip) stops climbing\nbecause the raycast above is blocked.</li>\n<li><strong>Spider in a 1-block-wide corridor:</strong> moves normally; attack range (2 m) is\nlonger than the corridor width, so it can hit the player around a corner.</li>\n<li><strong>Spider dropping onto the player from above:</strong> deals normal attack damage on\ncontact. No fall damage to the Spider (it lands on the player).</li>\n<li><strong>Spider in water:</strong> swims at reduced speed (50 %). Does not drown.</li>\n<li><strong>Spider and Skeleton in the same fight:</strong> Spider closes to melee while\nSkeleton pins at range. The Spider&#39;s speed makes it the flanker.</li>\n<li><strong>Spider dies from player damage:</strong> drops loot and XP normally. (Spiders do\nnot burn, so sunlight is not a death cause.)</li>\n<li><strong>Spider spawn at dawn on the surface:</strong> a Spider that spawned in a dark cave\nat night and wanders out at dawn survives. This is intended — the player must\ndeal with it.</li>\n<li><strong>Spider climbing during Rain:</strong> climbing speed reduced by 30 %. A Spider\nmay fail to clear a 2-block wall in Rain and fall back.</li>\n<li><strong>Multiple Spiders focusing one player:</strong> each attacks independently. Fast\ncooldowns stack; 2 Spiders in contact = 5 HP/s. Dangerous.</li>\n<li><strong>Spider in an enclosed 1×1 space:</strong> cannot fit (radius 60 cm &gt; 50 cm\nhalf-width). Will not enter; paths around.</li>\n</ul>\n<h2 id=\"6-dependencies\">6. Dependencies</h2>\n<table>\n<thead>\n<tr>\n<th>System</th>\n<th>Why</th>\n<th>Status</th>\n</tr>\n</thead>\n<tbody><tr>\n<td><code>UMobSpawnerSystem</code></td>\n<td>Spawn cycle, light level, despawn</td>\n<td>Implemented</td>\n</tr>\n<tr>\n<td><code>AMobCharacter</code></td>\n<td>Health, damage, wall climbing, drops, XP</td>\n<td>Implemented</td>\n</tr>\n<tr>\n<td><code>UDayNightCycleSystem</code></td>\n<td>Day/night, weather multipliers</td>\n<td>Implemented</td>\n</tr>\n<tr>\n<td><code>UPlayerVitalSystem</code></td>\n<td>Damage application, death</td>\n<td>Implemented</td>\n</tr>\n<tr>\n<td><code>UBaublesSystem</code></td>\n<td>Sword damage (melee counter)</td>\n<td>Implemented</td>\n</tr>\n<tr>\n<td>Item layer (<code>design/gdd/items.md</code>)</td>\n<td>String, Spider Eye drops</td>\n<td>Not implemented (block proxies today)</td>\n</tr>\n<tr>\n<td><code>AXPOrbPickup</code></td>\n<td>XP drop</td>\n<td>Implemented</td>\n</tr>\n<tr>\n<td><code>NavigationSystem</code></td>\n<td>Pathing, climb raycast</td>\n<td>Implemented (basic)</td>\n</tr>\n</tbody></table>\n<h2 id=\"7-tuning-knobs\">7. Tuning Knobs</h2>\n<table>\n<thead>\n<tr>\n<th>Knob</th>\n<th>Default</th>\n<th>Range</th>\n<th>Effect</th>\n</tr>\n</thead>\n<tbody><tr>\n<td><code>Health</code></td>\n<td>16</td>\n<td>8–32</td>\n<td>Survivability</td>\n</tr>\n<tr>\n<td><code>AttackDamage</code></td>\n<td>2</td>\n<td>1–4</td>\n<td>Per-hit threat</td>\n</tr>\n<tr>\n<td><code>MovementSpeed</code></td>\n<td>300 cm/s</td>\n<td>200–450</td>\n<td>Chase pressure</td>\n</tr>\n<tr>\n<td><code>DetectionRange</code></td>\n<td>1600 cm</td>\n<td>800–3200</td>\n<td>How early the player is noticed</td>\n</tr>\n<tr>\n<td><code>AttackRange</code></td>\n<td>200 cm</td>\n<td>100–300</td>\n<td>Melee reach</td>\n</tr>\n<tr>\n<td><code>AttackCooldown</code></td>\n<td>0.8 s</td>\n<td>0.4–1.5</td>\n<td>Hit frequency</td>\n</tr>\n<tr>\n<td><code>ClimbVelocityFactor</code></td>\n<td>0.7</td>\n<td>0.4–1.0</td>\n<td>Wall-climbing speed</td>\n</tr>\n<tr>\n<td><code>ClimbCeilingTime</code></td>\n<td>2.0 s</td>\n<td>0.5–5.0</td>\n<td>Max time on ceiling before dropping</td>\n</tr>\n<tr>\n<td><code>RainClimbFactor</code></td>\n<td>0.7</td>\n<td>0.3–1.0</td>\n<td>Climbing speed in rain</td>\n</tr>\n<tr>\n<td><code>LightLevelThreshold</code></td>\n<td>7</td>\n<td>0–15</td>\n<td>Darkness required to spawn</td>\n</tr>\n<tr>\n<td><code>DetectionLossTimeout</code></td>\n<td>2.0 s</td>\n<td>1–5</td>\n<td>Distraction recovery</td>\n</tr>\n<tr>\n<td><code>CapsuleHalfHeight</code></td>\n<td>50 cm</td>\n<td>30–70</td>\n<td>Vertical profile</td>\n</tr>\n<tr>\n<td><code>CapsuleRadius</code></td>\n<td>60 cm</td>\n<td>40–80</td>\n<td>Horizontal profile</td>\n</tr>\n<tr>\n<td><code>StringDropMin/Max</code></td>\n<td>1 / 2</td>\n<td>0–4</td>\n<td>Loot quantity</td>\n</tr>\n<tr>\n<td><code>SpiderEyeDropChance</code></td>\n<td>0.33</td>\n<td>0–0.6</td>\n<td>Rare loot rate</td>\n</tr>\n<tr>\n<td><code>XPDropped</code></td>\n<td>5</td>\n<td>1–15</td>\n<td>Progression reward</td>\n</tr>\n</tbody></table>\n<h2 id=\"8-acceptance-criteria\">8. Acceptance Criteria</h2>\n<ol>\n<li>A Spider spawns only where light level &lt; 7, between 24 m and 128 m from the\nplayer, on a solid surface, while total mob count &lt; 20.</li>\n<li>A Spider does <strong>not</strong> burn in sunlight; it remains active on the surface during\ndaytime.</li>\n<li>A Spider moves at 300 cm/s and attacks for 2 HP every 0.8 s within 2.0 m.</li>\n<li>A Spider climbs a vertical voxel wall when its forward path is blocked,\napplying 210 cm/s upward velocity.</li>\n<li>A Spider drops from a ceiling after at most 2.0 s.</li>\n<li>A Spider cannot enter a 1×1-block space (capsule radius 60 cm).</li>\n<li>A Spider drops 1–2 String (100 %) and Spider Eye at 33 % chance, plus 5 XP,\non death.</li>\n<li>In Rain weather, a Spider&#39;s climbing speed is reduced by 30 %.</li>\n<li>Loot rolls are deterministic given a fixed seed.</li>\n<li>A Spider despawns when further than 128 m from the player.</li>\n</ol>\n",
+  "headings": [
+    {
+      "id": "1-overview",
+      "text": "1. Overview",
+      "level": 2
+    },
+    {
+      "id": "2-player-fantasy",
+      "text": "2. Player Fantasy",
+      "level": 2
+    },
+    {
+      "id": "3-detailed-rules",
+      "text": "3. Detailed Rules",
+      "level": 2
+    },
+    {
+      "id": "3-1-identity-and-stats",
+      "text": "3.1 Identity and stats",
+      "level": 3
+    },
+    {
+      "id": "3-2-spawn-rules",
+      "text": "3.2 Spawn rules",
+      "level": 3
+    },
+    {
+      "id": "3-3-ai-behavior",
+      "text": "3.3 AI behavior",
+      "level": 3
+    },
+    {
+      "id": "3-4-drops-and-xp",
+      "text": "3.4 Drops and XP",
+      "level": 3
+    },
+    {
+      "id": "3-5-weather-effects",
+      "text": "3.5 Weather effects",
+      "level": 3
+    },
+    {
+      "id": "4-formulas",
+      "text": "4. Formulas",
+      "level": 2
+    },
+    {
+      "id": "4-1-time-to-kill-player-melee",
+      "text": "4.1 Time to kill (player, melee)",
+      "level": 3
+    },
+    {
+      "id": "4-2-time-for-spider-to-kill-player-sustained-contact",
+      "text": "4.2 Time for Spider to kill player (sustained contact)",
+      "level": 3
+    },
+    {
+      "id": "4-3-detection",
+      "text": "4.3 Detection",
+      "level": 3
+    },
+    {
+      "id": "4-4-climb-trigger",
+      "text": "4.4 Climb trigger",
+      "level": 3
+    },
+    {
+      "id": "4-5-spawn-eligibility",
+      "text": "4.5 Spawn eligibility",
+      "level": 3
+    },
+    {
+      "id": "4-6-xp-award",
+      "text": "4.6 XP award",
+      "level": 3
+    },
+    {
+      "id": "5-edge-cases",
+      "text": "5. Edge Cases",
+      "level": 2
+    },
+    {
+      "id": "6-dependencies",
+      "text": "6. Dependencies",
+      "level": 2
+    },
+    {
+      "id": "7-tuning-knobs",
+      "text": "7. Tuning Knobs",
+      "level": 2
+    },
+    {
+      "id": "8-acceptance-criteria",
+      "text": "8. Acceptance Criteria",
+      "level": 2
+    }
+  ]
+}

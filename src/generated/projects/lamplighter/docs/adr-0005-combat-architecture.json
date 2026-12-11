@@ -1,0 +1,31 @@
+{
+  "slug": "adr-0005-combat-architecture",
+  "title": "ADR-0005 — Combat and ability architecture: custom action layer with GAS-ready contract",
+  "group": "Architecture · ADR",
+  "sourcePath": "Docs/architecture/adr-0005-combat-architecture.md",
+  "updatedAt": "2026-12-09",
+  "contentHash": "29860c346d06",
+  "html": "<p><strong>Status:</strong> Accepted\n<strong>Date:</strong> 2026-11-10\n<strong>Amended:</strong> 2026-12-08 — the stats/health portion is superseded by ADR-0023 (GAS attributes,\ndamage and healing effects). The custom action-layer and tool-data decisions below still apply.\n<strong>Deciders:</strong> Technical Director, with Game Designer\n<strong>References:</strong> Docs/SYSTEMS_REFERENCE.md (§6 Baubles, §8 PlayerVitalSystem), .opencode/rules/ue-cpp.md</p>\n<h2 id=\"context\">Context</h2>\n<p>The studio rule states that combat, buffs and stats go through GAS &quot;once the\nrelevant system is GAS-based&quot;. At the time of this ADR (2026-11-10), nothing was GAS:\n<code>UPlayerVitalSystem</code> and\n<code>AMobCharacter</code> manage plain floats, and <code>FToolInstance</code> stores hardcoded tier\nmultipliers (<code>GetBaseMiningForce</code>). The overhaul needs tools, weapons, combat\nfeedback and (later) mob status effects and Weeping Angel states. The question is\nwhether to adopt GAS now or build a custom action layer that can be migrated\nlater.</p>\n<h2 id=\"decision\">Decision</h2>\n<ol>\n<li><strong>Build a custom action layer now (Option C).</strong> <code>UPlayerActionComponent</code> plus\n<code>UToolDefinition</code> (DataAsset) drive montages, notifies, damage windows,\ncooldowns and durability. All damage flows through a single funnel\n(<code>UCombatSubsystem::ApplyDamage</code> → <code>AMobCharacter::ApplyMobDamage</code>), so a\nfuture GAS migration has one replacement point.</li>\n<li><strong>Run a 3-day GAS spike before mob behaviors ship.</strong> The spike evaluates\n<code>UAbilitySystemComponent</code> + <code>UAttributeSet</code> + <code>UGameplayEffect</code> + tags on a\nsingle mob. If status effects (sunlight burn, creeper fuse, Angel states)\nprove cheaper in GAS, migrate at that point. Criteria for switching are\nrecorded in this ADR&#39;s consequences.</li>\n<li><strong>Migrate <code>FToolInstance</code> to a DataTable.</strong> <code>DT_Tools</code> holds tier multipliers,\nmax durability, damage, mesh reference and icon. <code>FToolInstance</code> keeps only\nruntime state (type, tier, durability, stable <code>InstanceId</code> for save data).\nThis corrects the existing violation of &quot;no hardcoded balance values&quot;.</li>\n<li><strong>Montages are per tool class, not per tier.</strong> Sections Windup/Impact/Recovery,\nwith <code>AnimNotify_ActionWindow</code>, <code>AnimNotify_PlayCue</code>, <code>AnimNotify_ActionComplete</code>\nand <code>AnimNotifyState_MiningLoop</code>. The tier changes mesh, material and values,\nnot animation.</li>\n</ol>\n<h2 id=\"consequences\">Consequences</h2>\n<ul>\n<li><strong>Positive:</strong> weapons ship in 1-2 weeks; zero plugin dependency; one damage\nfunnel makes migration mechanical.</li>\n<li><strong>Negative:</strong> status effects must be hand-rolled until the spike decides.</li>\n<li><strong>Migration triggers (switch to GAS if any holds):</strong> more than 3 concurrent\nstatus effects; need for gameplay prediction in multiplayer; ability\ncooldowns interacting with animation cancels.</li>\n<li><strong>Risk:</strong> reinventing GAS poorly. Mitigated by keeping the funnel and the\nattribute struct behind an interface.</li>\n</ul>\n<h2 id=\"alternatives-considered\">Alternatives considered</h2>\n<ul>\n<li><strong>GAS now (at the time):</strong> rejected for now. Two weeks of migration before the first visible\nweapon, and a plugin dependency, for a sandbox where 90% of &quot;abilities&quot; are\n&quot;mine a block&quot;. Re-evaluate at the spike.</li>\n<li><strong>Custom forever:</strong> rejected. Status effects for Weeping Angels and mobs will\nneed a real model; planning for migration costs little.</li>\n</ul>\n",
+  "headings": [
+    {
+      "id": "context",
+      "text": "Context",
+      "level": 2
+    },
+    {
+      "id": "decision",
+      "text": "Decision",
+      "level": 2
+    },
+    {
+      "id": "consequences",
+      "text": "Consequences",
+      "level": 2
+    },
+    {
+      "id": "alternatives-considered",
+      "text": "Alternatives considered",
+      "level": 2
+    }
+  ]
+}

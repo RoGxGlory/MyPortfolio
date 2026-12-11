@@ -1,0 +1,51 @@
+{
+  "slug": "adr-0012-off-thread-meshing-pipeline",
+  "title": "ADR-0012: Off-thread meshing pipeline",
+  "group": "Architecture · ADR",
+  "sourcePath": "Docs/architecture/adr-0012-off-thread-meshing-pipeline.md",
+  "updatedAt": "2026-12-07",
+  "contentHash": "7d3c420b09dd",
+  "html": "<h2 id=\"status\">Status</h2>\n<p>Superseded by ADR-0011</p>\n<h2 id=\"date\">Date</h2>\n<p>2026-11-11</p>\n<p>Superseded: 2026-12-07</p>\n<h2 id=\"supersession-note\">Supersession Note</h2>\n<p>The accepted text below describes the intended intermediate pipeline, not the implementation\ncurrently present in the repository. <code>ProcessGenerationQueue()</code> still calls\n<code>GenerateChunkData()</code>, <code>ApplyPendingData()</code>, and <code>UpdateMesh()</code> synchronously, so\n<code>PendingAsyncGens</code> is not populated by that path. The meshing completion path uses\n<code>Async(EAsyncExecution::Thread)</code>, captures <code>AChunkActor*</code>, and writes actor-owned pending mesh\nbuffers. It therefore does not provide the claimed <code>UE::Tasks</code> ownership or immutable neighbour\nsnapshot guarantees.</p>\n<p>ADR-0011 supersedes this design with private plain-data task results, immutable radius-one\nsection snapshots, cooperative cancellation, epoch/revision validation, prioritized edit work,\nand budgeted Game Thread publication. This document is retained as historical context only.</p>\n<h2 id=\"context\">Context</h2>\n<p>Lot 1 moved chunk generation off the game thread. Lot 2 (this ADR) moves meshing\n(<code>GenerateMeshData</code>) off the game thread as well, leaving only buffer upload\n(<code>ApplyMeshData</code>) on the game thread with a time budget.</p>\n<h3 id=\"problem-statement\">Problem Statement</h3>\n<p><code>GenerateMeshData</code> + <code>ApplyMeshData</code> both run on the game thread today, via\n<code>AChunkActor::UpdateMesh()</code>. Even though generation is async, the mesh build\nblocks the GT. At 0.5 ms per chunk this is acceptable for single chunks but\nspikes to 20+ ms during neighbour remeshes.</p>\n<h3 id=\"decision\">Decision</h3>\n<ol>\n<li><p><strong>Temp buffer for data race</strong>: <code>AChunkActor::SetBlockGenerated</code> now writes to\n<code>PendingBlockData</code> (a separate <code>TArray&lt;uint8&gt;</code>). The game thread copies\n<code>PendingBlockData → BlockData</code> via <code>ApplyPendingData()</code> when generation\ncompletes. This prevents the worker (writing) from racing the GT (reading\n<code>BlockData</code> for meshing/queries).</p>\n</li>\n<li><p><strong>Off-thread meshing</strong>: When async generation completes:</p>\n<ul>\n<li><code>ApplyPendingData()</code> copies data to <code>BlockData</code> on GT.</li>\n<li><code>GenerateMeshData</code> is launched on a <code>UE::Tasks</code> worker, writing to\n<code>PendingSolidMeshData</code> / <code>PendingNonSolidMeshData</code>.</li>\n<li><code>bHasPendingMesh</code> is set true when the worker finishes.</li>\n</ul>\n</li>\n<li><p><strong>Budget-bounded upload</strong>: <code>ProcessCompletedAsyncMeshes()</code> drains completed\nmesh futures on the GT, calling <code>ApplyPendingMesh()</code> (which calls\n<code>ApplyMeshData</code>) with a time budget (<code>MaxGenerationTimeMs</code>). Neighbour remeshes\nare queued after the primary mesh upload.</p>\n</li>\n<li><p><strong>TRACE scopes</strong>: <code>AWorldGenerator_ProcessCompletedAsyncMeshes</code>,\n<code>AWorldGenerator_ChunkApplyMesh</code>, <code>AChunkActor_ApplyPendingData</code>,\n<code>AChunkActor_ApplyPendingMesh</code>, <code>AWorldGenerator_GenerateChunkMesh_Async</code>.</p>\n</li>\n</ol>\n<h3 id=\"consequences\">Consequences</h3>\n<ul>\n<li>GT mesh time drops from ~0.5 ms/chunk to ~0.1 ms (upload only).</li>\n<li>Memory: temporary mesh buffers add ~2x peak during transition; freed after apply.</li>\n<li>Risk: cross-chunk reads in <code>ShouldRenderFace</code> may race if neighbour data changes\nmid-mesh. Mitigation: meshing reads a snapshot of <code>BlockData</code> (copied at launch).\nFull fix deferred to Lot 3 (custom scene proxy with region-based data).</li>\n</ul>\n<h3 id=\"validation-criteria\">Validation Criteria</h3>\n<ul>\n<li>Before/after VoxelBench CSVs on same machine.</li>\n<li>No regression in block break/place, raycasts, torch lights, crack overlay.</li>\n<li>No data races under ThreadSanitizer (if available).</li>\n</ul>\n",
+  "headings": [
+    {
+      "id": "status",
+      "text": "Status",
+      "level": 2
+    },
+    {
+      "id": "date",
+      "text": "Date",
+      "level": 2
+    },
+    {
+      "id": "supersession-note",
+      "text": "Supersession Note",
+      "level": 2
+    },
+    {
+      "id": "context",
+      "text": "Context",
+      "level": 2
+    },
+    {
+      "id": "problem-statement",
+      "text": "Problem Statement",
+      "level": 3
+    },
+    {
+      "id": "decision",
+      "text": "Decision",
+      "level": 3
+    },
+    {
+      "id": "consequences",
+      "text": "Consequences",
+      "level": 3
+    },
+    {
+      "id": "validation-criteria",
+      "text": "Validation Criteria",
+      "level": 3
+    }
+  ]
+}

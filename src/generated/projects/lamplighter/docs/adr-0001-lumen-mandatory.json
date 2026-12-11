@@ -1,0 +1,126 @@
+{
+  "slug": "adr-0001-lumen-mandatory",
+  "title": "ADR-0001: Lumen Is Mandatory on Every Quality Level",
+  "group": "Architecture · ADR",
+  "sourcePath": "Docs/architecture/adr-0001-lumen-mandatory.md",
+  "updatedAt": "2026-11-09",
+  "contentHash": "192db14698f4",
+  "html": "<h2 id=\"status\">Status</h2>\n<p>Accepted</p>\n<h2 id=\"date\">Date</h2>\n<p>2026-11-09</p>\n<h2 id=\"amended\">Amended</h2>\n<p>2026-11-09 — hardware floor raised from &quot;very low-end / integrated GPU&quot; to a dedicated GPU.\nSee &quot;Hardware floor&quot; under Decision.</p>\n<h2 id=\"context\">Context</h2>\n<h3 id=\"problem-statement\">Problem Statement</h3>\n<p>The project targets &quot;very low-end PCs&quot; while keeping an atmospheric horror identity that\ndepends on indirect lighting: dark interiors, soft bounce light, readable silhouettes in\nnear-black scenes. The default Unreal scalability ladder disables Lumen at the two lowest\nquality levels (<code>GlobalIlluminationQuality@0</code> and <code>ReflectionQuality@0</code>), which would make\nthe game look and read completely differently on weak hardware.</p>\n<p>The Technical Director&#39;s initial recommendation was to keep Lumen on High only and ship a\n&quot;skylight + vertex AO&quot; fallback. That recommendation was <strong>overruled by the project owner</strong>:\nLumen is a pillar of the visual identity and must never be switched off.</p>\n<p>The corollary was accepted on the same date: rather than maintain two shading paths, the\n<strong>hardware floor moves up to a dedicated GPU</strong>. See &quot;Hardware floor&quot; under Decision.</p>\n<h3 id=\"constraints\">Constraints</h3>\n<ul>\n<li>PC Windows only, single player, Unreal Engine 5.8.</li>\n<li>Target: stable frame times during continuous chunk streaming; no hitch above the frame budget.</li>\n<li>The terrain is procedurally generated and re-meshed continuously. Lumen&#39;s surface cache\nassumes stable geometry.</li>\n<li>Ambient occlusion will eventually be baked into terrain vertices, which reduces (but does\nnot remove) the need for Lumen.</li>\n<li>No third-party rendering plugin without an ADR.</li>\n</ul>\n<h3 id=\"requirements\">Requirements</h3>\n<ul>\n<li>Lumen global illumination and Lumen reflections must remain enabled at every scalability\nlevel, including the lowest &quot;Potato&quot; preset.</li>\n<li>Low-end hardware must absorb the cost through quality knobs (probe resolution, downsampling,\nrender distance, LOD, resolution scaling), never by disabling the lighting method.</li>\n<li>Lumen must not be invalidated by terrain re-meshing every frame.</li>\n</ul>\n<h2 id=\"decision\">Decision</h2>\n<p>Lumen stays enabled everywhere. <code>Config/DefaultScalability.ini</code> overrides the engine defaults\nso that <code>r.Lumen.DiffuseIndirect.Allow=1</code> and <code>r.Lumen.Reflections.Allow=1</code> on every\n<code>GlobalIlluminationQuality</code> and <code>ReflectionQuality</code> level, including <code>@0</code>. The quality ladder\ndegrades resolution and probe density instead:</p>\n<table>\n<thead>\n<tr>\n<th>Level</th>\n<th>GI downsample</th>\n<th>Radiance cache probe</th>\n<th>Reflection downsample</th>\n</tr>\n</thead>\n<tbody><tr>\n<td><code>@0</code> (Potato)</td>\n<td>32</td>\n<td>8</td>\n<td>2</td>\n</tr>\n<tr>\n<td><code>@1</code> (Low)</td>\n<td>24</td>\n<td>8</td>\n<td>2</td>\n</tr>\n<tr>\n<td><code>@2</code> (Medium)</td>\n<td>16</td>\n<td>16</td>\n<td>1</td>\n</tr>\n<tr>\n<td><code>@3</code> (High)</td>\n<td>16</td>\n<td>16</td>\n<td>1</td>\n</tr>\n<tr>\n<td><code>@Cine</code></td>\n<td>8</td>\n<td>16</td>\n<td>1</td>\n</tr>\n</tbody></table>\n<p>Because Lumen cannot consume geometry that is rebuilt ten times per second, this decision\n<strong>makes a coarse GI proxy mandatory</strong> rather than optional: a low-frequency terrain mesh\n(1/4 or 1/8 resolution) rebuilt on a throttle (1–2 s, or only when the surface topology\nchanges) becomes the only Lumen/ray-tracing input. The high-resolution terrain mesh is\nexcluded from the surface cache and from ray-tracing proxies.</p>\n<p>Hardware ray tracing (<code>r.RayTracing</code>) is a <strong>separate</strong> decision and is not enabled by this\nADR.</p>\n<h3 id=\"hardware-floor\">Hardware floor</h3>\n<p>Lumen on every preset makes a dedicated GPU a hard requirement, so the project <strong>raises its\nstated hardware floor</strong> instead of shipping a non-Lumen fallback. Decided by the project owner\non 2026-11-09.</p>\n<table>\n<thead>\n<tr>\n<th>Tier</th>\n<th>Hardware</th>\n<th>Target</th>\n</tr>\n</thead>\n<tbody><tr>\n<td>Minimum supported</td>\n<td>GTX 1060 6 GB / RX 580 8 GB, 4c/8t, 8 GB RAM, SSD</td>\n<td>1080p, 60 fps, preset <code>@1</code></td>\n</tr>\n<tr>\n<td>Absolute floor</td>\n<td>GTX 1050 Ti / RX 570</td>\n<td>1080p, 30 fps, preset <code>@0</code>, 50–60 % resolution scale, render distance 4</td>\n</tr>\n<tr>\n<td>Out of scope</td>\n<td>Integrated GPUs (Intel UHD, AMD Vega iGPU, Apple silicon)</td>\n<td>Not supported</td>\n</tr>\n</tbody></table>\n<p>An Intel N100 + UHD Graphics class machine is no longer the reference target. It is only the\nlimit at which the game is expected to launch and be playable at a reduced resolution and\nrender distance, not the machine the presets are tuned against. This closes the earlier\nopen question (preset tuning vs. N100) in favour of preset fidelity.</p>\n<h3 id=\"architecture-diagram\">Architecture Diagram</h3>\n<pre><code>High-res terrain mesh  ──►  visible rendering only (no GI, no RT)\n        │\n        └─(throttled decimation)──►  coarse GI proxy  ──►  Lumen surface cache\n                                                              │\n                                                              ▼\n                                                    diffuse GI + reflections\n</code></pre>\n<h3 id=\"key-interfaces\">Key Interfaces</h3>\n<ul>\n<li><code>Config/DefaultScalability.ini</code> — project override of the engine quality ladder.</li>\n<li><code>UVoxelTerrainRegionComponent</code> (future) — owns the high-res mesh <strong>and</strong> the GI proxy.</li>\n<li><code>FVoxelGIProxyBuilder</code> (future) — <code>Build(const FVoxelChunkData&amp;, int32 Decimation)</code>.</li>\n</ul>\n<h2 id=\"alternatives-considered\">Alternatives Considered</h2>\n<h3 id=\"alternative-1-lumen-on-high-only-fallback-elsewhere-td-recommendation\">Alternative 1: Lumen on High only, fallback elsewhere (TD recommendation)</h3>\n<ul>\n<li><strong>Description</strong>: Keep Lumen for <code>@2</code>+; on <code>@0</code>/<code>@1</code> fall back to skylight + baked vertex AO.</li>\n<li><strong>Pros</strong>: Keeps a real hardware floor of roughly GTX 1050 Ti class; simpler; no dual shading path.</li>\n<li><strong>Cons</strong>: The game would not look like itself on the machines the project claims to support.</li>\n<li><strong>Rejection Reason</strong>: Overruled by the project owner. Visual identity is a hard requirement.</li>\n</ul>\n<h3 id=\"alternative-2-no-lumen-at-all-approximate-gi-everywhere\">Alternative 2: No Lumen at all, approximate GI everywhere</h3>\n<ul>\n<li><strong>Description</strong>: Skylight + vertex AO + a few dynamic lights on every preset.</li>\n<li><strong>Pros</strong>: Best performance, one shading path, lowest memory.</li>\n<li><strong>Cons</strong>: Loses bounce light and indirect contrast, which is the core of the horror direction.</li>\n<li><strong>Rejection Reason</strong>: Changes the art direction; out of scope for a technical decision.</li>\n</ul>\n<h3 id=\"alternative-3-lumen-with-hardware-ray-tracing-everywhere\">Alternative 3: Lumen with hardware ray tracing everywhere</h3>\n<ul>\n<li><strong>Description</strong>: Full <code>r.Lumen.HardwareRayTracing</code> on all presets.</li>\n<li><strong>Pros</strong>: Best quality.</li>\n<li><strong>Cons</strong>: Unusable below an RTX-class GPU; BLAS rebuilds on a re-meshing world.</li>\n<li><strong>Rejection Reason</strong>: Contradicts the low-end goal. Kept as an optional High-end toggle only.</li>\n</ul>\n<h2 id=\"consequences\">Consequences</h2>\n<h3 id=\"positive\">Positive</h3>\n<ul>\n<li>One lighting model across all presets: what the designers author is what every player sees.</li>\n<li>The horror contrast survives on weak hardware.</li>\n<li>Forces the team to solve the real problem (geometry churn invalidating the surface cache)\ninstead of hiding it behind a fallback.</li>\n</ul>\n<h3 id=\"negative\">Negative</h3>\n<ul>\n<li><strong>The addressable hardware base narrows.</strong> With the floor raised (see &quot;Hardware floor&quot;),\nintegrated-GPU machines are excluded. The game will not run acceptably on the cheapest\nlaptops, and the store page must say so.</li>\n<li>Lumen keeps a fixed per-frame cost that cannot be lowered by render distance.</li>\n<li>The coarse GI proxy is now a required subsystem, not an optimisation.</li>\n</ul>\n<h3 id=\"risks\">Risks</h3>\n<ul>\n<li><strong>Surface cache thrash from re-meshing.</strong> Mitigation: the GI proxy is rebuilt on a throttle\nand only its chunks are fed to Lumen.</li>\n<li><strong>Low preset still too slow on the floor hardware.</strong> Mitigation: resolution scaling and\nrender distance are the pressure valves; measure on the reference machine before promising\nthe preset.</li>\n<li><strong>cvar drift between UE 5.7 (repo reference) and 5.8.</strong> Mitigation: the names above are\nverified against 5.8 before the first scalability pass ships; <code>stat lumen</code> must show Lumen\nactive at <code>@0</code>.</li>\n</ul>\n<h2 id=\"performance-implications\">Performance Implications</h2>\n<ul>\n<li><strong>CPU</strong>: negligible directly; the GI proxy build adds a throttled background cost.</li>\n<li><strong>Memory</strong>: Lumen scene + surface cache grow with world complexity; the proxy adds one\ndecimated mesh per region (~5–15 % of the high-res mesh).</li>\n<li><strong>Load time</strong>: first Lumen capture after a region becomes visible; mitigated by proxies.</li>\n<li><strong>Network</strong>: not applicable (single player).</li>\n</ul>\n<h2 id=\"migration-plan\">Migration Plan</h2>\n<ol>\n<li>Ship <code>Config/DefaultScalability.ini</code> (done with this ADR).</li>\n<li>Verify on UE 5.8 that <code>@0</code> really keeps Lumen on and measure the cost on the reference GPU.</li>\n<li>Implement the coarse GI proxy with the terrain rewrite (performance plan, lot 3).</li>\n<li>Remove the terrain from <code>bAffectDistanceFieldLighting</code>/RT once the proxy exists.</li>\n</ol>\n<h2 id=\"validation-criteria\">Validation Criteria</h2>\n<ul>\n<li>On <code>@0</code>, a capture with <code>stat lumen</code> shows the surface cache and screen probe gather active.</li>\n<li><code>r.Lumen.DiffuseIndirect.Allow</code> and <code>r.Lumen.Reflections.Allow</code> both read <code>1</code> at every level.</li>\n<li>Frame time on the reference low-end machine stays within the budget defined in\n<code>Docs/architecture/voxel-performance-plan.md</code>.</li>\n</ul>\n<h2 id=\"related-decisions\">Related Decisions</h2>\n<ul>\n<li><code>Docs/architecture/adr-0002-generated-vs-player-voxel-writes.md</code></li>\n<li><code>Docs/architecture/voxel-performance-plan.md</code></li>\n<li><code>Docs/SYSTEMS_REFERENCE.md</code> §1</li>\n</ul>\n",
+  "headings": [
+    {
+      "id": "status",
+      "text": "Status",
+      "level": 2
+    },
+    {
+      "id": "date",
+      "text": "Date",
+      "level": 2
+    },
+    {
+      "id": "amended",
+      "text": "Amended",
+      "level": 2
+    },
+    {
+      "id": "context",
+      "text": "Context",
+      "level": 2
+    },
+    {
+      "id": "problem-statement",
+      "text": "Problem Statement",
+      "level": 3
+    },
+    {
+      "id": "constraints",
+      "text": "Constraints",
+      "level": 3
+    },
+    {
+      "id": "requirements",
+      "text": "Requirements",
+      "level": 3
+    },
+    {
+      "id": "decision",
+      "text": "Decision",
+      "level": 2
+    },
+    {
+      "id": "hardware-floor",
+      "text": "Hardware floor",
+      "level": 3
+    },
+    {
+      "id": "architecture-diagram",
+      "text": "Architecture Diagram",
+      "level": 3
+    },
+    {
+      "id": "key-interfaces",
+      "text": "Key Interfaces",
+      "level": 3
+    },
+    {
+      "id": "alternatives-considered",
+      "text": "Alternatives Considered",
+      "level": 2
+    },
+    {
+      "id": "alternative-1-lumen-on-high-only-fallback-elsewhere-td-recommendation",
+      "text": "Alternative 1: Lumen on High only, fallback elsewhere (TD recommendation)",
+      "level": 3
+    },
+    {
+      "id": "alternative-2-no-lumen-at-all-approximate-gi-everywhere",
+      "text": "Alternative 2: No Lumen at all, approximate GI everywhere",
+      "level": 3
+    },
+    {
+      "id": "alternative-3-lumen-with-hardware-ray-tracing-everywhere",
+      "text": "Alternative 3: Lumen with hardware ray tracing everywhere",
+      "level": 3
+    },
+    {
+      "id": "consequences",
+      "text": "Consequences",
+      "level": 2
+    },
+    {
+      "id": "positive",
+      "text": "Positive",
+      "level": 3
+    },
+    {
+      "id": "negative",
+      "text": "Negative",
+      "level": 3
+    },
+    {
+      "id": "risks",
+      "text": "Risks",
+      "level": 3
+    },
+    {
+      "id": "performance-implications",
+      "text": "Performance Implications",
+      "level": 2
+    },
+    {
+      "id": "migration-plan",
+      "text": "Migration Plan",
+      "level": 2
+    },
+    {
+      "id": "validation-criteria",
+      "text": "Validation Criteria",
+      "level": 2
+    },
+    {
+      "id": "related-decisions",
+      "text": "Related Decisions",
+      "level": 2
+    }
+  ]
+}

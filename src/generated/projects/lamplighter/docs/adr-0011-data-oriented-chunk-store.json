@@ -1,0 +1,181 @@
+{
+  "slug": "adr-0011-data-oriented-chunk-store",
+  "title": "ADR-0011: Paletted voxel sections and asynchronous chunk pipeline",
+  "group": "Architecture · ADR",
+  "sourcePath": "Docs/architecture/adr-0011-data-oriented-chunk-store.md",
+  "updatedAt": "2026-12-07",
+  "contentHash": "a22c5f6eb48b",
+  "html": "<h2 id=\"status\">Status</h2>\n<p>Proposed</p>\n<h2 id=\"date\">Date</h2>\n<p>2026-11-10</p>\n<p>Revised: 2026-12-07</p>\n<h2 id=\"context\">Context</h2>\n<h3 id=\"problem-statement\">Problem Statement</h3>\n<p>The current voxel world keeps canonical block data in <code>AChunkActor</code>, with one actor and two\n<code>UProceduralMeshComponent</code> instances per chunk. Generation is still synchronous in\n<code>AWorldGenerator::ProcessGenerationQueue()</code>, while the disconnected completion path launches\nmeshing through <code>Async(EAsyncExecution::Thread)</code> and captures an <code>AChunkActor*</code>. This exposes\nactor-owned buffers to worker threads and does not provide safe cancellation, immutable\nneighbour reads, or stale-result rejection.</p>\n<p>The flat <code>TArray&lt;uint8&gt;</code> representation also scales linearly with world height and repeatedly\nscans vertical columns. It cannot meet the memory and frame-time targets for a 192-block world.</p>\n<p>Minecraft 26.3 provides production-proven invariants for 16-cubed paletted sections, cached\nsection counters, incremental heightmaps, staged generation, positional random streams,\nradius-one meshing reads, face occlusion, and voxel collision traversal. This decision adopts\nthose invariants while replacing Java object ownership with immutable native C++ snapshots,\n<code>UE::Tasks</code>, cooperative cancellation, greedy meshing, and budgeted Game Thread publication.</p>\n<h3 id=\"constraints\">Constraints</h3>\n<ul>\n<li>Unreal Engine 5.8; exact task API usage must be verified against the installed engine source.</li>\n<li>C++ owns storage, generation, meshing, persistence, collision queries, and scheduling.</li>\n<li>No per-block <code>UObject</code>, heap-allocated position object, or worker access to a <code>UObject</code>.</li>\n<li>Existing block break/place, raycasts, torch lighting, crack overlay, and save data must remain\nfunctional throughout an incremental migration.</li>\n<li>Generated writes remain reproducible and player writes remain durable, per ADR-0002.</li>\n<li>Existing v1 chunk files must remain readable during the persistence migration.</li>\n<li>Terrain is single-player today, but worker ownership must not preclude later replication.</li>\n</ul>\n<h3 id=\"requirements\">Requirements</h3>\n<ul>\n<li>Store voxel data in 16 x 16 x 16 <code>FVoxelSection</code> values with uniform, local-palette, and\ndirect storage modes.</li>\n<li>Preserve exact non-straddling 64-bit packing and Minecraft block-palette thresholds.</li>\n<li>Cache section content counters and update heightmaps incrementally on mutation.</li>\n<li>Use the explicit lifecycle <code>Queued -&gt; Generating -&gt; Meshing -&gt; Uploading -&gt; Active</code>.</li>\n<li>Run generation and meshing only over plain private data or immutable snapshots.</li>\n<li>Support cooperative cancellation, stale-result rejection, request coalescing, and separate\npriorities for player edits and terrain streaming.</li>\n<li>Invalidate adjacent sections whenever an edit touches local coordinate 0 or 15.</li>\n<li>Merge greedy faces only when all rendering attributes, including vertex AO and light, match.</li>\n<li>Keep direct voxel collision queries authoritative and limit Chaos collision representation to\nactive chunks near physical entities.</li>\n<li>Keep Game Thread uploads under a configurable frame budget, initially 2 ms per frame.</li>\n</ul>\n<h2 id=\"decision\">Decision</h2>\n<h3 id=\"1-block-state-representation\">1. Block-state representation</h3>\n<p>Use a stable <code>uint16</code> block-state ID rather than a <code>uint8</code> block ID plus sparse metadata:</p>\n<pre><code class=\"language-cpp\">using FBlockStateId = uint16;\n\nstruct FBlockStateRuntimeData\n{\n    uint16 MaterialId = 0;\n    uint16 CollisionShapeId = 0;\n    uint8 LightEmission = 0;\n    uint8 RenderFlags = 0;\n    uint8 FaceOcclusionMask[6] = {};\n};\n</code></pre>\n<p>The ID identifies all state that affects rendering, collision, lighting, or persistence,\nincluding orientation and variant. Hot loops resolve properties through an immutable dense\nruntime table; they do not scan a DataTable or compare <code>FName</code> values.</p>\n<h3 id=\"2-fvoxelsection-storage\">2. <code>FVoxelSection</code> storage</h3>\n<p>Each section contains exactly 4,096 entries. Local coordinates map to a linear index using:</p>\n<pre><code class=\"language-text\">Index = (Y &lt;&lt; 8) | (Z &lt;&lt; 4) | X\n</code></pre>\n<p>The storage modes are:</p>\n<pre><code class=\"language-cpp\">enum class EVoxelStorageMode : uint8\n{\n    Uniform,\n    LocalPalette,\n    Direct\n};\n\nstruct FVoxelSectionStorage\n{\n    EVoxelStorageMode Mode = EVoxelStorageMode::Uniform;\n    uint8 BitsPerEntry = 0;\n    FBlockStateId UniformValue = 0;\n    TArray&lt;FBlockStateId&gt; Palette;\n    TArray&lt;uint64&gt; PackedWords;\n};\n\nstruct FVoxelSection\n{\n    FVoxelSectionStorage Storage;\n    uint16 NonAirCount = 0;\n    uint16 SolidCount = 0;\n    uint16 FluidCount = 0;\n    uint16 RandomTickCount = 0;\n    uint16 EmissiveCount = 0;\n    TStaticArray&lt;uint16, 256&gt; HeightRelevantMask;\n    uint32 DataRevision = 0;\n    uint32 LightingRevision = 0;\n};\n</code></pre>\n<p><code>Uniform</code> stores one ID and allocates no packed-word array. The first different value converts\nthe section to a four-bit local palette. Local-palette thresholds match Minecraft block-state\nstorage:</p>\n<table>\n<thead>\n<tr>\n<th align=\"right\">Distinct values</th>\n<th align=\"right\">Bits per entry</th>\n<th>Palette form</th>\n</tr>\n</thead>\n<tbody><tr>\n<td align=\"right\">1</td>\n<td align=\"right\">0</td>\n<td>Uniform</td>\n</tr>\n<tr>\n<td align=\"right\">2-16</td>\n<td align=\"right\">4</td>\n<td>Linear local palette</td>\n</tr>\n<tr>\n<td align=\"right\">17-32</td>\n<td align=\"right\">5</td>\n<td>Hashed local palette</td>\n</tr>\n<tr>\n<td align=\"right\">33-64</td>\n<td align=\"right\">6</td>\n<td>Hashed local palette</td>\n</tr>\n<tr>\n<td align=\"right\">65-128</td>\n<td align=\"right\">7</td>\n<td>Hashed local palette</td>\n</tr>\n<tr>\n<td align=\"right\">129-256</td>\n<td align=\"right\">8</td>\n<td>Hashed local palette</td>\n</tr>\n<tr>\n<td align=\"right\">257+</td>\n<td align=\"right\">Registry-dependent</td>\n<td>Direct global IDs</td>\n</tr>\n</tbody></table>\n<p>Packing uses whole entries per 64-bit word:</p>\n<pre><code class=\"language-text\">ValuesPerWord = floor(64 / BitsPerEntry)\nWordIndex     = Index / ValuesPerWord\nBitOffset     = (Index mod ValuesPerWord) * BitsPerEntry\n</code></pre>\n<p>Entries never straddle words; unused high bits remain unused. Moving to a larger configuration\nre-encodes all 4,096 entries and publishes the new storage only when complete. Hot mutations do\nnot shrink storage. Downward compaction occurs during save, cold-snapshot creation, or a\nlow-priority maintenance task when its measured benefit justifies the copy.</p>\n<h3 id=\"3-mutation-time-counters-and-heightmaps\">3. Mutation-time counters and heightmaps</h3>\n<p><code>SetBlock</code> obtains the previous state, returns early if unchanged, updates the storage, then\ndecrements old-state counters and increments new-state counters. Full recount is reserved for\nload validation and recovery.</p>\n<p>The chunk heightmap stores the first available Y coordinate; the highest occupied coordinate is\ntherefore <code>Height - 1</code>. A write below the current top does not scan. A relevant block placed at\nor above the first available coordinate sets the height to <code>Y + 1</code>. Removing the current top\nsearches downward only until the next relevant block.</p>\n<p>Each section keeps one 16-bit vertical occupancy mask for each local X/Z column. The downward\nsearch skips empty column segments and uses a highest-set-bit operation inside a non-empty\nsection, avoiding routine full-height scans.</p>\n<h3 id=\"4-canonical-data-and-immutable-snapshots\">4. Canonical data and immutable snapshots</h3>\n<pre><code class=\"language-cpp\">struct FChunkData\n{\n    FChunkCoord Coord;\n    TArray&lt;FVoxelSection&gt; Sections;\n    TStaticArray&lt;uint16, 256&gt; SurfaceHeight;\n    uint64 GenerationEpoch = 0;\n    uint32 DataRevision = 0;\n    bool bModified = false;\n};\n\nstruct FChunkSnapshot\n{\n    FChunkCoord Coord;\n    uint64 GenerationEpoch = 0;\n    uint32 DataRevision = 0;\n    TArray&lt;FVoxelSectionSnapshot&gt; Sections;\n};\n</code></pre>\n<p>The Game Thread owns mutable published chunks. Generation and loading construct unpublished\n<code>FChunkData</code> results. Meshing and lighting consume immutable, thread-safe snapshots. A mutation\nuses section-level copy-on-write if a worker still shares the previous section representation.</p>\n<p>Worker inputs and outputs are plain data. A worker must never capture or dereference\n<code>AChunkActor</code>, <code>UWorld</code>, a component, or any other <code>UObject</code>. Every result records the generation\nepoch and input revisions. The Game Thread discards a result if the chunk is no longer wanted or\nany recorded version differs from the currently published version.</p>\n<h3 id=\"5-lifecycle-and-ownership\">5. Lifecycle and ownership</h3>\n<pre><code class=\"language-text\">Absent\n  -&gt; Queued\n  -&gt; Generating\n  -&gt; Meshing\n  -&gt; Uploading\n  -&gt; Active\n\nActive -- block edit --&gt; Meshing -&gt; Uploading -&gt; Active\nAny work state -- cancellation --&gt; Cancelled\nAny worker stage -- error --&gt; Failed -- retry policy --&gt; Queued\nActive -- leaves retention range --&gt; Unloading -&gt; Absent\n</code></pre>\n<p>During an edit remesh, the previous mesh remains active until the replacement is successfully\nuploaded. A state transition is accepted only when its expected current state, generation\nepoch, and relevant revisions still match.</p>\n<p>The chunk work record owns task handles, cancellation state, priority, and result queues. Tasks\nmay hold a thread-safe reference to this plain record, but never to the world actor.</p>\n<h3 id=\"6-task-scheduling-and-cancellation\">6. Task scheduling and cancellation</h3>\n<p>Use separate logical queues:</p>\n<ol>\n<li><code>EditRemesh</code>: player block edits and their boundary/light invalidations.</li>\n<li><code>NearPlayer</code>: visible chunks and collision required near physical entities.</li>\n<li><code>StreamingGeneration</code>: background terrain entering range.</li>\n<li><code>Maintenance</code>: compaction, cold-cache work, and persistence.</li>\n</ol>\n<p>Priority combines queue class, squared player distance, request age, visibility, collision need,\nand coalesced edit count. Duplicate work for the same section and target revision is merged.</p>\n<p>Cancellation is cooperative. Leaving retention range sets an atomic cancellation flag and\nincrements the generation epoch. Workers check cancellation between generation stages, between\nsections, between greedy-meshing sweeps, before large allocations, and before publishing a\nresult. <code>UE::Tasks</code> implementation details must be confirmed against UE 5.8 before code is\nwritten; no assumption is made that already-running work can be pre-empted.</p>\n<h3 id=\"7-staged-deterministic-generation\">7. Staged deterministic generation</h3>\n<p><code>Generating</code> contains internal stages:</p>\n<pre><code class=\"language-text\">LoadSaveDelta -&gt; BaseTerrain -&gt; Surface -&gt; Caves -&gt; Ores -&gt; Features\n              -&gt; Heightmaps -&gt; LightingSeed -&gt; PublishGeneratedData\n</code></pre>\n<p>Each stage declares its required central status, neighbour status, read radius, and write\nradius. Features crossing chunk boundaries have one deterministic owner and may write only in\ntheir declared radius.</p>\n<p>Random streams are isolated by stable derivation:</p>\n<pre><code class=\"language-text\">StreamSeed = Hash(WorldSeed, ChunkCoord, StageId, FeatureId)\n</code></pre>\n<p>Output must be independent of task scheduling order and worker count.</p>\n<h3 id=\"8-meshing-snapshot-culling-and-boundary-invalidation\">8. Meshing snapshot, culling, and boundary invalidation</h3>\n<p>A section mesh job receives an immutable logical 3 x 3 x 3 neighbourhood, matching Minecraft&#39;s\nradius-one render-region reads. This supplies stable face, corner AO, and light data without a\ncross-chunk race. A missing neighbour is provisionally treated as air; publishing that neighbour\ninvalidates both shared boundary sections.</p>\n<p>Face visibility follows this order:</p>\n<ol>\n<li>A fully occluding neighbour face hides the source face.</li>\n<li>A state-pair <code>SkipRendering</code> rule hides equivalent internal faces.</li>\n<li>An empty neighbour occlusion face exposes the source face.</li>\n<li>Partial shapes expose only the portion of the source face not covered by the neighbour.</li>\n</ol>\n<p>Full cubes use fast flags. Partial shapes use precomputed face masks and a bounded pair cache.</p>\n<p>Every edit invalidates its own section. It also invalidates the adjacent section for every local\naxis coordinate equal to 0 or 15, including vertical section boundaries. Repeated invalidations\nare coalesced by target revision.</p>\n<p>Greedy meshing sweeps all six directions. Faces merge only when their complete key is identical:</p>\n<pre><code class=\"language-cpp\">struct FGreedyFaceKey\n{\n    FBlockStateId BlockStateId;\n    uint16 MaterialId;\n    uint16 UVTileId;\n    uint8 Direction;\n    uint8 RenderLayer;\n    uint8 Rotation;\n    uint8 TintIndex;\n    uint8 AO[4];\n    uint8 BlockLight[4];\n    uint8 SkyLight[4];\n};\n</code></pre>\n<p>This prevents texture bleeding, stretched shadowing, light leaks, and opaque/translucent merges.\nADR-0015 remains the detailed rendering decision and must be updated to use this full key rather\nthan only block type, texture, and direction.</p>\n<h3 id=\"9-incremental-lighting\">9. Incremental lighting</h3>\n<p>Light propagation uses separate decrease and increase queues. Removing a light source or an\noccluder first propagates decreases while recording cells that still have an alternate source;\nthose cells then seed the increase queue. Queue entries use compact coordinates and section IDs,\nnot allocated position objects. A light change crossing a boundary invalidates the neighbouring\nsection mesh when its vertex-light values change.</p>\n<h3 id=\"10-collision\">10. Collision</h3>\n<p>Gameplay collision, placement, and raycasts query <code>FChunkData</code> directly. AABB traversal uses\nhalf-open bounds, a small epsilon at integer boundaries, cached chunk/section lookup, a fast full\ncube path, and precomputed partial collision shapes. Raycasts use deterministic grid DDA with\nbiased endpoints to avoid double-hitting boundary planes and handle negative coordinates.</p>\n<p>Chaos geometry is a proximity-limited acceleration/presentation layer, not gameplay authority.\nThe preferred final representation is greedy boxes per ADR-0013. During migration, any remaining\ntriangle-mesh cooking is restricted to active chunks near physical entities, performed off the\nGame Thread where supported, and published only if its input revision remains current.</p>\n<h3 id=\"11-game-thread-upload\">11. Game Thread upload</h3>\n<p><code>Uploading</code> is limited to GPU-buffer publication, scene-proxy swap, application of already-cooked\ncollision, and temporary view synchronization. Edit results are drained before streaming results.\nUploads are limited by both elapsed time and byte count; the initial time budget is 2 ms per\nframe. Deferred results remain prioritized without blocking the Game Thread.</p>\n<h3 id=\"12-persistence\">12. Persistence</h3>\n<p>The current full raw block-array file is retained only as a v1 reader. The replacement format is\nversioned and includes chunk coordinates, height, section count, block-state registry version,\nper-section mode/bits/palette/words, residual metadata during migration, heightmaps, and validated\nlength or checksum data. Saved counters are treated as cache data and are verified or rebuilt.\nThe generator-parameter hash and durable player delta policy remain governed by ADR-0002 and a\ndedicated persistence-format ADR.</p>\n<h3 id=\"architecture-diagram\">Architecture Diagram</h3>\n<pre><code class=\"language-text\">Streaming request / player edit\n              |\n              v\n      Priority + coalescing queues\n              |\n              v\n      Plain FChunkWorkRecord\n        /                 \\\n       v                   v\nUE::Tasks generation   Immutable 3x3x3 snapshots\n       |                   |\n       v                   v\nPrivate FChunkData      Mesh/light/collision results\n        \\                 /\n         v               v\n      Versioned result queues\n              |\n      Game Thread validation\n              |\n       Canonical publication\n              |\n   Budgeted GPU / Chaos upload\n</code></pre>\n<h3 id=\"key-interfaces\">Key Interfaces</h3>\n<p>The implementation must provide pure or plain-data interfaces equivalent to:</p>\n<pre><code class=\"language-cpp\">FBlockStateId GetBlock(int32 X, int32 Y, int32 Z) const;\nFBlockStateId SetBlock(int32 X, int32 Y, int32 Z, FBlockStateId NewState);\nvoid Repack(EVoxelStorageMode TargetMode, uint8 TargetBits);\nbool Validate(FString&amp; OutError) const;\n\nFChunkGenerationResult GenerateChunk(const FChunkGenerationInput&amp; Input);\nFSectionMeshResult BuildSectionMesh(const FSectionMeshingInput&amp; Input);\nbool TryPublishGeneration(FChunkGenerationResult&amp;&amp; Result);\nbool TryPublishMesh(FSectionMeshResult&amp;&amp; Result);\nvoid CancelChunkWork(FChunkCoord Coord);\n</code></pre>\n<p>Public APIs require documentation and must remain independently testable without a live world or\nactor.</p>\n<h2 id=\"alternatives-considered\">Alternatives Considered</h2>\n<h3 id=\"alternative-1-keep-flat-tarray-chunks\">Alternative 1: Keep flat <code>TArray&lt;uint8&gt;</code> chunks</h3>\n<ul>\n<li><strong>Description</strong>: Retain one byte per voxel and only move existing loops to workers.</li>\n<li><strong>Pros</strong>: Simple indexing and minimal migration work.</li>\n<li><strong>Cons</strong>: Memory scales directly with height; metadata remains separate; empty and uniform\nsections gain nothing; vertical rescans remain.</li>\n<li><strong>Rejection Reason</strong>: It does not make a 192-block world affordable and fails the structural\nmemory objective.</li>\n</ul>\n<h3 id=\"alternative-2-mutate-canonical-chunks-under-locks\">Alternative 2: Mutate canonical chunks under locks</h3>\n<ul>\n<li><strong>Description</strong>: Let workers read and write shared <code>FChunkData</code> protected by per-chunk locks.</li>\n<li><strong>Pros</strong>: Fewer snapshots and less explicit publication code.</li>\n<li><strong>Cons</strong>: Lock ordering across neighbours is error-prone; player edits contend with slow jobs;\ncancellation cannot roll back partial writes; meshing can observe mixed revisions.</li>\n<li><strong>Rejection Reason</strong>: Immutable inputs and private outputs provide deterministic ownership and\nsimpler stale-result handling.</li>\n</ul>\n<h3 id=\"alternative-3-keep-actor-owned-worker-buffers\">Alternative 3: Keep actor-owned worker buffers</h3>\n<ul>\n<li><strong>Description</strong>: Continue capturing <code>AChunkActor*</code> and writing its pending arrays off-thread.</li>\n<li><strong>Pros</strong>: Smallest change to the current code.</li>\n<li><strong>Cons</strong>: <code>UObject</code> lifetime and thread affinity are violated; unload races remain; cross-chunk\nreads are not snapshots.</li>\n<li><strong>Rejection Reason</strong>: Unsafe and incompatible with removing per-chunk actors.</li>\n</ul>\n<h3 id=\"alternative-4-cook-collision-for-every-visible-chunk\">Alternative 4: Cook collision for every visible chunk</h3>\n<ul>\n<li><strong>Description</strong>: Keep a Chaos triangle mesh wherever terrain is rendered.</li>\n<li><strong>Pros</strong>: Reuses visual geometry and standard engine queries.</li>\n<li><strong>Cons</strong>: Expensive cooking, memory, and upload work for distant chunks with no physical use.</li>\n<li><strong>Rejection Reason</strong>: Direct voxel queries cover gameplay; Chaos is needed only near physical\nentities.</li>\n</ul>\n<h2 id=\"consequences\">Consequences</h2>\n<h3 id=\"positive\">Positive</h3>\n<ul>\n<li>Uniform sections have no packed-word allocation.</li>\n<li>Memory follows section complexity rather than maximum world volume.</li>\n<li>Workers have no <code>UObject</code> lifetime or thread-affinity dependency.</li>\n<li>Revisions make cancellation and stale results safe.</li>\n<li>Cached counters, column masks, and heightmaps avoid repeated full scans.</li>\n<li>High-priority edits are isolated from slow terrain generation.</li>\n<li>Radius-one snapshots make border culling, AO, and lighting deterministic.</li>\n</ul>\n<h3 id=\"negative\">Negative</h3>\n<ul>\n<li>Palette growth occasionally re-encodes all 4,096 entries.</li>\n<li>Section snapshots and copy-on-write add ownership complexity and temporary memory.</li>\n<li>A <code>uint16[256]</code> column mask costs 512 bytes per section before container overhead.</li>\n<li>The migration temporarily keeps <code>AChunkActor</code> as a view and may duplicate data.</li>\n<li>Save format and block-state registry require coordinated migration.</li>\n</ul>\n<h3 id=\"risks\">Risks</h3>\n<ul>\n<li><strong>Palette corruption</strong>: validate word count, palette indices, and registry IDs on load; fuzz all\nmode transitions.</li>\n<li><strong>Stale publication</strong>: compare epoch and revisions at the single Game Thread publication point.</li>\n<li><strong>Cancellation latency</strong>: place checkpoints at bounded work intervals and measure worst-case\nexit time.</li>\n<li><strong>Visual seams</strong>: use radius-one immutable inputs and remesh both sides when a neighbour arrives.</li>\n<li><strong>Priority starvation</strong>: age background requests and reserve a bounded share for streaming.</li>\n<li><strong>Snapshot memory spikes</strong>: use section-level sharing, bounded in-flight jobs, and telemetry.</li>\n<li><strong>UE 5.8 API drift</strong>: verify task and rendering APIs against installed engine source before\nimplementation.</li>\n</ul>\n<h2 id=\"performance-implications\">Performance Implications</h2>\n<ul>\n<li><strong>CPU</strong>: generation, lighting preparation, meshing, and collision preparation leave the Game\nThread; palette lookup adds a small read cost that must remain within 1.5 times the raw-array\nmicrobenchmark.</li>\n<li><strong>Memory</strong>: uniform sections allocate no packed words; target chunk-store RAM remains below\n90 MB at render distance 8 / 64 blocks and below 140 MB after the full 192-block architecture.</li>\n<li><strong>Load Time</strong>: parallel generation and compact persistence should reduce fill time; initial\ntarget is under 3 seconds at render distance 8 with no frame above 16 ms attributable to\nchunk publication.</li>\n<li><strong>Network</strong>: no immediate effect; stable state IDs and section revisions provide a future\nreplication boundary.</li>\n</ul>\n<h2 id=\"migration-plan\">Migration Plan</h2>\n<ol>\n<li>Add <code>FVoxelSection</code> and exhaustive storage/counter/heightmap tests behind the current chunk\ninterface.</li>\n<li>Introduce stable <code>FBlockStateId</code> runtime data and migrate sparse metadata without changing\nvisible behaviour.</li>\n<li>Move canonical data to <code>FChunkData</code>; keep <code>AChunkActor</code> as a Game Thread-only view and assert\nmirror equality in development builds.</li>\n<li>Connect generation through <code>UE::Tasks</code> using private outputs, epochs, cancellation, and\nversioned Game Thread publication.</li>\n<li>Replace actor-based meshing inputs with immutable 3 x 3 x 3 section snapshots and prioritized\nsection jobs.</li>\n<li>Add greedy meshing with the complete face key and boundary invalidation.</li>\n<li>Budget uploads and restrict collision cooking by physical-activity radius.</li>\n<li>Add the versioned section save format while retaining the v1 reader.</li>\n<li>Complete ADR-0013 scene-proxy migration and remove per-chunk actors and mirrored arrays.</li>\n</ol>\n<h2 id=\"validation-criteria\">Validation Criteria</h2>\n<ul>\n<li>All 4,096 local indices round-trip in every storage mode.</li>\n<li>Random mutation sequences match a raw 4,096-entry reference array.</li>\n<li>Transitions <code>Uniform -&gt; 4 -&gt; 5 -&gt; 6 -&gt; 7 -&gt; 8 -&gt; Direct</code> preserve every value.</li>\n<li>Serialization round-trips and rejects malformed word counts, palette indices, and IDs.</li>\n<li>Cached counters equal a full recount after randomized edits.</li>\n<li>Heightmaps handle additions, top removals, empty sections, and maximum/minimum world height.</li>\n<li>Edits at every 0/15 boundary invalidate exactly the required adjacent sections.</li>\n<li>No worker task captures or dereferences a <code>UObject</code>.</li>\n<li>Cancelled or stale tasks publish zero results in forced unload/edit race tests.</li>\n<li>Fixed seeds produce byte-identical chunk hashes with one worker and multiple workers.</li>\n<li>Greedy output has no missing faces, UV bleeding, AO stretching, or light interpolation across\nunequal vertices.</li>\n<li>AABB and DDA tests cover negative coordinates, exact faces, edges, corners, zero-length rays,\nand epsilon offsets.</li>\n<li>VoxelBench and Unreal Insights compare identical seeds, paths, render distance, and hardware.</li>\n<li>Game Thread upload defaults to at most 2 ms per frame and edit-remesh work starts in the frame\nit is requested.</li>\n</ul>\n<h2 id=\"related-decisions\">Related Decisions</h2>\n<ul>\n<li><code>Docs/architecture/adr-0002-generated-vs-player-voxel-writes.md</code></li>\n<li><code>Docs/architecture/adr-0012-off-thread-meshing-pipeline.md</code> (superseded)</li>\n<li><code>Docs/architecture/adr-0013-custom-scene-proxy.md</code></li>\n<li><code>Docs/architecture/adr-0015-greedy-meshing-baked-ao.md</code></li>\n<li><code>Docs/architecture/voxel-performance-plan.md</code></li>\n<li><code>design/gdd/voxel-chunk-pipeline.md</code></li>\n<li><code>Docs/SYSTEMS_REFERENCE.md</code></li>\n</ul>\n",
+  "headings": [
+    {
+      "id": "status",
+      "text": "Status",
+      "level": 2
+    },
+    {
+      "id": "date",
+      "text": "Date",
+      "level": 2
+    },
+    {
+      "id": "context",
+      "text": "Context",
+      "level": 2
+    },
+    {
+      "id": "problem-statement",
+      "text": "Problem Statement",
+      "level": 3
+    },
+    {
+      "id": "constraints",
+      "text": "Constraints",
+      "level": 3
+    },
+    {
+      "id": "requirements",
+      "text": "Requirements",
+      "level": 3
+    },
+    {
+      "id": "decision",
+      "text": "Decision",
+      "level": 2
+    },
+    {
+      "id": "1-block-state-representation",
+      "text": "1. Block-state representation",
+      "level": 3
+    },
+    {
+      "id": "2-fvoxelsection-storage",
+      "text": "2. FVoxelSection storage",
+      "level": 3
+    },
+    {
+      "id": "3-mutation-time-counters-and-heightmaps",
+      "text": "3. Mutation-time counters and heightmaps",
+      "level": 3
+    },
+    {
+      "id": "4-canonical-data-and-immutable-snapshots",
+      "text": "4. Canonical data and immutable snapshots",
+      "level": 3
+    },
+    {
+      "id": "5-lifecycle-and-ownership",
+      "text": "5. Lifecycle and ownership",
+      "level": 3
+    },
+    {
+      "id": "6-task-scheduling-and-cancellation",
+      "text": "6. Task scheduling and cancellation",
+      "level": 3
+    },
+    {
+      "id": "7-staged-deterministic-generation",
+      "text": "7. Staged deterministic generation",
+      "level": 3
+    },
+    {
+      "id": "8-meshing-snapshot-culling-and-boundary-invalidation",
+      "text": "8. Meshing snapshot, culling, and boundary invalidation",
+      "level": 3
+    },
+    {
+      "id": "9-incremental-lighting",
+      "text": "9. Incremental lighting",
+      "level": 3
+    },
+    {
+      "id": "10-collision",
+      "text": "10. Collision",
+      "level": 3
+    },
+    {
+      "id": "11-game-thread-upload",
+      "text": "11. Game Thread upload",
+      "level": 3
+    },
+    {
+      "id": "12-persistence",
+      "text": "12. Persistence",
+      "level": 3
+    },
+    {
+      "id": "architecture-diagram",
+      "text": "Architecture Diagram",
+      "level": 3
+    },
+    {
+      "id": "key-interfaces",
+      "text": "Key Interfaces",
+      "level": 3
+    },
+    {
+      "id": "alternatives-considered",
+      "text": "Alternatives Considered",
+      "level": 2
+    },
+    {
+      "id": "alternative-1-keep-flat-tarray-chunks",
+      "text": "Alternative 1: Keep flat TArray chunks",
+      "level": 3
+    },
+    {
+      "id": "alternative-2-mutate-canonical-chunks-under-locks",
+      "text": "Alternative 2: Mutate canonical chunks under locks",
+      "level": 3
+    },
+    {
+      "id": "alternative-3-keep-actor-owned-worker-buffers",
+      "text": "Alternative 3: Keep actor-owned worker buffers",
+      "level": 3
+    },
+    {
+      "id": "alternative-4-cook-collision-for-every-visible-chunk",
+      "text": "Alternative 4: Cook collision for every visible chunk",
+      "level": 3
+    },
+    {
+      "id": "consequences",
+      "text": "Consequences",
+      "level": 2
+    },
+    {
+      "id": "positive",
+      "text": "Positive",
+      "level": 3
+    },
+    {
+      "id": "negative",
+      "text": "Negative",
+      "level": 3
+    },
+    {
+      "id": "risks",
+      "text": "Risks",
+      "level": 3
+    },
+    {
+      "id": "performance-implications",
+      "text": "Performance Implications",
+      "level": 2
+    },
+    {
+      "id": "migration-plan",
+      "text": "Migration Plan",
+      "level": 2
+    },
+    {
+      "id": "validation-criteria",
+      "text": "Validation Criteria",
+      "level": 2
+    },
+    {
+      "id": "related-decisions",
+      "text": "Related Decisions",
+      "level": 2
+    }
+  ]
+}

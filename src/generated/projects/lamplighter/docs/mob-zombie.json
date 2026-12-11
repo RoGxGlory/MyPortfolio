@@ -1,0 +1,106 @@
+{
+  "slug": "mob-zombie",
+  "title": "GDD — Mob: Zombie",
+  "group": "Design · GDD",
+  "sourcePath": "design/gdd/mob-zombie.md",
+  "updatedAt": "2026-12-09",
+  "contentHash": "91edaab55ebc",
+  "html": "<blockquote>\n<p><strong>Superseded 2026-12-09.</strong> The Zombie is no longer part of the natural-spawn ecology.\nIts replacement is the Rock Elemental: <code>design/gdd/mob-rock-elemental.md</code>.</p>\n</blockquote>\n<table>\n<thead>\n<tr>\n<th>Field</th>\n<th>Value</th>\n</tr>\n</thead>\n<tbody><tr>\n<td>Status</td>\n<td>Superseded (2026-12-09)</td>\n</tr>\n<tr>\n<td>System owner</td>\n<td>game-designer / ai-programmer</td>\n</tr>\n<tr>\n<td>Related</td>\n<td><code>Docs/MOB_REGISTRY.md</code>, <code>Docs/SYSTEMS_REFERENCE.md</code> §10–11, <code>design/gdd/items.md</code> §3.7, <code>design/gdd/weather-system.md</code> §3.4, <code>design/art/art-direction.md</code> §5</td>\n</tr>\n<tr>\n<td>Source of truth for code</td>\n<td><code>AMobCharacter</code>, <code>UMobSpawnerSystem</code>, <code>EMobType::Zombie</code></td>\n</tr>\n</tbody></table>\n<hr>\n<h2 id=\"1-overview\">1. Overview</h2>\n<p>The Zombie is the game&#39;s baseline hostile mob: a slow, hunched undead melee aggressor\nthat spawns in dark areas and pursues the player on sight. It is the simplest expression\nof the &quot;world fights back&quot; fantasy — a creature of flesh and bone (not stone, not voxel)\nthat the player can outrun, out-light, or out-fight. Its role is to teach the player\nthe core loop of light management and melee combat before the Skeleton, Spider and\nCreeper escalate the threat. Zombies burn in sunlight, drop Rotten Flesh, and award\n5 XP on death.</p>\n<h2 id=\"2-player-fantasy\">2. Player Fantasy</h2>\n<blockquote>\n<p><em>&quot;It is slow, but it does not stop.&quot;</em></p>\n</blockquote>\n<p>The player should feel that the Zombie is <strong>relentless but fair</strong>. It is the mob that\npunishes carelessness, not skill: a player who leaves a dark cave mouth unlit will\nmeet one at the door. A player who places a torch sees it burn. The Zombie is the\nfirst &quot;I survived the night&quot; trophy — defeating one is not an accomplishment, but\nsurviving a small group of them at dusk is the first real test of the player&#39;s\nlight-and-weapon loop.</p>\n<h2 id=\"3-detailed-rules\">3. Detailed Rules</h2>\n<h3 id=\"3-1-identity-and-stats\">3.1 Identity and stats</h3>\n<table>\n<thead>\n<tr>\n<th>Stat</th>\n<th>Value</th>\n<th>Notes</th>\n</tr>\n</thead>\n<tbody><tr>\n<td>Health</td>\n<td>20 HP (10 hearts)</td>\n<td>Same as Skeleton; tougher than Spider (16)</td>\n</tr>\n<tr>\n<td>Attack damage</td>\n<td>3 HP (1.5 hearts) per hit</td>\n<td>Melee only</td>\n</tr>\n<tr>\n<td>Movement speed</td>\n<td>230 cm/s</td>\n<td>Slowest humanoid; slower than Skeleton (250)</td>\n</tr>\n<tr>\n<td>Detection range</td>\n<td>16 m (1600 cm)</td>\n<td>Line of sight + noise; standard hostile radius</td>\n</tr>\n<tr>\n<td>Attack range</td>\n<td>1.5 m (150 cm)</td>\n<td>Touching distance</td>\n</tr>\n<tr>\n<td>Attack cooldown</td>\n<td>1.0 s</td>\n<td>One hit per second at contact</td>\n</tr>\n<tr>\n<td>Capsule</td>\n<td>Standard humanoid (matches <code>SK_Mob_Base</code> 6-bone rig)</td>\n<td>—</td>\n</tr>\n<tr>\n<td><code>bBurnsInSunlight</code></td>\n<td><code>true</code></td>\n<td>Ignites and loses 1 HP/s in open sky during daytime</td>\n</tr>\n<tr>\n<td><code>bCanClimbWalls</code></td>\n<td><code>false</code></td>\n<td>Cannot scale vertical blocks</td>\n</tr>\n<tr>\n<td><code>bExplodes</code></td>\n<td><code>false</code></td>\n<td>—</td>\n</tr>\n</tbody></table>\n<h3 id=\"3-2-spawn-rules\">3.2 Spawn rules</h3>\n<ul>\n<li><strong>Spawner:</strong> <code>UMobSpawnerSystem::ProcessSpawnCycle()</code> (every <code>SpawnInterval = 2.0 s</code>).</li>\n<li><strong>Light level:</strong> spawn only where <code>CalculateLightLevel &lt; 7</code> (combined torch + sky\nexposure, 0–15).</li>\n<li><strong>Surface:</strong> valid solid surface (top face of a block, not inside a block, not\nfloating).</li>\n<li><strong>Distance from player:</strong> between <code>MinSpawnDistance = 24 m</code> and <code>MaxSpawnDistance = 128 m</code>.</li>\n<li><strong>Time of day:</strong> spawns at night and in dark caves/interiors at any time.\nDaytime surface spawns are suppressed because the light level is too high; cave\nspawns remain possible.</li>\n<li><strong>Cap:</strong> total hostile mob cap <code>MaxMobCap = 20</code> across all types.</li>\n<li><strong>Despawn:</strong> <code>ProcessDespawn()</code> removes mobs further than 128 m from the player.</li>\n</ul>\n<h3 id=\"3-3-ai-behavior\">3.3 AI behavior</h3>\n<p>State machine (shared with Skeleton/Spider/Creeper family, see <code>Docs/MOB_REGISTRY.md</code>):</p>\n<pre><code>Idle → Wander (patrol random nearby point)\n     → Chase (player detected within DetectionRange)\n     → Attack (player within AttackRange, cooldown elapsed)\n</code></pre>\n<ul>\n<li><strong>Idle / Wander:</strong> slow random walk within a small radius of spawn point; plays\nidle animation. Transitions to Chase on player detection.</li>\n<li><strong>Chase:</strong> move directly toward the player at <code>MovementSpeed</code>, pathing around\nobstacles via <code>NavigationSystem</code>. No strafing, no dodge.</li>\n<li><strong>Attack:</strong> when within <code>AttackRange</code>, deal <code>AttackDamage</code> every <code>AttackCooldown</code>.\nKnockback is minimal (vanilla-style small push).</li>\n<li><strong>Loss of target:</strong> if the player leaves <code>DetectionRange</code> for &gt; 3 s, return to\nWander at the last known position, then Idle.</li>\n<li><strong>Sunlight burn:</strong> while under open sky during daytime, ignite (visual flame) and\ntake 1 HP/s. The mob does not flee from sunlight; it simply dies if it cannot\nreach shade. This is intentional — Zombies are too slow to escape.</li>\n</ul>\n<h3 id=\"3-4-drops-and-xp\">3.4 Drops and XP</h3>\n<p>Per the item layer (<code>design/gdd/items.md</code> §3.7):</p>\n<ul>\n<li><strong>Guaranteed:</strong> <code>Item.RottenFlesh × 1–2</code> (100 %).</li>\n<li><strong>Rolled:</strong> <code>Item.ScrapMetal</code> at 5 % chance (1 item).</li>\n<li><strong>Experience:</strong> 5 XP (spawns <code>AXPOrbPickup</code>).</li>\n</ul>\n<p>Drop rolls are deterministic given an explicit seed (automation-test requirement).</p>\n<h3 id=\"3-5-weather-effects\">3.5 Weather effects</h3>\n<p>Per <code>design/gdd/weather-system.md</code> §3.4, the <code>CurrentMobAggressionMultiplier</code> and\n<code>CurrentMobSpawnRateMultiplier</code> modulate Zombie behavior:</p>\n<table>\n<thead>\n<tr>\n<th>Weather</th>\n<th>Spawn rate mult.</th>\n<th>Aggression mult.</th>\n<th>Effect on Zombie</th>\n</tr>\n</thead>\n<tbody><tr>\n<td>Clear</td>\n<td>1.0</td>\n<td>1.0</td>\n<td>Baseline</td>\n</tr>\n<tr>\n<td>Overcast</td>\n<td>1.0</td>\n<td>1.0</td>\n<td>Baseline</td>\n</tr>\n<tr>\n<td>Rain</td>\n<td>0.7</td>\n<td>0.8</td>\n<td>Fewer spawns; slightly slower pursuit</td>\n</tr>\n<tr>\n<td>Fog</td>\n<td>1.3</td>\n<td>1.2</td>\n<td>More spawns; faster pursuit, harder to spot</td>\n</tr>\n<tr>\n<td>Ash Storm</td>\n<td>1.5</td>\n<td>1.5</td>\n<td>Most dangerous; spawns surge, pursuit aggressive</td>\n</tr>\n</tbody></table>\n<p>Zombies do not gain new abilities in any weather; only spawn density and pursuit\nspeed scale.</p>\n<h2 id=\"4-formulas\">4. Formulas</h2>\n<h3 id=\"4-1-time-to-kill-player-fist\">4.1 Time to kill (player, fist)</h3>\n<p>Player fist damage is 1 HP/hit. Against a Zombie (20 HP):</p>\n<pre><code>TTK_fist = Health / PlayerFistDamage = 20 / 1 = 20 hits\n</code></pre>\n<p>With a sword (<code>UBaublesSystem::GetAttackDamage()</code>):</p>\n<pre><code>TTK_sword = Health / SwordDamage\n</code></pre>\n<p>where <code>SwordDamage</code> is the equipped sword&#39;s <code>GetAttackDamage()</code> (default fist = 1.0).</p>\n<h3 id=\"4-2-sunlight-burn-time-to-death\">4.2 Sunlight burn time-to-death</h3>\n<pre><code>BurnTTD = Health / BurnRate = 20 / 1 = 20 s\n</code></pre>\n<p>A Zombie entering open daylight dies in ~20 s unless it reaches shade.</p>\n<h3 id=\"4-3-detection\">4.3 Detection</h3>\n<pre><code>Detected = (Distance(Player, Zombie) &lt;= DetectionRange)\n         AND (LineOfSight(Player, Zombie) == true)   // no opaque block between\n         AND (LightLevelAt(Zombie) &lt; 7 OR IsNight)\n</code></pre>\n<h3 id=\"4-4-spawn-eligibility\">4.4 Spawn eligibility</h3>\n<pre><code>CanSpawn = (LightLevel &lt; 7)\n         AND (MinSpawnDistance &lt;= Distance(Player, Candidate) &lt;= MaxSpawnDistance)\n         AND (SolidSurface(Candidate))\n         AND (CurrentMobCount &lt; MaxMobCap)\n         AND (SpawnInterval elapsed)\n</code></pre>\n<h3 id=\"4-5-weather-modulated-spawn-rate\">4.5 Weather-modulated spawn rate</h3>\n<pre><code>EffectiveSpawnRate = BaseSpawnRate * CurrentMobSpawnRateMultiplier\nEffectivePursuitSpeed = MovementSpeed * CurrentMobAggressionMultiplier   (clamped to 1.5×)\n</code></pre>\n<h3 id=\"4-6-xp-award\">4.6 XP award</h3>\n<pre><code>XP = 5  (constant, see MOB_REGISTRY)\n</code></pre>\n<h2 id=\"5-edge-cases\">5. Edge Cases</h2>\n<ul>\n<li><strong>Zombie in daylight under a tree canopy:</strong> <code>CalculateLightLevel</code> combines sky\nexposure with torch proximity. A tree canopy lowers sky exposure; if the\nresulting light level is ≥ 7, no burn. If &lt; 7, burn applies even at noon.\nThis makes tree shade a valid (temporary) refuge.</li>\n<li><strong>Zombie knocked into water:</strong> no special drowning rule in v1; Zombies do not\ndrown (they are already dead). They continue to pursue.</li>\n<li><strong>Zombie blocked by a 1-block wall:</strong> paths around it; does not break blocks\n(unlike the Angel). A closed door stops it indefinitely.</li>\n<li><strong>Zombie spawn inside a player-built structure:</strong> if light level &lt; 7 inside\n(unlit interior), spawns are valid. This is intended — dark rooms attract\nZombies. Place torches.</li>\n<li><strong>Two Zombies stacking on one block:</strong> allowed; they do not push each other.\nCombat resolution is per-mob.</li>\n<li><strong>Zombie dies from sunlight burn:</strong> still drops loot and XP (death is death).</li>\n<li><strong>Player kills Zombie mid-burn:</strong> loot and XP drop normally.</li>\n<li><strong>Zombie chasing a player who logs out:</strong> despawned by <code>ProcessDespawn</code> if beyond\n128 m; otherwise continues to wander.</li>\n<li><strong>Weather transition during chase:</strong> pursuit speed lerps with the aggression\nmultiplier over the transition duration (30–60 s). No instant snap.</li>\n</ul>\n<h2 id=\"6-dependencies\">6. Dependencies</h2>\n<table>\n<thead>\n<tr>\n<th>System</th>\n<th>Why</th>\n<th>Status</th>\n</tr>\n</thead>\n<tbody><tr>\n<td><code>UMobSpawnerSystem</code></td>\n<td>Spawn cycle, light level, despawn</td>\n<td>Implemented</td>\n</tr>\n<tr>\n<td><code>AMobCharacter</code></td>\n<td>Health, damage, sunlight burn, drops, XP</td>\n<td>Implemented</td>\n</tr>\n<tr>\n<td><code>UDayNightCycleSystem</code></td>\n<td>Day/night, weather multipliers</td>\n<td>Implemented</td>\n</tr>\n<tr>\n<td><code>UPlayerVitalSystem</code></td>\n<td>Damage application, death</td>\n<td>Implemented</td>\n</tr>\n<tr>\n<td><code>UBaublesSystem</code></td>\n<td>Sword damage bonus</td>\n<td>Implemented</td>\n</tr>\n<tr>\n<td>Item layer (<code>design/gdd/items.md</code>)</td>\n<td>Rotten Flesh, Scrap Metal drops</td>\n<td>Not implemented (block proxies today)</td>\n</tr>\n<tr>\n<td><code>AXPOrbPickup</code></td>\n<td>XP drop</td>\n<td>Implemented</td>\n</tr>\n<tr>\n<td><code>NavigationSystem</code></td>\n<td>Pathing</td>\n<td>Implemented</td>\n</tr>\n</tbody></table>\n<h2 id=\"7-tuning-knobs\">7. Tuning Knobs</h2>\n<table>\n<thead>\n<tr>\n<th>Knob</th>\n<th>Default</th>\n<th>Range</th>\n<th>Effect</th>\n</tr>\n</thead>\n<tbody><tr>\n<td><code>Health</code></td>\n<td>20</td>\n<td>10–40</td>\n<td>Survivability</td>\n</tr>\n<tr>\n<td><code>AttackDamage</code></td>\n<td>3</td>\n<td>1–6</td>\n<td>Threat level</td>\n</tr>\n<tr>\n<td><code>MovementSpeed</code></td>\n<td>230 cm/s</td>\n<td>150–350</td>\n<td>Chase pressure</td>\n</tr>\n<tr>\n<td><code>DetectionRange</code></td>\n<td>1600 cm</td>\n<td>800–3200</td>\n<td>How early the player is noticed</td>\n</tr>\n<tr>\n<td><code>AttackRange</code></td>\n<td>150 cm</td>\n<td>100–250</td>\n<td>Melee reach</td>\n</tr>\n<tr>\n<td><code>AttackCooldown</code></td>\n<td>1.0 s</td>\n<td>0.5–2.0</td>\n<td>Hit frequency</td>\n</tr>\n<tr>\n<td><code>BurnRate</code></td>\n<td>1 HP/s</td>\n<td>0.5–2</td>\n<td>Sunlight lethality</td>\n</tr>\n<tr>\n<td><code>LightLevelThreshold</code></td>\n<td>7</td>\n<td>0–15</td>\n<td>Darkness required to spawn</td>\n</tr>\n<tr>\n<td><code>MinSpawnDistance</code></td>\n<td>2400 cm</td>\n<td>1200–4800</td>\n<td>Spawn proximity floor</td>\n</tr>\n<tr>\n<td><code>MaxSpawnDistance</code></td>\n<td>12800 cm</td>\n<td>6400–25600</td>\n<td>Spawn proximity ceiling</td>\n</tr>\n<tr>\n<td><code>MaxMobCap</code></td>\n<td>20</td>\n<td>10–40</td>\n<td>Population density</td>\n</tr>\n<tr>\n<td><code>SpawnInterval</code></td>\n<td>2.0 s</td>\n<td>1–5</td>\n<td>Spawn frequency</td>\n</tr>\n<tr>\n<td><code>TorchLightRadius</code></td>\n<td>5 blocks</td>\n<td>3–8</td>\n<td>Light protection radius</td>\n</tr>\n<tr>\n<td><code>DetectionLossTimeout</code></td>\n<td>3.0 s</td>\n<td>1–10</td>\n<td>How long before giving up chase</td>\n</tr>\n<tr>\n<td><code>RottenFleshDropMin/Max</code></td>\n<td>1 / 2</td>\n<td>0–4</td>\n<td>Loot quantity</td>\n</tr>\n<tr>\n<td><code>ScrapMetalDropChance</code></td>\n<td>0.05</td>\n<td>0–0.2</td>\n<td>Rare loot rate</td>\n</tr>\n<tr>\n<td><code>XPDropped</code></td>\n<td>5</td>\n<td>1–15</td>\n<td>Progression reward</td>\n</tr>\n</tbody></table>\n<h2 id=\"8-acceptance-criteria\">8. Acceptance Criteria</h2>\n<ol>\n<li>A Zombie spawns only where light level &lt; 7, between 24 m and 128 m from the player,\non a solid surface, while total mob count &lt; 20.</li>\n<li>A Zombie detects the player within 16 m with line of sight and enters Chase.</li>\n<li>A Zombie deals 3 HP per hit with a 1.0 s cooldown at 1.5 m range.</li>\n<li>A Zombie under open sky during daytime ignites and loses 1 HP/s; it dies in 20 s\nat full health if it cannot reach shade.</li>\n<li>A Zombie drops 1–2 Rotten Flesh (100 %) and Scrap Metal at 5 % chance, plus\n5 XP, on death.</li>\n<li>A Zombie does not spawn during daytime on the surface (light level ≥ 7).</li>\n<li>A Zombie does not climb walls or break blocks.</li>\n<li>Loot rolls are deterministic given a fixed seed.</li>\n<li>Weather multipliers (spawn rate, aggression) apply per the weather system table.</li>\n<li>A Zombie despawns when further than 128 m from the player.</li>\n</ol>\n",
+  "headings": [
+    {
+      "id": "1-overview",
+      "text": "1. Overview",
+      "level": 2
+    },
+    {
+      "id": "2-player-fantasy",
+      "text": "2. Player Fantasy",
+      "level": 2
+    },
+    {
+      "id": "3-detailed-rules",
+      "text": "3. Detailed Rules",
+      "level": 2
+    },
+    {
+      "id": "3-1-identity-and-stats",
+      "text": "3.1 Identity and stats",
+      "level": 3
+    },
+    {
+      "id": "3-2-spawn-rules",
+      "text": "3.2 Spawn rules",
+      "level": 3
+    },
+    {
+      "id": "3-3-ai-behavior",
+      "text": "3.3 AI behavior",
+      "level": 3
+    },
+    {
+      "id": "3-4-drops-and-xp",
+      "text": "3.4 Drops and XP",
+      "level": 3
+    },
+    {
+      "id": "3-5-weather-effects",
+      "text": "3.5 Weather effects",
+      "level": 3
+    },
+    {
+      "id": "4-formulas",
+      "text": "4. Formulas",
+      "level": 2
+    },
+    {
+      "id": "4-1-time-to-kill-player-fist",
+      "text": "4.1 Time to kill (player, fist)",
+      "level": 3
+    },
+    {
+      "id": "4-2-sunlight-burn-time-to-death",
+      "text": "4.2 Sunlight burn time-to-death",
+      "level": 3
+    },
+    {
+      "id": "4-3-detection",
+      "text": "4.3 Detection",
+      "level": 3
+    },
+    {
+      "id": "4-4-spawn-eligibility",
+      "text": "4.4 Spawn eligibility",
+      "level": 3
+    },
+    {
+      "id": "4-5-weather-modulated-spawn-rate",
+      "text": "4.5 Weather-modulated spawn rate",
+      "level": 3
+    },
+    {
+      "id": "4-6-xp-award",
+      "text": "4.6 XP award",
+      "level": 3
+    },
+    {
+      "id": "5-edge-cases",
+      "text": "5. Edge Cases",
+      "level": 2
+    },
+    {
+      "id": "6-dependencies",
+      "text": "6. Dependencies",
+      "level": 2
+    },
+    {
+      "id": "7-tuning-knobs",
+      "text": "7. Tuning Knobs",
+      "level": 2
+    },
+    {
+      "id": "8-acceptance-criteria",
+      "text": "8. Acceptance Criteria",
+      "level": 2
+    }
+  ]
+}

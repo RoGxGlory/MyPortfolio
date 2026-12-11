@@ -1,9 +1,12 @@
-// Runs before `vite dev` and `vite build` (predev/prebuild hooks); writes public/sitemap.xml.
+// Runs before `vite dev` and `vite build` (predev/prebuild hooks); writes
+// public/sitemap.xml and public/llms.txt from the project content + generated docs.
 
-import { writeFileSync, readFileSync } from "fs";
+import { existsSync, readFileSync, readdirSync, writeFileSync } from "fs";
 import { resolve } from "path";
 
 const BASE_URL = "https://rayanebenabdeljalil.com";
+const CONTENT_DIR = resolve("content/projects");
+const GENERATED_DIR = resolve("src/generated/projects");
 
 interface SitemapEntry {
   path: string;
@@ -11,29 +14,54 @@ interface SitemapEntry {
   priority?: string;
 }
 
-// Parse project ids directly from the source file to avoid pulling in
-// Vite-only globals (import.meta.env) at Node script-runtime.
-const projectsSrc = readFileSync(resolve("src/data/projects.ts"), "utf8");
-const projectIds = Array.from(projectsSrc.matchAll(/^\s*id:\s*"([^"]+)"/gm)).map(
-  (m) => m[1]
-);
+interface ProjectContent {
+  id: string;
+  title: string;
+  description: string;
+  statusLabel?: string;
+  github?: string;
+  order?: number;
+}
+
+interface ProjectDocMeta {
+  slug: string;
+  title: string;
+}
+
+const projects: ProjectContent[] = readdirSync(CONTENT_DIR)
+  .filter((name) => name.endsWith(".json") && !name.startsWith("_"))
+  .map((name) => JSON.parse(readFileSync(resolve(CONTENT_DIR, name), "utf8")) as ProjectContent)
+  .sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
+
+const docsFor = (projectId: string): ProjectDocMeta[] => {
+  const indexPath = resolve(GENERATED_DIR, projectId, "docs", "index.json");
+  if (!existsSync(indexPath)) return [];
+  return JSON.parse(readFileSync(indexPath, "utf8")) as ProjectDocMeta[];
+};
 
 const entries: SitemapEntry[] = [
   { path: "/", changefreq: "weekly", priority: "1.0" },
-  ...projectIds.map((id) => ({
-    path: `/project/${id}`,
-    changefreq: "monthly" as const,
-    priority: "0.8",
-  })),
+  ...projects.flatMap((project) => [
+    {
+      path: `/project/${project.id}`,
+      changefreq: "weekly" as const,
+      priority: "0.8",
+    },
+    ...docsFor(project.id).map((doc) => ({
+      path: `/project/${project.id}/docs/${doc.slug}`,
+      changefreq: "monthly" as const,
+      priority: "0.6",
+    })),
+  ]),
 ];
 
-function generateSitemap(entries: SitemapEntry[]) {
-  const urls = entries.map((e) =>
+function generateSitemap(items: SitemapEntry[]) {
+  const urls = items.map((entry) =>
     [
       `  <url>`,
-      `    <loc>${BASE_URL}${e.path}</loc>`,
-      e.changefreq ? `    <changefreq>${e.changefreq}</changefreq>` : null,
-      e.priority ? `    <priority>${e.priority}</priority>` : null,
+      `    <loc>${BASE_URL}${entry.path}</loc>`,
+      entry.changefreq ? `    <changefreq>${entry.changefreq}</changefreq>` : null,
+      entry.priority ? `    <priority>${entry.priority}</priority>` : null,
       `  </url>`,
     ]
       .filter(Boolean)
@@ -48,5 +76,38 @@ function generateSitemap(entries: SitemapEntry[]) {
   ].join("\n");
 }
 
+function generateLlmsTxt() {
+  const lines: string[] = [
+    "# Rayane Benabdeljalil — Portfolio",
+    "",
+    "> Portfolio of Rayane Benabdeljalil — founder of Havoc Interactive, game developer, community manager and musician. Shipped games, technical projects, live development dashboards and repository documentation.",
+    "",
+    "## Pages",
+    "",
+    "- [Home](/): Bio, skills, featured projects and contact.",
+    "- [Projects](/#projects): Featured and archived game development projects.",
+    "",
+    "## Projects",
+    "",
+  ];
+
+  for (const project of projects) {
+    const docs = docsFor(project.id);
+    const status = project.statusLabel ? ` (${project.statusLabel})` : "";
+    const github = project.github ? ` Repo: ${project.github}` : "";
+    const docsInfo = docs.length
+      ? ` Docs: ${docs.length} page${docs.length === 1 ? "" : "s"} at /project/${project.id}/docs/${docs[0].slug}.`
+      : "";
+    lines.push(
+      `- [${project.title}](/project/${project.id}): ${project.description}${status}.${github}${docsInfo}`
+    );
+  }
+
+  lines.push("");
+  return lines.join("\n");
+}
+
 writeFileSync(resolve("public/sitemap.xml"), generateSitemap(entries));
+writeFileSync(resolve("public/llms.txt"), generateLlmsTxt());
 console.log(`sitemap.xml written (${entries.length} entries)`);
+console.log(`llms.txt written (${projects.length} projects)`);

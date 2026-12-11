@@ -1,21 +1,20 @@
 # Rayane Benabdeljalil — Portfolio
 
-> Portfolio of Rayane Benabdeljalil — founder of Havoc Interactive, game developer, community manager and musician. Showcases shipped browser games, Unity/Unreal projects and creative work.
-
-## Havoc Interactive
-
-Havoc Interactive is the independent game studio founded by Rayane Benabdeljalil. Games produced under Havoc Interactive include HAVOC: The New Reckoning (https://havocthenewreckoning.org/) and SpellBound: Survival (https://spellboundsurvival.com).
+> Portfolio of Rayane Benabdeljalil — founder of Havoc Interactive, game developer, community manager and musician. Shipped games, technical projects, live development dashboards and repository documentation.
 
 ## Pages
 
 - [Home](/): Bio, skills, featured projects and contact.
+- [Projects](/#projects): Featured and archived game development projects.
 
 ## Projects
 
-- [HAVOC: The New Reckoning](/project/havoc-the-new-reckoning): Solo-developed browser-based multiplayer RPG.
-- [Vampire Survivors](/project/voidrift-survivors): Unity roguelike with object pooling and dynamic power-ups.
-- [The Line](/project/the-line): Unity WebGL precision/timing arcade game.
-- [Flappy Bird](/project/flappy-bird): Unity WebGL recreation of the classic Flappy Bird.
-- [Vault of Shadows](/project/vault-of-shadows): Unity dungeon crawler with encrypted saves and leaderboards.
-- [The Iron Curtain](/project/the-iron-curtain): Unreal Engine 4-player co-op survival horror.
-- [MangaDemon](/project/mangademon): Manga scanlation community and the Veyra web RPG.
+- [SpellBound: Survival](/project/spellbound-survival): A fast 3D survival roguelite with auto-cast spells, deep progression, artifact synergies and boss waves. Survive endless hordes, master unique magic schools and chase daily challenges. (Live game).
+- [HAVOC: The New Reckoning](/project/havoc-the-new-reckoning): A free-to-play browser-based multiplayer RPG with strategic combat, deep progression, and a passionate community — solo-developed and actively played by hundreds of players. (Live game).
+- [Lamplighter](/project/lamplighter): A first-person voxel survival game where the Weeping Angels are the apex predator. Mine, craft and build — but every dark place is watching, and progress means controlling what you look at. (Alpha · M1). Repo: https://github.com/RoGxGlory/MinecraftDeWish Docs: 81 pages at /project/lamplighter/docs/readme.
+- [Voidrift Survivors](/project/voidrift-survivors): As the last survivor against the void, you must harness its own power to destroy the relentless swarms that pour from the rift (Prototype). Repo: https://github.com/RoGxGlory/Vampire-Survivors Docs: 1 page at /project/voidrift-survivors/docs/readme.
+- [The Line](/project/the-line): A Unity WebGL game challenging players with precision movement and timing-based mechanics. (Student project). Repo: https://github.com/RoGxGlory/TheLine
+- [Flappy Bird](/project/flappy-bird): A fun student project recreating the classic Flappy Bird experience in Unity, playable directly in the browser. (Student project). Repo: https://github.com/RoGxGlory/FlappyBird
+- [Vault of Shadows](/project/vault-of-shadows): A Unity-based dungeon exploration game with multi-account support, encrypted save management, and interactive menus for exploration, combat, and leaderboard tracking. (Student project). Repo: https://github.com/RoGxGlory/VaultOfShadows Docs: 1 page at /project/vault-of-shadows/docs/readme.
+- [The Iron Curtain](/project/the-iron-curtain): A co-op survival horror game, where you play as an agent in a team of up to four players tasked with investigating paranormal events to track and capture the supernatural entities responsible (Student project). Repo: https://github.com/RoGxGlory/TheIronCurtain Docs: 1 page at /project/the-iron-curtain/docs/readme.
+- [MangaDemon](/project/mangademon): The MangaDemon team builds its community by operating as a manga scanlation group and developing the web game Veyra, where players defend a realm from monster waves through a stamina-based combat and crafting system (Community).

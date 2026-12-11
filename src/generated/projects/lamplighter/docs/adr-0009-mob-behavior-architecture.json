@@ -1,0 +1,31 @@
+{
+  "slug": "adr-0009-mob-behavior-architecture",
+  "title": "ADR-0009 — Mob behavior architecture: C++ base, Blueprint content, StateTree decisions",
+  "group": "Architecture · ADR",
+  "sourcePath": "Docs/architecture/adr-0009-mob-behavior-architecture.md",
+  "updatedAt": "2026-12-08",
+  "contentHash": "bd7f3d57d18c",
+  "html": "<p><strong>Status:</strong> Accepted\n<strong>Date:</strong> 2026-11-10\n<strong>Deciders:</strong> Technical Director, with UE Blueprint Specialist\n<strong>References:</strong> Docs/SYSTEMS_REFERENCE.md (§10-11), .opencode/rules/ue-blueprint.md, .opencode/rules/ue-cpp.md</p>\n<h2 id=\"context\">Context</h2>\n<p><code>AMobCharacter</code> currently holds a hand-written state machine in <code>Tick</code>\n(<code>ProcessWander/Chase/Attack/Explosion</code>) and <code>UMobSpawnerSystem::SpawnMob</code>\ninstantiates the base class with an <code>EMobType</code>. The overhaul needs visible mobs\nwith models, animations and behaviors in Blueprint, while the studio rules put\nsystems in C++ and content in Blueprint. The <code>GameplayStateTree</code> plugin is\nalready enabled.</p>\n<h2 id=\"decision\">Decision</h2>\n<ol>\n<li><strong><code>AMobCharacter</code> (C++) owns the rules only:</strong> health, damage, drops, XP,\nsunlight burn, death. Zero behavior decisions. <code>bCanEverTick</code> set to false.</li>\n<li><strong>Behavior decisions move to <code>UStateTreeAIComponent</code></strong> (plugin already\nenabled). States: patrol, chase, attack, flee, fuse (creeper). Frequency is\nreduced; perception uses <code>UAIPerceptionComponent</code>.</li>\n<li><strong><code>UMobSpawnerSystem::SpawnMob</code> takes a <code>TSubclassOf&lt;AMobCharacter&gt;</code></strong>\nresolved from a <code>DT_Mobs</code> DataTable (<code>EMobType → MobClass, mesh, ABP, stats, loot</code>). <code>EMobType</code> + <code>GetMobTexturePaths</code> (hardcoded paths) are removed.</li>\n<li><strong>Content lives in Blueprint children:</strong> <code>BP_Mob_Zombie</code>, <code>BP_Mob_Skeleton</code>,\n<code>BP_Mob_Spider</code>, <code>BP_Mob_Creeper</code>, all children of <code>AMobCharacter</code>. They\ncarry mesh, materials, animation blueprint, tunables and loot table reference.</li>\n<li><strong>Shared animation blueprint</strong> <code>ABP_Mob_Base</code> with a locomotion state machine\ndriven by <code>Speed</code>/<code>bIsFalling</code>/state enum exposed as <code>BlueprintReadOnly</code> from\nC++. Derived ABPs only where a mob genuinely differs (Spider).</li>\n<li><strong>Shared vitals component</strong> (<code>UVitalsComponent</code>) for player and mobs, so\nthere is one damage path instead of two.\n<strong>Amended 2026-12-08:</strong> implemented as the shared GAS <code>UCharacterAttributeSet</code> plus\n<code>UPlayerVitalSystem</code>/<code>AMobCharacter</code> ASCs (ADR-0023), not a <code>UVitalsComponent</code>.</li>\n<li><strong>Animation budgeting:</strong> <code>UAnimBudgetAllocatorComponent</code> + significance\nmanager from the start, so 20+ mobs stay inside frame budget.</li>\n</ol>\n<h2 id=\"consequences\">Consequences</h2>\n<ul>\n<li><strong>Positive:</strong> behavior is data-driven and designer-tunable; mobs are visible\nand animated; <code>AMobCharacter</code> stops accumulating special cases.</li>\n<li><strong>Negative:</strong> StateTree authoring has a learning curve; the migration touches\nthe spawner and the mob base class.</li>\n<li><strong>Risk:</strong> Behavior Tree is the alternative if the team is more comfortable\nwith it. StateTree is the modern path and the plugin is already on. Pick one,\nnever both.</li>\n</ul>\n<h2 id=\"alternatives-considered\">Alternatives considered</h2>\n<ul>\n<li><strong>Keep the C++ state machine:</strong> rejected. It blocks designer iteration and\naccumulates special cases per mob type.</li>\n<li><strong>Behavior Tree:</strong> acceptable fallback, but StateTree is preferred.</li>\n</ul>\n",
+  "headings": [
+    {
+      "id": "context",
+      "text": "Context",
+      "level": 2
+    },
+    {
+      "id": "decision",
+      "text": "Decision",
+      "level": 2
+    },
+    {
+      "id": "consequences",
+      "text": "Consequences",
+      "level": 2
+    },
+    {
+      "id": "alternatives-considered",
+      "text": "Alternatives considered",
+      "level": 2
+    }
+  ]
+}

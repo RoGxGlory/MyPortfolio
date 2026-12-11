@@ -1,0 +1,61 @@
+{
+  "slug": "readme",
+  "title": "VaultOfShadows",
+  "group": "Overview",
+  "sourcePath": "README.md",
+  "updatedAt": "2025-10-17",
+  "contentHash": "738ffcd976d6",
+  "html": "<h2 id=\"project-description\">Project Description</h2>\n<p>VaultOfShadows is a Unity-based game project focused on secure data management and engaging gameplay. Players can create accounts, log in with either username or email, and play in a procedurally generated arena with monsters, items, and doors to other rooms. Progress (monsters killed, distance traveled, HP, etc.) is securely saved and synchronized using modern cryptography. The project demonstrates encrypted saves, integrity verification, and multi-room gameplay logic, all with a modern UI.</p>\n<h2 id=\"features\">Features</h2>\n<ul>\n<li>Multi-account login (username or email) and registration</li>\n<li>Password masking in UI (TMP InputFields)</li>\n<li>Encrypted save/load (local and server)</li>\n<li>Arena gameplay: monsters, items, doors, rooms</li>\n<li>Room transitions: doors spawn on arena borders, player keeps stats (HP, inventory) between rooms</li>\n<li>Leaderboard: fetches and displays stats (username, monsters killed, distance, integrity, timestamp)</li>\n<li>UI panels: instant switching, animated transitions, stat display</li>\n<li>Game menu, leaderboard, and disconnect logic</li>\n<li>.dll usage for SaveApp.Core (game logic, encryption)</li>\n<li>Repository management with .gitignore</li>\n</ul>\n<h2 id=\"installation-and-execution-instructions\">Installation and Execution Instructions</h2>\n<h3 id=\"prerequisites\">Prerequisites</h3>\n<ul>\n<li>Unity 2022.3 LTS or later</li>\n<li>Windows OS (recommended)</li>\n<li>.NET 8.0 SDK (for SaveApp.Core if rebuilding)</li>\n</ul>\n<h3 id=\"installation\">Installation</h3>\n<ol>\n<li>Clone the repository:<pre><code>git clone https://github.com/RoGxGlory/VaultOfShadows.git\n</code></pre>\n</li>\n<li>Open the project in Unity Hub or Unity Editor.</li>\n<li>If SaveApp.Core.dll is missing, build SaveApp.Core from source (see SaveApp.Core folder) or copy the .dll to <code>Assets/Core/</code>.</li>\n<li>Ensure TMP (TextMeshPro) is installed via Unity Package Manager.</li>\n</ol>\n<h3 id=\"execution\">Execution</h3>\n<ul>\n<li>Open the project in Unity and press Play.</li>\n<li>For API/server features, ensure the backend is running and configured.</li>\n<li>To rebuild SaveApp.Core.dll, open SaveApp.Core in Visual Studio and build for .NET Standard 2.1 or .NET 8.0.</li>\n</ul>\n<h2 id=\"usage\">Usage</h2>\n<ul>\n<li>Login/register with username or email.</li>\n<li>Play the game: move, fight, pick up items, go through doors to new rooms.</li>\n<li>Stats (HP, monsters killed, distance) are shown in the UI and saved securely.</li>\n<li>Leaderboard panel fetches and displays latest stats from the API.</li>\n<li>Panels switch instantly; animations play for success/failure events.</li>\n<li>Passwords are masked in UI fields.</li>\n</ul>\n<h2 id=\"technical-choices-explained\">Technical Choices Explained</h2>\n<ul>\n<li><strong>Unity</strong>: For modern UI, animation, and cross-platform support.</li>\n<li><strong>TextMeshPro (TMP)</strong>: For advanced text rendering and input fields.</li>\n<li><strong>SaveApp.Core.dll</strong>: Game logic, encryption, and save/load are handled in a separate .dll for modularity.</li>\n<li><strong>PBKDF2 with SHA256</strong>: Password hashing for security.</li>\n<li><strong>AES (CBC)</strong>: Encrypted saves for confidentiality and integrity.</li>\n<li><strong>API Client</strong>: Abstracts server communication for maintainability.</li>\n<li><strong>Panel/Animation Logic</strong>: Animator parameters (Success, ShouldPlay) control feedback for login, save, and other actions.</li>\n<li><strong>Repository Structure</strong>: .gitignore filters out build artifacts, Library, obj, and other non-essential files.</li>\n</ul>\n<h2 id=\"repository-structure\">Repository Structure</h2>\n<pre><code>VaultOfShadows/\n  ├── Assets/\n  ├── ProjectSettings/\n  ├── SaveApp.Core/   # Source for .dll (not always pushed)\n  ├── SaveApp/        # API client and related logic\n  ├── UserSettings/\n  ├── VaultOfShadows.sln\n  ├── Assembly-CSharp.csproj\n  ├── Dockerfile      # (optional, for containerized builds)\n  ├── .gitignore\n</code></pre>\n<ul>\n<li>The SaveApp.Core.dll is required in <code>Assets/Core/</code> for game logic and encryption.</li>\n<li>The API backend (SaveAppApi) is managed separately and not included in this repo.</li>\n</ul>\n<h2 id=\"known-issues-notes\">Known Issues / Notes</h2>\n<ul>\n<li>TMP InputFields mask passwords visually, but are not as secure as console masking.</li>\n<li>Panel animations may have slight delays due to Unity Animator logic.</li>\n<li>When switching panels, use instant switch functions for best UX.</li>\n<li>HP and stats persist between rooms; leaderboard only updates after save.</li>\n<li>Dockerfile is optional and not required for Unity development.</li>\n<li>When experimenting with API requests, the backend may go to sleep after inactivity and needs time to wake up on the first request. If a request seems delayed or times out briefly, wait a moment and try again — the request will be processed once the service wakes.</li>\n</ul>\n<hr>\n<p><em>Last updated: 2025-10-17</em></p>\n",
+  "headings": [
+    {
+      "id": "project-description",
+      "text": "Project Description",
+      "level": 2
+    },
+    {
+      "id": "features",
+      "text": "Features",
+      "level": 2
+    },
+    {
+      "id": "installation-and-execution-instructions",
+      "text": "Installation and Execution Instructions",
+      "level": 2
+    },
+    {
+      "id": "prerequisites",
+      "text": "Prerequisites",
+      "level": 3
+    },
+    {
+      "id": "installation",
+      "text": "Installation",
+      "level": 3
+    },
+    {
+      "id": "execution",
+      "text": "Execution",
+      "level": 3
+    },
+    {
+      "id": "usage",
+      "text": "Usage",
+      "level": 2
+    },
+    {
+      "id": "technical-choices-explained",
+      "text": "Technical Choices Explained",
+      "level": 2
+    },
+    {
+      "id": "repository-structure",
+      "text": "Repository Structure",
+      "level": 2
+    },
+    {
+      "id": "known-issues-notes",
+      "text": "Known Issues / Notes",
+      "level": 2
+    }
+  ]
+}

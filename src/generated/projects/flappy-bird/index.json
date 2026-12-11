@@ -1,0 +1,53 @@
+{
+  "id": "flappy-bird",
+  "repo": "RoGxGlory/FlappyBird",
+  "syncedAt": "2026-12-11T13:20:06.263Z",
+  "source": "github",
+  "progress": {
+    "syncedAt": "2026-12-11T13:20:06.263Z",
+    "source": "github",
+    "branch": "main",
+    "activity": {
+      "commits": [
+        {
+          "hash": "829bec3",
+          "date": "2025-01-16",
+          "message": "Create .gitignore",
+          "url": "https://github.com/RoGxGlory/FlappyBird/commit/829bec3ae8a0aff57ea3f0cda9a67a8576adcd5b"
+        },
+        {
+          "hash": "73f9902",
+          "date": "2025-01-16",
+          "message": "Update",
+          "url": "https://github.com/RoGxGlory/FlappyBird/commit/73f990229e8e4705c9208fa8dbc0c8967c47cf7d"
+        }
+      ],
+      "lastCommit": {
+        "hash": "829bec3",
+        "date": "2025-01-16",
+        "message": "Create .gitignore",
+        "url": "https://github.com/RoGxGlory/FlappyBird/commit/829bec3ae8a0aff57ea3f0cda9a67a8576adcd5b"
+      },
+      "releases": [],
+      "stars": 0,
+      "forks": 0,
+      "openIssues": 0,
+      "pushedAt": "2025-01-16T10:58:25Z",
+      "languages": [
+        {
+          "name": "ShaderLab",
+          "percent": 72
+        },
+        {
+          "name": "HLSL",
+          "percent": 14.9
+        },
+        {
+          "name": "C#",
+          "percent": 13.1
+        }
+      ]
+    }
+  },
+  "docs": []
+}

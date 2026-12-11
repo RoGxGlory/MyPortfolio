@@ -1,0 +1,16 @@
+{
+  "id": "havoc-the-new-reckoning",
+  "repo": null,
+  "syncedAt": "2026-12-11T13:20:06.268Z",
+  "source": "local",
+  "progress": {
+    "syncedAt": "2026-12-11T13:20:06.268Z",
+    "source": "local",
+    "branch": "main",
+    "activity": {
+      "commits": [],
+      "releases": []
+    }
+  },
+  "docs": []
+}

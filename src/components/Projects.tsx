@@ -1,10 +1,50 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { ExternalLink, ArrowRight } from "lucide-react";
+import { ExternalLink, ArrowRight, BookOpen, GitCommit } from "lucide-react";
 import { Icon } from "@iconify/react";
 import { Link } from "react-router-dom";
 import { projects } from "@/data/projects";
 import SpellboundFeature from "@/components/SpellboundFeature";
+import { ProjectStatusBadge } from "@/components/ProjectStatusBadge";
+import type { Project } from "@/types/project";
+
+function shortDate(value?: string): string | null {
+  if (!value) return null;
+  const date = new Date(`${value.slice(0, 10)}T00:00:00Z`);
+  if (Number.isNaN(date.getTime())) return value;
+  return date.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+}
+
+function ProjectCardActivity({ project }: { project: Project }) {
+  const milestone = project.progress?.roadmap?.milestones.find(
+    (item) => item.status === "in-progress"
+  );
+  const sprint = project.progress?.sprint;
+  const lastCommit = shortDate(project.progress?.activity.lastCommit?.date);
+
+  if (!milestone && !sprint && !lastCommit) return null;
+
+  return (
+    <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[11px] text-muted-foreground">
+      {milestone && (
+        <span className="rounded-full border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 font-medium text-amber-300">
+          {milestone.id} · {milestone.name}
+        </span>
+      )}
+      {sprint && (
+        <span className="inline-flex items-center gap-1">
+          <span className="h-1.5 w-1.5 rounded-full bg-primary" />
+          {sprint.id} · {sprint.done}/{sprint.total} cards
+        </span>
+      )}
+      {lastCommit && (
+        <span className="inline-flex items-center gap-1">
+          <GitCommit className="h-3 w-3" /> {lastCommit}
+        </span>
+      )}
+    </div>
+  );
+}
 
 const Projects = () => {
   return (
@@ -27,9 +67,7 @@ const Projects = () => {
             <div key={project.id} className="max-w-6xl mx-auto mb-12">
               <Card className="glass-card border-primary/30 overflow-hidden group hover:border-primary/60 transition-all duration-500 relative">
                 <div className="absolute top-4 right-4 z-10">
-                  <span className="text-xs font-bold px-3 py-1.5 rounded-full bg-primary text-primary-foreground uppercase tracking-wider">
-                    🎮 Live Game
-                  </span>
+                  <ProjectStatusBadge status={project.status} label={project.statusLabel} />
                 </div>
                 <div className="grid md:grid-cols-2">
                   {project.image ? (
@@ -46,7 +84,7 @@ const Projects = () => {
                   <CardContent className="p-8 flex flex-col justify-center">
                     <h3 className="text-3xl md:text-4xl font-bold mb-4">{project.title}</h3>
                     <p className="text-muted-foreground mb-5 text-lg leading-relaxed">{project.description}</p>
-                    <div className="flex flex-wrap gap-2 mb-6">
+                    <div className="flex flex-wrap gap-2 mb-5">
                       {project.tags.map((tag) => (
                         <span
                           key={tag}
@@ -56,6 +94,7 @@ const Projects = () => {
                         </span>
                       ))}
                     </div>
+                    <ProjectCardActivity project={project} />
                     <div className="flex flex-wrap gap-3">
                       {project.demo && (
                         <Button size="default" variant="default" className="gap-2" asChild>
@@ -101,7 +140,14 @@ const Projects = () => {
                   />
                 )}
                 <CardContent className="p-6">
-                  <h3 className="text-2xl font-bold mb-3">{project.title}</h3>
+                  <div className="mb-3 flex items-start justify-between gap-3">
+                    <h3 className="text-2xl font-bold">{project.title}</h3>
+                    <ProjectStatusBadge
+                      status={project.status}
+                      label={project.statusLabel}
+                      className="shrink-0"
+                    />
+                  </div>
                   <p className="text-muted-foreground mb-4">{project.description}</p>
                   <div className="flex flex-wrap gap-2 mb-4">
                     {project.tags.map((tag) => (
@@ -110,6 +156,13 @@ const Projects = () => {
                       </span>
                     ))}
                   </div>
+                  {project.docs && project.docs.length > 0 && (
+                    <p className="mb-4 flex items-center gap-1.5 text-xs text-muted-foreground">
+                      <BookOpen className="h-3.5 w-3.5 text-primary" />
+                      {project.docs.length} documents published
+                    </p>
+                  )}
+                  <ProjectCardActivity project={project} />
                   <div className="flex flex-wrap gap-3">
                     <Button size="sm" variant="default" className="gap-2" asChild>
                       <Link to={`/project/${project.id}`}>

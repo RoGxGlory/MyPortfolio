@@ -1,0 +1,114 @@
+{
+  "id": "voidrift-survivors",
+  "repo": "RoGxGlory/Vampire-Survivors",
+  "syncedAt": "2026-12-11T13:20:12.956Z",
+  "source": "github",
+  "progress": {
+    "syncedAt": "2026-12-11T13:20:12.956Z",
+    "source": "github",
+    "branch": "main",
+    "activity": {
+      "commits": [
+        {
+          "hash": "8984e0b",
+          "date": "2025-10-14",
+          "message": "Final name chosen",
+          "url": "https://github.com/RoGxGlory/Vampire-Survivors/commit/8984e0b4685f961e9053e5da8e096de8473f345f"
+        },
+        {
+          "hash": "82b8039",
+          "date": "2025-10-14",
+          "message": "Corrected Name",
+          "url": "https://github.com/RoGxGlory/Vampire-Survivors/commit/82b8039fcb79827fc8e064928cf770d5e37f470c"
+        },
+        {
+          "hash": "e16bc20",
+          "date": "2025-03-02",
+          "message": "Other files",
+          "url": "https://github.com/RoGxGlory/Vampire-Survivors/commit/e16bc20b34125d49129a3670e8182c3285e3548b"
+        },
+        {
+          "hash": "b5fbfe4",
+          "date": "2025-03-02",
+          "message": "Commit transfer to work on 2nd computer",
+          "url": "https://github.com/RoGxGlory/Vampire-Survivors/commit/b5fbfe4e12f3cdf65976421700c5bc188a389600"
+        },
+        {
+          "hash": "95a2732",
+          "date": "2025-02-10",
+          "message": "Small Update",
+          "url": "https://github.com/RoGxGlory/Vampire-Survivors/commit/95a2732f3ceb20cb4f8d9710eea1c40c87608967"
+        },
+        {
+          "hash": "300a602",
+          "date": "2025-02-07",
+          "message": "Update AOEAttack.cs",
+          "url": "https://github.com/RoGxGlory/Vampire-Survivors/commit/300a602b51313a298b10331102ca5ef60d5a5cb2"
+        },
+        {
+          "hash": "0d35ddb",
+          "date": "2025-02-07",
+          "message": "WebGL Game Fixes",
+          "url": "https://github.com/RoGxGlory/Vampire-Survivors/commit/0d35ddb2e37fb64b38e845dcce6faff144063d69"
+        },
+        {
+          "hash": "2b8436e",
+          "date": "2025-02-06",
+          "message": "Fixes",
+          "url": "https://github.com/RoGxGlory/Vampire-Survivors/commit/2b8436eab5c189f4e2004906d0cbf63f89833ce1"
+        },
+        {
+          "hash": "b2596b5",
+          "date": "2025-02-06",
+          "message": "Game",
+          "url": "https://github.com/RoGxGlory/Vampire-Survivors/commit/b2596b524c03c4a345ec840ff40408da200f8e62"
+        },
+        {
+          "hash": "e130f50",
+          "date": "2025-02-06",
+          "message": "Initial commit",
+          "url": "https://github.com/RoGxGlory/Vampire-Survivors/commit/e130f5020f7be5cfdb6ce9d3d4bd66bea0407d8e"
+        }
+      ],
+      "lastCommit": {
+        "hash": "8984e0b",
+        "date": "2025-10-14",
+        "message": "Final name chosen",
+        "url": "https://github.com/RoGxGlory/Vampire-Survivors/commit/8984e0b4685f961e9053e5da8e096de8473f345f"
+      },
+      "releases": [],
+      "stars": 1,
+      "forks": 0,
+      "openIssues": 0,
+      "pushedAt": "2025-10-14T16:11:42Z",
+      "languages": [
+        {
+          "name": "C#",
+          "percent": 63.2
+        },
+        {
+          "name": "ShaderLab",
+          "percent": 18.4
+        },
+        {
+          "name": "HLSL",
+          "percent": 15.7
+        },
+        {
+          "name": "HTML",
+          "percent": 2.7
+        }
+      ]
+    }
+  },
+  "docs": [
+    {
+      "slug": "readme",
+      "title": "VampireSurvivor",
+      "group": "Overview",
+      "sourcePath": "README.md",
+      "updatedAt": "2025-10-14",
+      "contentHash": "d5050459b6bc"
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "id": "the-line",
+  "repo": "RoGxGlory/TheLine",
+  "syncedAt": "2026-12-11T13:20:11.422Z",
+  "source": "github",
+  "progress": {
+    "syncedAt": "2026-12-11T13:20:11.422Z",
+    "source": "github",
+    "branch": "master",
+    "activity": {
+      "commits": [
+        {
+          "hash": "9b18a08",
+          "date": "2025-02-06",
+          "message": "Small QoL Code Update",
+          "url": "https://github.com/RoGxGlory/TheLine/commit/9b18a08d30b44d9560fd208339e76f1e3977ddee"
+        },
+        {
+          "hash": "5dc7a07",
+          "date": "2025-01-16",
+          "message": "add project files",
+          "url": "https://github.com/RoGxGlory/TheLine/commit/5dc7a0756b04d4a5d7bdca0cef6d12a5c40fcd82"
+        },
+        {
+          "hash": "ac05f1a",
+          "date": "2025-01-16",
+          "message": "init",
+          "url": "https://github.com/RoGxGlory/TheLine/commit/ac05f1a691f44c6ae0086d5135b3d6df92ceeca4"
+        }
+      ],
+      "lastCommit": {
+        "hash": "9b18a08",
+        "date": "2025-02-06",
+        "message": "Small QoL Code Update",
+        "url": "https://github.com/RoGxGlory/TheLine/commit/9b18a08d30b44d9560fd208339e76f1e3977ddee"
+      },
+      "releases": [],
+      "stars": 1,
+      "forks": 0,
+      "openIssues": 0,
+      "pushedAt": "2025-02-06T18:15:32Z",
+      "languages": [
+        {
+          "name": "ShaderLab",
+          "percent": 56.6
+        },
+        {
+          "name": "C#",
+          "percent": 22.6
+        },
+        {
+          "name": "Mathematica",
+          "percent": 10.9
+        },
+        {
+          "name": "HLSL",
+          "percent": 9.8
+        }
+      ]
+    }
+  },
+  "docs": []
+}

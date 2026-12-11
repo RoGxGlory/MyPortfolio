@@ -1,0 +1,111 @@
+{
+  "slug": "adr-0018-viewmodel-system",
+  "title": "ADR-0018: First-Person Viewmodel and Tool Equipment System",
+  "group": "Architecture · ADR",
+  "sourcePath": "Docs/architecture/adr-0018-viewmodel-system.md",
+  "updatedAt": "2026-11-11",
+  "contentHash": "03d2ba61842e",
+  "html": "<h2 id=\"status\">Status</h2>\n<p>Accepted</p>\n<h2 id=\"date\">Date</h2>\n<p>2026-11-11</p>\n<h2 id=\"deciders\">Deciders</h2>\n<p>Technical Director, Technical Artist</p>\n<h2 id=\"references\">References</h2>\n<ul>\n<li><code>Docs/SYSTEMS_REFERENCE.md</code> (§6 Baubles, §7 FToolInstance)</li>\n<li><code>ADR-0005</code> (combat/ability architecture, montage notify contract)</li>\n<li><code>ADR-0006</code> (equipment presentation: static-mesh tools on sockets, skeletal arms)</li>\n<li><code>ADR-0007</code> (tools data model: DT_Tools)</li>\n<li><code>Source/MinecraftDeWish/Public/EquippedToolActor.h</code></li>\n<li><code>Source/MinecraftDeWish/Public/PlayerViewModel.h</code></li>\n<li><code>Source/MinecraftDeWish/Public/ToolAnimNotifies.h</code></li>\n<li><code>Source/MinecraftDeWish/Public/BaublesSystem.h</code></li>\n<li><code>.opencode/rules/ue-cpp.md</code>, <code>.opencode/rules/ue-blueprint.md</code></li>\n</ul>\n<h2 id=\"context\">Context</h2>\n<h3 id=\"problem-statement\">Problem Statement</h3>\n<p>The overhaul needs first-person tools and weapons with production-quality feedback.\nToday <code>FToolInstance</code> carries only a 2D icon; there is no viewmodel, no animation and\nno equip/unequip flow. The visual identity is Minecraft-like silhouettes with\npost-apocalyptic detailing (design pillar D13=B), so heavy skeletal rigs per tool\nare wasteful: tools do not deform, and tier differences are mesh/material/value\nonly. The system must present a skeletal first-person arms mesh with a tool\nattached to a socket, play per-tool-class swing montages, drive mining cadence from\nanimation notifies (ADR-0003), and auto-select the best tool for the targeted\nblock without flicker at block boundaries.</p>\n<h3 id=\"constraints\">Constraints</h3>\n<ul>\n<li>PC Windows only, single player, Unreal Engine 5.8.</li>\n<li>Target 60 FPS (16.6 ms frame budget); gameplay systems stay under 4 ms/frame.</li>\n<li>No third-party rendering plugin without an ADR; Chaos physics.</li>\n<li>Studio rule: tools/weapons are StaticMesh, not SkeletalMesh (ADR-0006).</li>\n<li>Studio rule: no hardcoded balance values; static tool data lives in <code>DT_Tools</code>\n(ADR-0007). Animation and mesh references are soft references resolved at equip\ntime.</li>\n<li>Mining cadence must not desync from the crack overlay (ADR-0003) or durability\nconsumption (ADR-0005).</li>\n</ul>\n<h3 id=\"requirements\">Requirements</h3>\n<ul>\n<li>Skeletal first-person arms mesh with <code>bOnlyOwnerSee</code>, attached to the camera.</li>\n<li>Persistent tool actor whose <code>UStaticMeshComponent</code> mesh is swapped on equip;\nnever spawn/destroy per tool.</li>\n<li>Tool attaches to socket <code>weapon_r</code> on the arms skeleton.</li>\n<li>Montages are per tool class (Pickaxe/Shovel/Axe/Hoe/Sword), not per tier,\nwith sections Windup/Impact/Recovery.</li>\n<li>Notifies: <code>AnimNotify_ActionWindow</code>, <code>AnimNotify_PlayCue</code>,\n<code>AnimNotify_ActionComplete</code>, <code>AnimNotifyState_MiningLoop</code>.</li>\n<li>Layered blend on <code>spine_01</code> so locomotion continues under a swing.</li>\n<li>Mining cadence driven by the impact notify calling <code>QueueBlockBreakAtVoxel</code>.</li>\n<li>Auto-tool selection emits <code>OnActiveToolChanged(EToolType)</code> when the targeted\nblock category changes, with a 150-200 ms anti-bounce to avoid flicker at block\nboundaries (ADR-0006; exact timing is a game-feel decision, default 175 ms).</li>\n<li>Pivot convention: grip centre, handle along local +Z.</li>\n</ul>\n<h2 id=\"decision\">Decision</h2>\n<ol>\n<li><strong><code>AEquippedToolActor</code> is a single, persistent actor</strong> owning one\n<code>UStaticMeshComponent</code> (<code>ToolMeshComponent</code>). Its mesh is swapped via\n<code>EquipMesh</code> / <code>EquipMeshFromSoftRef</code> / <code>Unequip</code>. State\n(<code>CurrentToolType</code>, <code>CurrentToolTier</code>, <code>bIsEquipped</code>) is recorded on the actor.\nBlueprint hooks <code>OnToolEquippedBP</code> / <code>OnToolUnequippedBP</code> fire after the swap.\nThe actor is never spawned or destroyed per tool, keeping animation state warm\nand avoiding equip hitches.</li>\n<li><strong><code>APlayerViewModel</code> is a dedicated first-person actor</strong> owning:<ul>\n<li><code>ArmsMeshComponent</code>: <code>USkeletalMeshComponent</code> (soft-ref <code>ArmsMeshAsset</code>),\n<code>bOnlyOwnerSee = bOnlyOwnerSeeArms</code>, attached to the camera.</li>\n<li><code>EquippedToolActor</code>: a persistent <code>AEquippedToolActor</code> spawned in <code>BeginPlay</code>\nand attached to socket <code>ToolSocketName</code> (default <code>weapon_r</code>).</li>\n<li><code>SwingMontages</code>: <code>TMap&lt;EToolType, TSoftObjectPtr&lt;UAnimMontage&gt;&gt;</code> keyed by\ntool class (not tier).</li>\n<li><code>ToolDefinition</code>: <code>UToolDefinition</code> (DT_Tools wrapper, ADR-0007) for\nmesh/icon/montage resolution.</li>\n<li><code>BaublesSystem</code>: <code>UBaublesSystem</code> whose <code>OnActiveToolChanged</code> drives\n<code>OnActiveToolChangedHandler</code> → <code>SyncEquippedToolFromActive</code>.\nAPI: <code>EquipToolMesh</code>, <code>UnequipTool</code>, <code>PlaySwingMontage</code>, <code>StopSwingMontage</code>,\n<code>SyncEquippedToolFromActive</code>, <code>OnActiveToolChangedHandler</code>.</li>\n</ul>\n</li>\n<li><strong>Tools and weapons are <code>StaticMesh</code></strong>, not <code>SkeletalMesh</code>. No deformation, no\nskinning cost. Pivot at grip centre, handle along local +Z. Animation lives on\nthe arms, not the tool (ADR-0006 §1-2).</li>\n<li><strong>Montages are per tool class</strong>, not per tier, with sections Windup/Impact/\nRecovery. Tier changes mesh, material and values, not animation\n(ADR-0005 §4). The per-class montage is resolved from <code>DT_Tools</code> via\n<code>FToolInstance::GetSwingMontage</code> / <code>FToolRow::SwingMontage</code>.</li>\n<li><strong>Notify-driven mining.</strong> <code>AnimNotify_ActionWindow</code> opens the damage/mining\nwindow and notifies the owning actor if it implements <code>IToolActionReceiver</code>.\n<code>AnimNotify_PlayCue</code> fires a named VFX/SFX cue (<code>CueName</code>) at the correct\nframe. <code>AnimNotify_ActionComplete</code> signals full recovery. <code>AnimNotifyState_MiningLoop</code>\nsustains the mining loop (begin/tick/end) while the section plays. The impact\nnotify calls <code>QueueBlockBreakAtVoxel</code> so the crack overlay (ADR-0003) and\ndurability consumption cannot desync from the visual (ADR-0006 §6).</li>\n<li><strong>Layered blend on <code>spine_01</code></strong> via <code>LayeredBlendPerBone</code> so locomotion\ncontinues under a swing. Full-body first, layered second (ADR-0006 §5).</li>\n<li><strong>Auto-tool selection</strong> is owned by <code>UBaublesSystem</code>: <code>RequestAutoToolSelection</code>\ncommits only after <code>AutoSelectAntiBounceSeconds</code> (default 0.175 s) of stability;\n<code>CommitAutoToolSelection</code> / <code>CancelAutoToolSelection</code> allow forcing/cancelling.\nOn commit, <code>OnActiveToolChanged</code> broadcasts and <code>APlayerViewModel</code> swaps the\nmesh via <code>SyncEquippedToolFromActive</code>. This avoids flicker at block boundaries\n(ADR-0006 §7).</li>\n<li><strong>Data-driven resolution.</strong> Mesh, icon, montage and impact cue come from\n<code>DT_Tools</code> through <code>UToolDefinition</code> (ADR-0007); <code>FToolInstance</code> keeps only\nruntime state (<code>ToolId</code>, <code>ToolType</code>, <code>ToolTier</code>, durability, <code>InstanceId</code>).\nSoft references (<code>TSoftObjectPtr&lt;UStaticMesh&gt;</code>, <code>TSoftObjectPtr&lt;UAnimMontage&gt;</code>)\nare loaded on equip, never hard-coded paths in code (ADR-0007, ADR-0006).</li>\n</ol>\n<h3 id=\"architecture-diagram\">Architecture Diagram</h3>\n<pre><code>APlayerCharacter (camera)\n  └── APlayerViewModel (bOnlyOwnerSee arms)\n        ├── USkeletalMeshComponent ArmsMeshComponent  (soft ref ArmsMeshAsset)\n        │     └── socket &quot;weapon_r&quot;\n        │           └── AEquippedToolActor (persistent)\n        │                 └── UStaticMeshComponent ToolMeshComponent  (mesh swapped on equip)\n        ├── SwingMontages: TMap&lt;EToolType, TSoftObjectPtr&lt;UAnimMontage&gt;&gt;\n        ├── ToolDefinition: UToolDefinition (DT_Tools wrapper)\n        └── BaublesSystem: UBaublesSystem\n              └── OnActiveToolChanged ──► APlayerViewModel::OnActiveToolChangedHandler\n                                          └── SyncEquippedToolFromActive\n                                                └── EquipToolMesh (resolve mesh from DT_Tools)\n</code></pre>\n<p>Notify flow (per swing montage):</p>\n<pre><code>PlaySwingMontage(ToolType)\n  → montage sections Windup / Impact / Recovery\n        Windup  : (no gameplay effect)\n        Impact  : AnimNotify_ActionWindow   → opens damage/mining window (IToolActionReceiver)\n                  AnimNotify_PlayCue        → VFX/SFX at impact frame\n                  impact notify            → QueueBlockBreakAtVoxel (mining cadence)\n        Recovery: AnimNotify_ActionComplete → action finished\n        hold    : AnimNotifyState_MiningLoop (begin/tick/end) sustains mining\n</code></pre>\n<h3 id=\"key-interfaces\">Key Interfaces</h3>\n<p><strong><code>AEquippedToolActor</code></strong> (<code>Source/.../Public/EquippedToolActor.h</code>)</p>\n<ul>\n<li><code>ToolMeshComponent</code>: <code>TObjectPtr&lt;UStaticMeshComponent&gt;</code> (VisibleAnywhere).</li>\n<li>State: <code>CurrentToolType</code> (EToolType), <code>CurrentToolTier</code> (EToolTier),\n<code>bIsEquipped</code> (bool).</li>\n<li>API: <code>EquipMesh(UStaticMesh*, EToolType, EToolTier)</code>,\n<code>EquipMeshFromSoftRef(const TSoftObjectPtr&lt;UStaticMesh&gt;&amp;, EToolType, EToolTier)</code>,\n<code>Unequip()</code>, <code>IsEquipped()</code>.</li>\n<li>Hooks: <code>OnToolEquippedBP(EToolType, EToolTier)</code>, <code>OnToolUnequippedBP()</code>\n(BlueprintImplementableEvent).</li>\n</ul>\n<p><strong><code>APlayerViewModel</code></strong> (<code>Source/.../Public/PlayerViewModel.h</code>)</p>\n<ul>\n<li>Components: <code>ArmsMeshComponent</code> (<code>TObjectPtr&lt;USkeletalMeshComponent&gt;</code>),\n<code>EquippedToolActor</code> (<code>TObjectPtr&lt;AEquippedToolActor&gt;</code>).</li>\n<li>Config: <code>ArmsMeshAsset</code> (TSoftObjectPtr&lt;USkeletalMesh&gt;), <code>ToolSocketName</code>\n(FName, default <code>weapon_r</code>), <code>bOnlyOwnerSeeArms</code> (bool, default true).</li>\n<li>Montages: <code>SwingMontages</code> (TMap&lt;EToolType, TSoftObjectPtr&lt;UAnimMontage&gt;&gt;).</li>\n<li>Data: <code>ToolDefinition</code> (TObjectPtr&lt;UToolDefinition&gt;),\n<code>BaublesSystem</code> (TObjectPtr&lt;UBaublesSystem&gt;).</li>\n<li>API: <code>EquipToolMesh</code>, <code>UnequipTool</code>, <code>PlaySwingMontage(EToolType, float PlayRate)</code>,\n<code>StopSwingMontage(float BlendOut)</code>, <code>SyncEquippedToolFromActive</code>,\n<code>OnActiveToolChangedHandler(EToolType)</code>, <code>GetEquippedToolActor()</code>.</li>\n</ul>\n<p><strong><code>ToolAnimNotifies</code></strong> (<code>Source/.../Public/ToolAnimNotifies.h</code>)</p>\n<ul>\n<li><code>UAnimNotify_ActionWindow</code> — opens damage/mining window; <code>ActionTag</code> (FName).</li>\n<li><code>UAnimNotify_PlayCue</code> — fires VFX/SFX cue; <code>CueName</code> (FName).</li>\n<li><code>UAnimNotify_ActionComplete</code> — signals action finished.</li>\n<li><code>UAnimNotifyState_MiningLoop</code> — sustained mining loop (begin/tick/end).</li>\n</ul>\n<p><strong><code>UBaublesSystem</code> auto-select</strong> (<code>Source/.../Public/BaublesSystem.h</code>)</p>\n<ul>\n<li>Delegate: <code>FOnActiveToolChanged</code> (EToolType).</li>\n<li>State: <code>ActiveToolType</code>, <code>PendingAutoToolType</code>, <code>bHasPendingAutoTool</code>,\n<code>AutoSelectTimerHandle</code>.</li>\n<li>Tuning: <code>AutoSelectAntiBounceSeconds</code> (float, ClampMin 0.1, ClampMax 0.5,\ndefault 0.175).</li>\n<li>API: <code>RequestAutoToolSelection(EToolType)</code>, <code>CommitAutoToolSelection()</code>,\n<code>CancelAutoToolSelection()</code>, <code>GetActiveToolType()</code>.</li>\n</ul>\n<p><strong>Enums</strong></p>\n<ul>\n<li><code>EToolType</code>: None, Pickaxe, Shovel, Axe, Hoe, Sword.</li>\n<li><code>EToolTier</code>: None, Wood, Stone, Iron, Diamond, Obsidian.</li>\n</ul>\n<h3 id=\"alternatives-considered\">Alternatives Considered</h3>\n<ul>\n<li><strong>SkeletalMesh per tool</strong> (one rigged mesh per tool, skinned to the arms):\nrejected. Deformation cost and authoring burden for no visual gain at the\nchosen silhouette style (D13=B); tools do not bend. StaticMesh swap gives the\nsame look at a fraction of the cost.</li>\n<li><strong>Spawn/destroy tool actors per equip</strong>: rejected. Equip hitches and loss of\nanimation state; persistent actor keeps the swap instant and the transform\nwarm (ADR-0006 §2).</li>\n<li><strong>Per-tier montages</strong> (one montage per tool+tier): rejected. Tier changes\nmesh/material/values, not animation; 5 montages instead of 25, and the\nanimation set stays stable across balance passes (ADR-0005 §4).</li>\n<li><strong>Blueprint timer-driven mining cadence</strong>: rejected. Desyncs the crack overlay\n(ADR-0003) and durability consumption from the visual; the impact notify is\nthe single source of truth (ADR-0006 §6).</li>\n<li><strong>Immediate auto-tool switch on block change (no anti-bounce)</strong>: rejected.\nFlickers at block boundaries where the targeted category changes every frame;\nthe 150-200 ms stability window (default 175 ms) commits only sustained\nchanges (ADR-0006 §7).</li>\n</ul>\n<h2 id=\"consequences\">Consequences</h2>\n<h3 id=\"positive\">Positive</h3>\n<ul>\n<li>One draw call per tool, no skinning: 25 meshes stay cheap; equip is instant.</li>\n<li>Animation set is 5 montages (per tool class), not 25 (per tool+tier).</li>\n<li>Persistent tool actor keeps animation state warm and avoids equip hitches.</li>\n<li>Notify-driven mining keeps crack overlay, durability and visual in sync.</li>\n<li>Layered blend lets locomotion continue under a swing.</li>\n<li>Auto-select anti-bounce removes flicker at block boundaries.</li>\n<li>Mesh/montage/cue resolution is data-driven via <code>DT_Tools</code>, so designers tune\nwithout recompiling (ADR-0007).</li>\n</ul>\n<h3 id=\"negative\">Negative</h3>\n<ul>\n<li>Tools cannot deform (acceptable for the chosen silhouette style); tier\ndifferences are mesh/material/value only.</li>\n<li>Montages need assembly: sections Windup/Impact/Recovery and notifies must be\nauthored per tool class; a missing notify silently breaks mining cadence.</li>\n<li>Mesh/montage soft references load on equip; first equip of a new tool can hitch\nif not preloaded.</li>\n<li><code>IToolActionReceiver</code> must be implemented by any actor that wants action\nwindows; missing implementation means no damage/mining effect.</li>\n<li>Two sources of truth for tool identity (actor state + Baubles slot) must be\nkept in sync via <code>SyncEquippedToolFromActive</code>.</li>\n</ul>\n<h3 id=\"risks\">Risks</h3>\n<ul>\n<li><strong>Double durability consumption</strong>: notify-driven mining (ADR-0003) plus the\nexisting <code>Progress01</code>/<code>GetBlockBreakTimeAtVoxel</code> path could both consume\ndurability. Mitigation: integration test required (ADR-0006); mining is\ncommitted only from the impact notify.</li>\n<li><strong>Notify timing desync</strong>: if the Impact notify is placed off-frame, mining\ncadence drifts from the visual. Mitigation: author notifies at the impact frame\nand validate in PIE with <code>stat unit</code>.</li>\n<li><strong>Mesh load hitch on first equip</strong>: soft ref <code>LoadSynchronous</code> in\n<code>EquipMeshFromSoftRef</code>. Mitigation: preload tool meshes at level load or\nrestrict to async load with a fallback.</li>\n<li><strong>Socket transform mismatch</strong>: tool pivot must be grip centre, handle along\n+Z; a wrong pivot makes the tool float or clip. Mitigation: asset creation\nguide + in-editor preview.</li>\n<li><strong>Auto-select bounce tuning</strong>: 175 ms default may feel sluggish or still flicker;\nthe value is a game-feel knob (ClampMin 0.1, ClampMax 0.5) for the game\ndesigner.</li>\n<li><strong><code>bOnlyOwnerSee</code> arms seen by others in multiplayer</strong>: out of scope for\nsingle-player; if multiplayer ships, revisit visibility (ADR-0006 §3).</li>\n</ul>\n<h2 id=\"performance-implications\">Performance Implications</h2>\n<ul>\n<li>One draw call per equipped tool; no skinning on tools (StaticMesh only).</li>\n<li>Arms skeletal mesh is a single <code>USkeletalMeshComponent</code> with <code>bOnlyOwnerSee</code>\n(rendered for one player only in single-player).</li>\n<li>Montage playback cost is per-actor and bounded to one active montage.</li>\n<li>Soft references defer mesh/montage load; first equip may cost a frame; prefer\nasync load + preload for shipped content.</li>\n<li>No <code>Tick</code> on the viewmodel; updates are event-driven (equip, montage notify,\nauto-select commit).</li>\n<li>Auto-select timer is a single <code>FTimerHandle</code> per <code>UBaublesSystem</code>, fired at\nmost once per stability window.</li>\n</ul>\n<h2 id=\"migration-plan\">Migration Plan</h2>\n<ol>\n<li>Implement <code>AEquippedToolActor</code> with mesh swap and Blueprint hooks (done).</li>\n<li>Implement <code>APlayerViewModel</code> with arms mesh, socket attachment, montage\nplayback and Baubles sync (done).</li>\n<li>Implement <code>ToolAnimNotifies</code> (ActionWindow, PlayCue, ActionComplete,\nMiningLoop) (done).</li>\n<li>Wire <code>UBaublesSystem::OnActiveToolChanged</code> to viewmodel sync with 175 ms\nanti-bounce (done).</li>\n<li>Author per-tool-class montages with Windup/Impact/Recovery sections and\nnotifies; assign soft refs in <code>DT_Tools</code>.</li>\n<li>Validate notify-driven mining against <code>Progress01</code>/<code>GetBlockBreakTimeAtVoxel</code>\n(ADR-0003) in an integration test (no double durability).</li>\n<li>Preload tool meshes/montages at level load to remove first-equip hitches.</li>\n<li>Add automation tests: equip swap, montage play/stop, auto-select anti-bounce,\nnotify fires at impact.</li>\n</ol>\n<h2 id=\"validation-criteria\">Validation Criteria</h2>\n<ul>\n<li>Equip swaps the mesh instantly without hitches after preload.</li>\n<li>Arms render only for the owning player (<code>bOnlyOwnerSee</code>).</li>\n<li>Tool attaches to <code>weapon_r</code> with correct pivot (grip centre, handle +Z).</li>\n<li>Swing plays the per-class montage; Impact notify opens the mining window and\ntriggers <code>QueueBlockBreakAtVoxel</code>.</li>\n<li>Crack overlay and durability stay in sync with the visual impact frame.</li>\n<li><code>MiningLoop</code> sustains mining while the section plays and ends cleanly.</li>\n<li>Layered blend keeps locomotion playing under a swing.</li>\n<li>Auto-select commits only after 175 ms of stable candidate type; no flicker at\nblock boundaries.</li>\n<li>Mesh/icon/montage resolve from <code>DT_Tools</code>; no hard-coded paths in code.</li>\n<li>Automation tests pass for equip swap, montage playback, anti-bounce and notify\nfiring.</li>\n</ul>\n<h2 id=\"related-decisions\">Related Decisions</h2>\n<ul>\n<li><code>ADR-0005</code> — combat/ability architecture (montage notify contract, damage\nfunnel).</li>\n<li><code>ADR-0006</code> — equipment presentation (static-mesh tools on sockets, skeletal\narms, montage contract, auto-select).</li>\n<li><code>ADR-0007</code> — tools data model (<code>DT_Tools</code> replaces hardcoded values).</li>\n<li><code>ADR-0003</code> — block crack overlay driver (notify-driven mining).</li>\n<li><code>design/gdd/</code> — tool/weapon design docs (when authored).</li>\n<li><code>Docs/SYSTEMS_REFERENCE.md</code> §6 (Baubles), §7 (FToolInstance).</li>\n</ul>\n",
+  "headings": [
+    {
+      "id": "status",
+      "text": "Status",
+      "level": 2
+    },
+    {
+      "id": "date",
+      "text": "Date",
+      "level": 2
+    },
+    {
+      "id": "deciders",
+      "text": "Deciders",
+      "level": 2
+    },
+    {
+      "id": "references",
+      "text": "References",
+      "level": 2
+    },
+    {
+      "id": "context",
+      "text": "Context",
+      "level": 2
+    },
+    {
+      "id": "problem-statement",
+      "text": "Problem Statement",
+      "level": 3
+    },
+    {
+      "id": "constraints",
+      "text": "Constraints",
+      "level": 3
+    },
+    {
+      "id": "requirements",
+      "text": "Requirements",
+      "level": 3
+    },
+    {
+      "id": "decision",
+      "text": "Decision",
+      "level": 2
+    },
+    {
+      "id": "architecture-diagram",
+      "text": "Architecture Diagram",
+      "level": 3
+    },
+    {
+      "id": "key-interfaces",
+      "text": "Key Interfaces",
+      "level": 3
+    },
+    {
+      "id": "alternatives-considered",
+      "text": "Alternatives Considered",
+      "level": 3
+    },
+    {
+      "id": "consequences",
+      "text": "Consequences",
+      "level": 2
+    },
+    {
+      "id": "positive",
+      "text": "Positive",
+      "level": 3
+    },
+    {
+      "id": "negative",
+      "text": "Negative",
+      "level": 3
+    },
+    {
+      "id": "risks",
+      "text": "Risks",
+      "level": 3
+    },
+    {
+      "id": "performance-implications",
+      "text": "Performance Implications",
+      "level": 2
+    },
+    {
+      "id": "migration-plan",
+      "text": "Migration Plan",
+      "level": 2
+    },
+    {
+      "id": "validation-criteria",
+      "text": "Validation Criteria",
+      "level": 2
+    },
+    {
+      "id": "related-decisions",
+      "text": "Related Decisions",
+      "level": 2
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "slug": "adr-0013-custom-scene-proxy",
+  "title": "ADR-0013: Custom scene proxy with pooled RHI buffers",
+  "group": "Architecture · ADR",
+  "sourcePath": "Docs/architecture/adr-0013-custom-scene-proxy.md",
+  "updatedAt": "2026-11-11",
+  "contentHash": "1c108091cd2b",
+  "html": "<h2 id=\"status\">Status</h2>\n<p>Proposed</p>\n<h2 id=\"date\">Date</h2>\n<p>2026-11-11</p>\n<h2 id=\"context\">Context</h2>\n<p>Lot 3 requires replacing <code>UProceduralMeshComponent</code> with a custom <code>FPrimitiveSceneProxy</code>\nthat uses persistent, pooled RHI buffers per 4×4-chunk region. This is the largest\nsingle change in the performance plan.</p>\n<h3 id=\"problem-statement\">Problem Statement</h3>\n<p>Each chunk currently owns 2 <code>UProceduralMeshComponent</code> (solid + non-solid). Each\nPMC recreates its vertex/index buffers on every mesh update, and the collision\ncook runs synchronously per chunk. At render distance 8, this is ~377 chunks × 2\nPMCs = 754 components, each with its own buffer allocation.</p>\n<h3 id=\"decision\">Decision</h3>\n<ol>\n<li><p><strong>Region-based ownership</strong>: A new <code>AVoxelRegionActor</code> (or subsystem) owns a 4×4\nchunk area (16×16 chunks at RD 8 = ~4 regions). Each region has one\n<code>FPrimitiveSceneProxy</code> with pooled RHI vertex/index buffers.</p>\n</li>\n<li><p><strong>Persistent buffers</strong>: Buffers are allocated once per region and updated via\n<code>RHIUpdateTexture2D</code> / buffer range updates. No buffer recreation on mesh\nchanges.</p>\n</li>\n<li><p><strong>Packed vertices</strong>: 8–12 bytes per vertex (position + normal + UV packed)\nvs ~64 bytes today (FVector + FVector + FVector2D + FLinearColor + tangent).</p>\n</li>\n<li><p><strong>No tangents</strong>: Normal mapping uses screen-space derivatives or precomputed\ntangent frames stored in a separate buffer.</p>\n</li>\n<li><p><strong>Collision</strong>: Greedy boxes for a 5×5-chunk window around the player + DDA\nvoxel raycasts. No trimesh per chunk.</p>\n</li>\n</ol>\n<h3 id=\"consequences\">Consequences</h3>\n<ul>\n<li>Draw calls drop from ~1200–1600 to &lt; 800 (fewer components, batched regions).</li>\n<li>Memory: −50% (pooled buffers, no per-chunk PMC overhead).</li>\n<li>Risk: High. Requires deep UE rendering knowledge. Custom proxy must handle\nLumen, Nanite, VSM, and all material features.</li>\n<li>Implementation: 4–6 weeks. Should be prototyped in a separate plugin/module\nbefore migrating the main world.</li>\n</ul>\n<h3 id=\"validation-criteria\">Validation Criteria</h3>\n<ul>\n<li>Render correctness: visual diff &lt; 1% vs PMC baseline.</li>\n<li>Performance: draw calls &lt; 800, chunk-store RAM &lt; 60 MB at RD 8 / 64h.</li>\n<li>No regression in lighting, shadows, or collision.</li>\n</ul>\n",
+  "headings": [
+    {
+      "id": "status",
+      "text": "Status",
+      "level": 2
+    },
+    {
+      "id": "date",
+      "text": "Date",
+      "level": 2
+    },
+    {
+      "id": "context",
+      "text": "Context",
+      "level": 2
+    },
+    {
+      "id": "problem-statement",
+      "text": "Problem Statement",
+      "level": 3
+    },
+    {
+      "id": "decision",
+      "text": "Decision",
+      "level": 3
+    },
+    {
+      "id": "consequences",
+      "text": "Consequences",
+      "level": 3
+    },
+    {
+      "id": "validation-criteria",
+      "text": "Validation Criteria",
+      "level": 3
+    }
+  ]
+}

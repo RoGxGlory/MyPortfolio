@@ -1,0 +1,41 @@
+{
+  "slug": "tool-registry",
+  "title": "Tool & Baubles Equipment Registry — MinecraftDeWish",
+  "group": "Systems Reference",
+  "sourcePath": "Docs/TOOL_REGISTRY.md",
+  "updatedAt": "2026-12-09",
+  "contentHash": "e7dd13afb1f9",
+  "html": "<p>This document details the tool specialization system, tier progression, mining speed multipliers, durability costs, combat statistics, and Patrix PBR icon paths.</p>\n<hr>\n<h2 id=\"tool-categories-block-affinities\">Tool Categories &amp; Block Affinities</h2>\n<table>\n<thead>\n<tr>\n<th>Tool Type</th>\n<th>Preferred Block Types</th>\n<th>Primary Gameplay Function</th>\n</tr>\n</thead>\n<tbody><tr>\n<td><strong>Pickaxe</strong> (<code>EToolType::Pickaxe</code>)</td>\n<td>Stone, Cobblestone, Coal Ore, Iron Ore, Gold Ore, Diamond Ore, Emerald Ore, Iron/Gold/Diamond Blocks, Furnace</td>\n<td>Rock excavation, mineral harvesting, masonry mining</td>\n</tr>\n<tr>\n<td><strong>Shovel</strong> (<code>EToolType::Shovel</code>)</td>\n<td>Dirt, Grass Block, Sand, Gravel</td>\n<td>Earth displacement, terrain reshaping</td>\n</tr>\n<tr>\n<td><strong>Axe</strong> (<code>EToolType::Axe</code>)</td>\n<td>Wood Log, Wood Planks, Crafting Table, Barrel, Fence, Fence Gate, Door</td>\n<td>Forestry, lumber harvesting, carpentry deconstruction</td>\n</tr>\n<tr>\n<td><strong>Hoe</strong> (<code>EToolType::Hoe</code>)</td>\n<td>Farmland, Leaves, Plant crops</td>\n<td>Soil tilling, agricultural preparation</td>\n</tr>\n<tr>\n<td><strong>Sword</strong> (<code>EToolType::Sword</code>)</td>\n<td>Hostile Mobs (Zombie, Skeleton, Spider, Creeper)</td>\n<td>Combat damage multiplier, monster defense</td>\n</tr>\n</tbody></table>\n<hr>\n<h2 id=\"tool-tier-progression\">Tool Tier Progression</h2>\n<table>\n<thead>\n<tr>\n<th>Tool Tier</th>\n<th>Max Durability</th>\n<th>Mining Speed Multiplier</th>\n<th>Attack Damage Bonus</th>\n<th>Max Concurrent Queue Slots</th>\n</tr>\n</thead>\n<tbody><tr>\n<td><strong>None (Hand)</strong></td>\n<td>$\\infty$</td>\n<td>$1.0\\times$</td>\n<td>$+0.0$ (3.0 unarmed)</td>\n<td>1 block</td>\n</tr>\n<tr>\n<td><strong>Wood</strong></td>\n<td>59 uses</td>\n<td>$2.0\\times$</td>\n<td>$+3.0$ (4.0 total)</td>\n<td>2 blocks</td>\n</tr>\n<tr>\n<td><strong>Stone</strong></td>\n<td>131 uses</td>\n<td>$4.0\\times$</td>\n<td>$+4.0$ (5.0 total)</td>\n<td>3 blocks</td>\n</tr>\n<tr>\n<td><strong>Iron</strong></td>\n<td>250 uses</td>\n<td>$6.0\\times$</td>\n<td>$+5.0$ (6.0 total)</td>\n<td>4 blocks</td>\n</tr>\n<tr>\n<td><strong>Diamond</strong></td>\n<td>1,561 uses</td>\n<td>$10.0\\times$</td>\n<td>$+6.0$ (7.0 total)</td>\n<td>5 blocks</td>\n</tr>\n<tr>\n<td><strong>Obsidian (Netherite)</strong></td>\n<td>2,031 uses</td>\n<td>$15.0\\times$</td>\n<td>$+7.0$ (8.0 total)</td>\n<td>6 blocks</td>\n</tr>\n</tbody></table>\n<hr>\n<h2 id=\"mining-time-calculations\">Mining Time Calculations</h2>\n<p>Break time is calculated per block as:</p>\n<p>$$\\text{BreakTime (seconds)} = \\frac{\\text{Block Durability}}{\\text{Effective Mining Force}}$$</p>\n<p>Where:</p>\n<ul>\n<li>When using hands (no tool equipped in Baubles): $\\text{Effective Mining Force} = 1.0$.</li>\n<li>When a matching tool is equipped in Baubles: $\\text{Effective Mining Force} = \\text{Tool Mining Speed}$.</li>\n<li>When mining with an unmatching tool: defaults to $1.0\\times$ hand speed and does not consume durability.</li>\n</ul>\n<h3 id=\"sample-break-times-by-block-tier\">Sample Break Times by Block &amp; Tier</h3>\n<table>\n<thead>\n<tr>\n<th>Block Name</th>\n<th>Durability</th>\n<th>Hand ($1.0\\times$)</th>\n<th>Wood ($2.0\\times$)</th>\n<th>Stone ($4.0\\times$)</th>\n<th>Iron ($6.0\\times$)</th>\n<th>Diamond ($10.0\\times$)</th>\n</tr>\n</thead>\n<tbody><tr>\n<td><strong>Dirt</strong></td>\n<td>0.50</td>\n<td>0.50s</td>\n<td>0.25s <em>(Shovel)</em></td>\n<td>0.13s <em>(Shovel)</em></td>\n<td>0.08s <em>(Shovel)</em></td>\n<td>0.05s <em>(Shovel)</em></td>\n</tr>\n<tr>\n<td><strong>Stone</strong></td>\n<td>1.50</td>\n<td>1.50s</td>\n<td>0.75s <em>(Pickaxe)</em></td>\n<td>0.38s <em>(Pickaxe)</em></td>\n<td>0.25s <em>(Pickaxe)</em></td>\n<td>0.15s <em>(Pickaxe)</em></td>\n</tr>\n<tr>\n<td><strong>Wood Log</strong></td>\n<td>2.00</td>\n<td>2.00s</td>\n<td>1.00s <em>(Axe)</em></td>\n<td>0.50s <em>(Axe)</em></td>\n<td>0.33s <em>(Axe)</em></td>\n<td>0.20s <em>(Axe)</em></td>\n</tr>\n<tr>\n<td><strong>Iron Ore</strong></td>\n<td>3.00</td>\n<td>3.00s</td>\n<td>1.50s <em>(Pickaxe)</em></td>\n<td>0.75s <em>(Pickaxe)</em></td>\n<td>0.50s <em>(Pickaxe)</em></td>\n<td>0.30s <em>(Pickaxe)</em></td>\n</tr>\n<tr>\n<td><strong>Iron Block</strong></td>\n<td>5.00</td>\n<td>5.00s</td>\n<td>2.50s <em>(Pickaxe)</em></td>\n<td>1.25s <em>(Pickaxe)</em></td>\n<td>0.83s <em>(Pickaxe)</em></td>\n<td>0.50s <em>(Pickaxe)</em></td>\n</tr>\n<tr>\n<td><strong>Torch</strong></td>\n<td>0.05</td>\n<td>0.05s</td>\n<td>0.05s</td>\n<td>0.05s</td>\n<td>0.05s</td>\n<td>0.05s</td>\n</tr>\n</tbody></table>\n<hr>\n<h2 id=\"patrix-hd-tool-icons-ftoolinstance-gettoolicontexture\">Patrix HD Tool Icons (<code>FToolInstance::GetToolIconTexture</code>)</h2>\n<p>All tool icons are resolved in 32×32 resolution from the Patrix texture pack:</p>\n<table>\n<thead>\n<tr>\n<th>Tool</th>\n<th>Wood</th>\n<th>Stone</th>\n<th>Iron</th>\n<th>Diamond</th>\n<th>Netherite (Obsidian)</th>\n</tr>\n</thead>\n<tbody><tr>\n<td><strong>Pickaxe</strong></td>\n<td><code>wooden_pickaxe</code></td>\n<td><code>stone_pickaxe</code></td>\n<td><code>iron_pickaxe</code></td>\n<td><code>diamond_pickaxe</code></td>\n<td><code>netherite_pickaxe</code></td>\n</tr>\n<tr>\n<td><strong>Shovel</strong></td>\n<td><code>wooden_shovel</code></td>\n<td><code>stone_shovel</code></td>\n<td><code>iron_shovel</code></td>\n<td><code>diamond_shovel</code></td>\n<td><code>netherite_shovel</code></td>\n</tr>\n<tr>\n<td><strong>Axe</strong></td>\n<td><code>wooden_axe</code></td>\n<td><code>stone_axe</code></td>\n<td><code>iron_axe</code></td>\n<td><code>diamond_axe</code></td>\n<td><code>netherite_axe</code></td>\n</tr>\n<tr>\n<td><strong>Hoe</strong></td>\n<td><code>wooden_hoe</code></td>\n<td><code>stone_hoe</code></td>\n<td><code>iron_hoe</code></td>\n<td><code>diamond_hoe</code></td>\n<td><code>netherite_hoe</code></td>\n</tr>\n<tr>\n<td><strong>Sword</strong></td>\n<td><code>wooden_sword</code></td>\n<td><code>stone_sword</code></td>\n<td><code>iron_sword</code></td>\n<td><code>diamond_sword</code></td>\n<td><code>netherite_sword</code></td>\n</tr>\n</tbody></table>\n<p>Asset path pattern: <code>/Game/Patrix_Texture_Pack/textures/item/&lt;Name&gt;.&lt;Name&gt;</code></p>\n<hr>\n<h2 id=\"durability-lifecycle\">Durability Lifecycle</h2>\n<ol>\n<li><strong>Equipping</strong>: When equipped into a Baubles slot via <code>UBaublesSystem::EquipTool</code>, the tool retains its remaining durability.</li>\n<li><strong>Usage</strong>: Upon successful voxel destruction in <code>AWorldGenerator::BreakBlockAtVoxel</code>, <code>UBaublesSystem::ConsumeToolDurability</code> is automatically called.</li>\n<li><strong>Depletion</strong>: When durability reaches $0$, the tool breaks, is automatically unequipped from the Baubles slot, and fires <code>OnToolUnequipped</code>.</li>\n</ol>\n",
+  "headings": [
+    {
+      "id": "tool-categories-block-affinities",
+      "text": "Tool Categories & Block Affinities",
+      "level": 2
+    },
+    {
+      "id": "tool-tier-progression",
+      "text": "Tool Tier Progression",
+      "level": 2
+    },
+    {
+      "id": "mining-time-calculations",
+      "text": "Mining Time Calculations",
+      "level": 2
+    },
+    {
+      "id": "sample-break-times-by-block-tier",
+      "text": "Sample Break Times by Block & Tier",
+      "level": 3
+    },
+    {
+      "id": "patrix-hd-tool-icons-ftoolinstance-gettoolicontexture",
+      "text": "Patrix HD Tool Icons (FToolInstance::GetToolIconTexture)",
+      "level": 2
+    },
+    {
+      "id": "durability-lifecycle",
+      "text": "Durability Lifecycle",
+      "level": 2
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "id": "the-line",
+  "title": "The Line",
+  "description": "A Unity WebGL game challenging players with precision movement and timing-based mechanics.",
+  "fullDescription": "The Line is a Unity-built browser game that tests players' precision and timing. Developed as a focused gameplay experience, it emphasizes clean mechanics and responsive controls within a minimalist design framework.",
+  "detailedFeatures": [
+    "Precision-based movement mechanics",
+    "Timing-based gameplay challenges",
+    "WebGL build for instant browser play",
+    "Responsive controls optimized for web"
+  ],
+  "technicalChallenges": "Building tight, responsive controls in a WebGL environment while maintaining consistent frame rates and input handling across different browsers.",
+  "myRole": "Solo Developer — Designed and developed the entire game, from concept to WebGL deployment on itch.io.",
+  "tags": [
+    "Unity",
+    "C#",
+    "WebGL",
+    "Game Design"
+  ],
+  "image": "ProjectsImages/TheLine.jpg",
+  "video": "",
+  "videoType": "local",
+  "github": "https://github.com/RoGxGlory/TheLine",
+  "gradient": "from-emerald-500 to-cyan-500",
+  "itchioUrl": "https://html-classic.itch.zone/html/12514488/WebGL/index.html",
+  "order": 11,
+  "status": "prototype",
+  "statusLabel": "Student project",
+  "sync": {
+    "repo": "RoGxGlory/TheLine",
+    "docs": [
+      {
+        "group": "Overview",
+        "files": [
+          "README.md"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,126 @@
+{
+  "id": "vault-of-shadows",
+  "repo": "RoGxGlory/VaultOfShadows",
+  "syncedAt": "2026-12-11T13:20:12.285Z",
+  "source": "github",
+  "progress": {
+    "syncedAt": "2026-12-11T13:20:12.285Z",
+    "source": "github",
+    "branch": "master",
+    "activity": {
+      "commits": [
+        {
+          "hash": "a73a9c9",
+          "date": "2025-10-17",
+          "message": "Add note about backend sleep behavior to README",
+          "url": "https://github.com/RoGxGlory/VaultOfShadows/commit/a73a9c99ce5ef31c8a65e43cac25a60d59867dbb"
+        },
+        {
+          "hash": "caa4811",
+          "date": "2025-10-17",
+          "message": "Add XML documentation and improve arena door logic",
+          "url": "https://github.com/RoGxGlory/VaultOfShadows/commit/caa4811effd18387d7a0fdac9c34b27da9a76208"
+        },
+        {
+          "hash": "acef7b5",
+          "date": "2025-10-17",
+          "message": "Update README for Unity-based game and features",
+          "url": "https://github.com/RoGxGlory/VaultOfShadows/commit/acef7b553d036fd0c1a371e385cfb2b49ccc2105"
+        },
+        {
+          "hash": "8b150bf",
+          "date": "2025-10-17",
+          "message": "Update .gitignore and add Unity packages lock file",
+          "url": "https://github.com/RoGxGlory/VaultOfShadows/commit/8b150bf4515422540e45ab56eedcf336551f9c1e"
+        },
+        {
+          "hash": "8bbd7d5",
+          "date": "2025-10-17",
+          "message": "Add Unity manifest.json and update .gitignore",
+          "url": "https://github.com/RoGxGlory/VaultOfShadows/commit/8bbd7d5b5c2f90bb8b28c857d5308bec48a3496a"
+        },
+        {
+          "hash": "20b9047",
+          "date": "2025-10-17",
+          "message": "Delete UserSettings directory",
+          "url": "https://github.com/RoGxGlory/VaultOfShadows/commit/20b904727f4ccf653e7b6a03be7958179c666056"
+        },
+        {
+          "hash": "2a48ccf",
+          "date": "2025-10-17",
+          "message": "Ignore UserSettings directory in .gitignore",
+          "url": "https://github.com/RoGxGlory/VaultOfShadows/commit/2a48ccfdbbdc71ee7789085489fbc0077a8cd8c9"
+        },
+        {
+          "hash": "d5a1d9e",
+          "date": "2025-10-17",
+          "message": "Add Unity meta files for new assets and scripts",
+          "url": "https://github.com/RoGxGlory/VaultOfShadows/commit/d5a1d9ed9c0f15ebc43e2c5831dcac362c253f8c"
+        },
+        {
+          "hash": "c6bb1ca",
+          "date": "2025-10-17",
+          "message": "Remove '*.meta' from .gitignore",
+          "url": "https://github.com/RoGxGlory/VaultOfShadows/commit/c6bb1ca4d36cc3b0b6f83d642172706f059bf8c2"
+        },
+        {
+          "hash": "7c075eb",
+          "date": "2025-10-17",
+          "message": "Update .gitignore with additional build folders",
+          "url": "https://github.com/RoGxGlory/VaultOfShadows/commit/7c075ebddd5c863ddc10a76ab5a6f7ffa5eab3ae"
+        },
+        {
+          "hash": "bbb374f",
+          "date": "2025-10-17",
+          "message": "Delete Library directory",
+          "url": "https://github.com/RoGxGlory/VaultOfShadows/commit/bbb374fdb7d23a6d33fb1a9260d48b884eb42510"
+        },
+        {
+          "hash": "9f1ad0f",
+          "date": "2025-10-17",
+          "message": "Another lib commit",
+          "url": "https://github.com/RoGxGlory/VaultOfShadows/commit/9f1ad0fc949d19ecd78f6e6f35950922428146d8"
+        }
+      ],
+      "lastCommit": {
+        "hash": "a73a9c9",
+        "date": "2025-10-17",
+        "message": "Add note about backend sleep behavior to README",
+        "url": "https://github.com/RoGxGlory/VaultOfShadows/commit/a73a9c99ce5ef31c8a65e43cac25a60d59867dbb"
+      },
+      "releases": [],
+      "stars": 0,
+      "forks": 0,
+      "openIssues": 0,
+      "pushedAt": "2025-10-17T02:42:41Z",
+      "languages": [
+        {
+          "name": "C#",
+          "percent": 46.1
+        },
+        {
+          "name": "ShaderLab",
+          "percent": 44.3
+        },
+        {
+          "name": "HLSL",
+          "percent": 9
+        },
+        {
+          "name": "Dockerfile",
+          "percent": 0.5
+        }
+      ]
+    }
+  },
+  "docs": [
+    {
+      "slug": "readme",
+      "title": "VaultOfShadows",
+      "group": "Overview",
+      "sourcePath": "README.md",
+      "updatedAt": "2025-10-17",
+      "contentHash": "738ffcd976d6"
+    }
+  ]
+}

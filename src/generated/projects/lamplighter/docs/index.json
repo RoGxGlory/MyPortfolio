@@ -1,0 +1,650 @@
+[
+  {
+    "slug": "readme",
+    "title": "MinecraftDeWish",
+    "group": "Overview",
+    "sourcePath": "README.md",
+    "updatedAt": "2026-12-09",
+    "contentHash": "664b15af105d"
+  },
+  {
+    "slug": "game-concept",
+    "title": "Game Concept — MinecraftDeWish",
+    "group": "Overview",
+    "sourcePath": "design/gdd/game-concept.md",
+    "updatedAt": "2026-12-09",
+    "contentHash": "bb3c285f8430"
+  },
+  {
+    "slug": "roadmap",
+    "title": "LAMPLIGHTER Roadmap",
+    "group": "Production",
+    "sourcePath": "production/ROADMAP.md",
+    "updatedAt": "2026-12-09",
+    "contentHash": "ee7ec5366688"
+  },
+  {
+    "slug": "kanban",
+    "title": "LAMPLIGHTER Kanban",
+    "group": "Production",
+    "sourcePath": "production/KANBAN.md",
+    "updatedAt": "2026-12-09",
+    "contentHash": "d981ef2b7c12"
+  },
+  {
+    "slug": "backlog",
+    "title": "LAMPLIGHTER Backlog",
+    "group": "Production",
+    "sourcePath": "production/BACKLOG.md",
+    "updatedAt": "2026-12-09",
+    "contentHash": "effc055a7a53"
+  },
+  {
+    "slug": "risk-register",
+    "title": "Risk Register — LAMPLIGHTER Visual Overhaul",
+    "group": "Production",
+    "sourcePath": "production/risk-register.md",
+    "updatedAt": "2026-12-09",
+    "contentHash": "4778cf96bd5b"
+  },
+  {
+    "slug": "angels",
+    "title": "GDD — Weeping Angels",
+    "group": "Design · GDD",
+    "sourcePath": "design/gdd/angels.md",
+    "updatedAt": "2026-12-09",
+    "contentHash": "e02920d6e79e"
+  },
+  {
+    "slug": "audio-system",
+    "title": "Audio System — GDD",
+    "group": "Design · GDD",
+    "sourcePath": "design/gdd/audio-system.md",
+    "updatedAt": "2026-11-11",
+    "contentHash": "460e928b0679"
+  },
+  {
+    "slug": "baubles-equipment",
+    "title": "GDD — Baubles Equipment System",
+    "group": "Design · GDD",
+    "sourcePath": "design/gdd/baubles-equipment.md",
+    "updatedAt": "2026-11-11",
+    "contentHash": "60deaa59ddd3"
+  },
+  {
+    "slug": "block-interaction",
+    "title": "GDD — Block Interaction (Mining, Placement, Interaction)",
+    "group": "Design · GDD",
+    "sourcePath": "design/gdd/block-interaction.md",
+    "updatedAt": "2026-11-11",
+    "contentHash": "50b8d804a458"
+  },
+  {
+    "slug": "block-placement",
+    "title": "GDD — Block Placement",
+    "group": "Design · GDD",
+    "sourcePath": "design/gdd/block-placement.md",
+    "updatedAt": "2026-11-11",
+    "contentHash": "e41880bfb1b3"
+  },
+  {
+    "slug": "camera-system",
+    "title": "Camera System — GDD",
+    "group": "Design · GDD",
+    "sourcePath": "design/gdd/camera-system.md",
+    "updatedAt": "2026-11-11",
+    "contentHash": "fe61ef93f166"
+  },
+  {
+    "slug": "cave-generation",
+    "title": "GDD — Cave Generation (Underground Network)",
+    "group": "Design · GDD",
+    "sourcePath": "design/gdd/cave-generation.md",
+    "updatedAt": "2026-11-11",
+    "contentHash": "68a089c65eb5"
+  },
+  {
+    "slug": "crafting-furnace",
+    "title": "GDD - Crafting Table & Furnace",
+    "group": "Design · GDD",
+    "sourcePath": "design/gdd/crafting-furnace.md",
+    "updatedAt": "2026-12-09",
+    "contentHash": "87a685d450df"
+  },
+  {
+    "slug": "crafting-smelting",
+    "title": "GDD — Crafting & Smelting",
+    "group": "Design · GDD",
+    "sourcePath": "design/gdd/crafting-smelting.md",
+    "updatedAt": "2026-11-11",
+    "contentHash": "4ede14cfcd18"
+  },
+  {
+    "slug": "day-night-cycle",
+    "title": "GDD — Day/Night Cycle",
+    "group": "Design · GDD",
+    "sourcePath": "design/gdd/day-night-cycle.md",
+    "updatedAt": "2026-12-09",
+    "contentHash": "237f27030850"
+  },
+  {
+    "slug": "inventory-quickslots",
+    "title": "GDD — Inventory & Quick Slots",
+    "group": "Design · GDD",
+    "sourcePath": "design/gdd/inventory-quickslots.md",
+    "updatedAt": "2026-11-11",
+    "contentHash": "fe88cc64a676"
+  },
+  {
+    "slug": "items-loot",
+    "title": "GDD — Items & Loot",
+    "group": "Design · GDD",
+    "sourcePath": "design/gdd/items-loot.md",
+    "updatedAt": "2026-11-11",
+    "contentHash": "7cadbdc23795"
+  },
+  {
+    "slug": "items",
+    "title": "GDD - Items, Inventory & Durability",
+    "group": "Design · GDD",
+    "sourcePath": "design/gdd/items.md",
+    "updatedAt": "2026-12-09",
+    "contentHash": "9be4d6c39f7a"
+  },
+  {
+    "slug": "light-and-power",
+    "title": "GDD - Light & Power",
+    "group": "Design · GDD",
+    "sourcePath": "design/gdd/light-and-power.md",
+    "updatedAt": "2026-12-09",
+    "contentHash": "5573d24c6b8c"
+  },
+  {
+    "slug": "lighting-power",
+    "title": "GDD — Lighting & Power (Light Sources, Light Level, Sodium)",
+    "group": "Design · GDD",
+    "sourcePath": "design/gdd/lighting-power.md",
+    "updatedAt": "2026-11-11",
+    "contentHash": "6baafef21f39"
+  },
+  {
+    "slug": "mob-ai",
+    "title": "Mob AI — Goals, Memory, and Sensors",
+    "group": "Design · GDD",
+    "sourcePath": "design/gdd/mob-ai.md",
+    "updatedAt": "2026-12-07",
+    "contentHash": "ac50764295d7"
+  },
+  {
+    "slug": "mob-creeper",
+    "title": "GDD — Mob: Creeper",
+    "group": "Design · GDD",
+    "sourcePath": "design/gdd/mob-creeper.md",
+    "updatedAt": "2026-12-09",
+    "contentHash": "1d2992a7a55c"
+  },
+  {
+    "slug": "mob-eye-elemental",
+    "title": "GDD — Mob: Eye Elemental",
+    "group": "Design · GDD",
+    "sourcePath": "design/gdd/mob-eye-elemental.md",
+    "updatedAt": "2026-12-09",
+    "contentHash": "d688c2ccccee"
+  },
+  {
+    "slug": "mob-navigation",
+    "title": "Mob Navigation",
+    "group": "Design · GDD",
+    "sourcePath": "design/gdd/mob-navigation.md",
+    "updatedAt": "2026-12-07",
+    "contentHash": "2271ca4c357d"
+  },
+  {
+    "slug": "mob-rock-elemental",
+    "title": "GDD — Mob: Rock Elemental",
+    "group": "Design · GDD",
+    "sourcePath": "design/gdd/mob-rock-elemental.md",
+    "updatedAt": "2026-12-09",
+    "contentHash": "f17aec6a13b8"
+  },
+  {
+    "slug": "mob-skeleton",
+    "title": "GDD — Mob: Skeleton",
+    "group": "Design · GDD",
+    "sourcePath": "design/gdd/mob-skeleton.md",
+    "updatedAt": "2026-12-09",
+    "contentHash": "d9c0fd9485fb"
+  },
+  {
+    "slug": "mob-spawning",
+    "title": "GDD - Mob Spawning System",
+    "group": "Design · GDD",
+    "sourcePath": "design/gdd/mob-spawning.md",
+    "updatedAt": "2026-12-09",
+    "contentHash": "1dcf39f50de9"
+  },
+  {
+    "slug": "mob-spider",
+    "title": "GDD — Mob: Spider",
+    "group": "Design · GDD",
+    "sourcePath": "design/gdd/mob-spider.md",
+    "updatedAt": "2026-11-11",
+    "contentHash": "b15baf1a875b"
+  },
+  {
+    "slug": "mob-zombie",
+    "title": "GDD — Mob: Zombie",
+    "group": "Design · GDD",
+    "sourcePath": "design/gdd/mob-zombie.md",
+    "updatedAt": "2026-12-09",
+    "contentHash": "91edaab55ebc"
+  },
+  {
+    "slug": "natural-spawning",
+    "title": "Natural Spawning",
+    "group": "Design · GDD",
+    "sourcePath": "design/gdd/natural-spawning.md",
+    "updatedAt": "2026-12-09",
+    "contentHash": "4e6540be0a40"
+  },
+  {
+    "slug": "npc-colony",
+    "title": "GDD — NPC Colony",
+    "group": "Design · GDD",
+    "sourcePath": "design/gdd/npc-colony.md",
+    "updatedAt": "2026-11-09",
+    "contentHash": "cc8133980d7d"
+  },
+  {
+    "slug": "player-vitals",
+    "title": "GDD - Player Vitals (Health, XP, Level, Death, Respawn)",
+    "group": "Design · GDD",
+    "sourcePath": "design/gdd/player-vitals.md",
+    "updatedAt": "2026-12-09",
+    "contentHash": "fbff6565107f"
+  },
+  {
+    "slug": "poi-placement",
+    "title": "GDD — POI Placement",
+    "group": "Design · GDD",
+    "sourcePath": "design/gdd/poi-placement.md",
+    "updatedAt": "2026-11-09",
+    "contentHash": "a701a5e698bc"
+  },
+  {
+    "slug": "poi-system",
+    "title": "GDD — POI System (Points of Interest)",
+    "group": "Design · GDD",
+    "sourcePath": "design/gdd/poi-system.md",
+    "updatedAt": "2026-11-11",
+    "contentHash": "6000955effc5"
+  },
+  {
+    "slug": "save-load",
+    "title": "GDD — Save & Load",
+    "group": "Design · GDD",
+    "sourcePath": "design/gdd/save-load.md",
+    "updatedAt": "2026-11-11",
+    "contentHash": "11864f844600"
+  },
+  {
+    "slug": "voxel-chunk-pipeline",
+    "title": "Voxel Chunk Pipeline",
+    "group": "Design · GDD",
+    "sourcePath": "design/gdd/voxel-chunk-pipeline.md",
+    "updatedAt": "2026-12-07",
+    "contentHash": "e7acff4e5c2d"
+  },
+  {
+    "slug": "weapons-tools",
+    "title": "GDD — Weapons & Tools",
+    "group": "Design · GDD",
+    "sourcePath": "design/gdd/weapons-tools.md",
+    "updatedAt": "2026-12-09",
+    "contentHash": "69639db70294"
+  },
+  {
+    "slug": "weather-system",
+    "title": "Weather & Day/Night System — GDD",
+    "group": "Design · GDD",
+    "sourcePath": "design/gdd/weather-system.md",
+    "updatedAt": "2026-12-07",
+    "contentHash": "94b3811a79f8"
+  },
+  {
+    "slug": "weeping-angels",
+    "title": "GDD - Weeping Angels (Behavior)",
+    "group": "Design · GDD",
+    "sourcePath": "design/gdd/weeping-angels.md",
+    "updatedAt": "2026-12-09",
+    "contentHash": "d8d854bb6a4a"
+  },
+  {
+    "slug": "world-generation",
+    "title": "GDD — World Generation (Voxel)",
+    "group": "Design · GDD",
+    "sourcePath": "design/gdd/world-generation.md",
+    "updatedAt": "2026-11-11",
+    "contentHash": "153d84e0684c"
+  },
+  {
+    "slug": "architecture-readme",
+    "title": "Architecture Decision Records",
+    "group": "Architecture · ADR",
+    "sourcePath": "Docs/architecture/README.md",
+    "updatedAt": "2026-12-09",
+    "contentHash": "27a3a8466220"
+  },
+  {
+    "slug": "minecraft-gap-register",
+    "title": "Minecraft System Gap Register",
+    "group": "Architecture · ADR",
+    "sourcePath": "Docs/architecture/minecraft-gap-register.md",
+    "updatedAt": "2026-12-09",
+    "contentHash": "1c5a8f40bfef"
+  },
+  {
+    "slug": "minecraft-reference-porting-plan",
+    "title": "Minecraft Reference Porting Plan",
+    "group": "Architecture · ADR",
+    "sourcePath": "Docs/architecture/minecraft-reference-porting-plan.md",
+    "updatedAt": "2026-12-09",
+    "contentHash": "96a67288398e"
+  },
+  {
+    "slug": "voxel-performance-plan",
+    "title": "Voxel World Performance Plan",
+    "group": "Architecture · ADR",
+    "sourcePath": "Docs/architecture/voxel-performance-plan.md",
+    "updatedAt": "2026-11-09",
+    "contentHash": "216a418f7a4e"
+  },
+  {
+    "slug": "technical-contract",
+    "title": "Technical Contract — MinecraftDeWish",
+    "group": "Architecture · ADR",
+    "sourcePath": "Docs/technical-contract.md",
+    "updatedAt": "2026-12-09",
+    "contentHash": "23dbf69ecc00"
+  },
+  {
+    "slug": "adr-0001-lumen-mandatory",
+    "title": "ADR-0001: Lumen Is Mandatory on Every Quality Level",
+    "group": "Architecture · ADR",
+    "sourcePath": "Docs/architecture/adr-0001-lumen-mandatory.md",
+    "updatedAt": "2026-11-09",
+    "contentHash": "192db14698f4"
+  },
+  {
+    "slug": "adr-0002-generated-vs-player-voxel-writes",
+    "title": "ADR-0002: Generated Voxel Writes Are Not Player Edits",
+    "group": "Architecture · ADR",
+    "sourcePath": "Docs/architecture/adr-0002-generated-vs-player-voxel-writes.md",
+    "updatedAt": "2026-11-09",
+    "contentHash": "8dfead7ec376"
+  },
+  {
+    "slug": "adr-0003-block-crack-overlay-driver",
+    "title": "ADR-0003: Block Crack Overlay Is Driven by the Blueprint Mining Timer",
+    "group": "Architecture · ADR",
+    "sourcePath": "Docs/architecture/adr-0003-block-crack-overlay-driver.md",
+    "updatedAt": "2026-11-10",
+    "contentHash": "72b46b4ec20c"
+  },
+  {
+    "slug": "adr-0004-render-policy",
+    "title": "ADR-0004 — Rendering policy: ray tracing, Nanite scope, Substrate",
+    "group": "Architecture · ADR",
+    "sourcePath": "Docs/architecture/adr-0004-render-policy.md",
+    "updatedAt": "2026-12-08",
+    "contentHash": "365416e4556e"
+  },
+  {
+    "slug": "adr-0005-combat-architecture",
+    "title": "ADR-0005 — Combat and ability architecture: custom action layer with GAS-ready contract",
+    "group": "Architecture · ADR",
+    "sourcePath": "Docs/architecture/adr-0005-combat-architecture.md",
+    "updatedAt": "2026-12-09",
+    "contentHash": "29860c346d06"
+  },
+  {
+    "slug": "adr-0006-equipment-presentation",
+    "title": "ADR-0006 — Equipment presentation: static-mesh tools on sockets, skeletal arms, montage contract",
+    "group": "Architecture · ADR",
+    "sourcePath": "Docs/architecture/adr-0006-equipment-presentation.md",
+    "updatedAt": "2026-11-11",
+    "contentHash": "fd33f7ecfbf7"
+  },
+  {
+    "slug": "adr-0007-tools-data-model",
+    "title": "ADR-0007 — Tools and weapons data model: DT_Tools replaces hardcoded values",
+    "group": "Architecture · ADR",
+    "sourcePath": "Docs/architecture/adr-0007-tools-data-model.md",
+    "updatedAt": "2026-11-11",
+    "contentHash": "c3a587bfb795"
+  },
+  {
+    "slug": "adr-0008-blender-pipeline",
+    "title": "ADR-0008 — Blender to Unreal asset pipeline",
+    "group": "Architecture · ADR",
+    "sourcePath": "Docs/architecture/adr-0008-blender-pipeline.md",
+    "updatedAt": "2026-11-11",
+    "contentHash": "9e3f08fb5812"
+  },
+  {
+    "slug": "adr-0009-mob-behavior-architecture",
+    "title": "ADR-0009 — Mob behavior architecture: C++ base, Blueprint content, StateTree decisions",
+    "group": "Architecture · ADR",
+    "sourcePath": "Docs/architecture/adr-0009-mob-behavior-architecture.md",
+    "updatedAt": "2026-12-08",
+    "contentHash": "bd7f3d57d18c"
+  },
+  {
+    "slug": "adr-0010-mob-skeletons",
+    "title": "ADR-0010 — Mob skeletons and animation sharing",
+    "group": "Architecture · ADR",
+    "sourcePath": "Docs/architecture/adr-0010-mob-skeletons.md",
+    "updatedAt": "2026-11-11",
+    "contentHash": "a4604830f7c0"
+  },
+  {
+    "slug": "adr-0011-data-oriented-chunk-store",
+    "title": "ADR-0011: Paletted voxel sections and asynchronous chunk pipeline",
+    "group": "Architecture · ADR",
+    "sourcePath": "Docs/architecture/adr-0011-data-oriented-chunk-store.md",
+    "updatedAt": "2026-12-07",
+    "contentHash": "a22c5f6eb48b"
+  },
+  {
+    "slug": "adr-0012-off-thread-meshing-pipeline",
+    "title": "ADR-0012: Off-thread meshing pipeline",
+    "group": "Architecture · ADR",
+    "sourcePath": "Docs/architecture/adr-0012-off-thread-meshing-pipeline.md",
+    "updatedAt": "2026-12-07",
+    "contentHash": "7d3c420b09dd"
+  },
+  {
+    "slug": "adr-0013-custom-scene-proxy",
+    "title": "ADR-0013: Custom scene proxy with pooled RHI buffers",
+    "group": "Architecture · ADR",
+    "sourcePath": "Docs/architecture/adr-0013-custom-scene-proxy.md",
+    "updatedAt": "2026-11-11",
+    "contentHash": "1c108091cd2b"
+  },
+  {
+    "slug": "adr-0014-terrain-material-split",
+    "title": "ADR-0014: Terrain material split (Opaque / Cutout / Translucent)",
+    "group": "Architecture · ADR",
+    "sourcePath": "Docs/architecture/adr-0014-terrain-material-split.md",
+    "updatedAt": "2026-11-11",
+    "contentHash": "8cef6c1f6eed"
+  },
+  {
+    "slug": "adr-0015-greedy-meshing-baked-ao",
+    "title": "ADR-0015: Greedy meshing with baked ambient occlusion",
+    "group": "Architecture · ADR",
+    "sourcePath": "Docs/architecture/adr-0015-greedy-meshing-baked-ao.md",
+    "updatedAt": "2026-11-11",
+    "contentHash": "2a280f1b5329"
+  },
+  {
+    "slug": "adr-0016-weather-system",
+    "title": "ADR-0016: Weather & Day/Night System Architecture",
+    "group": "Architecture · ADR",
+    "sourcePath": "Docs/architecture/adr-0016-weather-system.md",
+    "updatedAt": "2026-11-11",
+    "contentHash": "8e0f33d07db2"
+  },
+  {
+    "slug": "adr-0017-weather-assets",
+    "title": "ADR-0017: Weather Niagara and Post-Process Material Assets",
+    "group": "Architecture · ADR",
+    "sourcePath": "Docs/architecture/adr-0017-weather-assets.md",
+    "updatedAt": "2026-11-11",
+    "contentHash": "1baf5e08cdc9"
+  },
+  {
+    "slug": "adr-0018-viewmodel-system",
+    "title": "ADR-0018: First-Person Viewmodel and Tool Equipment System",
+    "group": "Architecture · ADR",
+    "sourcePath": "Docs/architecture/adr-0018-viewmodel-system.md",
+    "updatedAt": "2026-11-11",
+    "contentHash": "03d2ba61842e"
+  },
+  {
+    "slug": "adr-0019-mob-blueprint-architecture",
+    "title": "ADR-0019: Mob Blueprint Architecture — C++ Base, Blueprint Content, StateTree Decisions",
+    "group": "Architecture · ADR",
+    "sourcePath": "Docs/architecture/adr-0019-mob-blueprint-architecture.md",
+    "updatedAt": "2026-12-09",
+    "contentHash": "03144dd79f80"
+  },
+  {
+    "slug": "adr-0020-deterministic-multicore-simulation",
+    "title": "ADR-0020: Deterministic multicore simulation",
+    "group": "Architecture · ADR",
+    "sourcePath": "Docs/architecture/adr-0020-deterministic-multicore-simulation.md",
+    "updatedAt": "2026-12-08",
+    "contentHash": "e260c8306533"
+  },
+  {
+    "slug": "adr-0021-weeping-angel-component",
+    "title": "ADR-0021: Weeping Angel behavior component",
+    "group": "Architecture · ADR",
+    "sourcePath": "Docs/architecture/adr-0021-weeping-angel-component.md",
+    "updatedAt": "2026-12-09",
+    "contentHash": "9397911daf5e"
+  },
+  {
+    "slug": "adr-0022-entity-records-activation",
+    "title": "ADR-0022: Entity records and chunk activation",
+    "group": "Architecture · ADR",
+    "sourcePath": "Docs/architecture/adr-0022-entity-records-activation.md",
+    "updatedAt": "2026-12-09",
+    "contentHash": "83ba1c454bc3"
+  },
+  {
+    "slug": "adr-0023-gas-character-stats",
+    "title": "ADR-0023: GAS-based character stats and damage",
+    "group": "Architecture · ADR",
+    "sourcePath": "Docs/architecture/adr-0023-gas-character-stats.md",
+    "updatedAt": "2026-12-09",
+    "contentHash": "a93ded7c2800"
+  },
+  {
+    "slug": "adr-0024-celestial-vault-sky",
+    "title": "ADR-0024: Celestial Vault as the sky and time-of-day authority",
+    "group": "Architecture · ADR",
+    "sourcePath": "Docs/architecture/adr-0024-celestial-vault-sky.md",
+    "updatedAt": "2026-12-09",
+    "contentHash": "14ae2e38559e"
+  },
+  {
+    "slug": "adr-0025-mob-persistence-soft-despawn",
+    "title": "ADR-0025: Mob persistence and Minecraft-style soft despawn",
+    "group": "Architecture · ADR",
+    "sourcePath": "Docs/architecture/adr-0025-mob-persistence-soft-despawn.md",
+    "updatedAt": "2026-12-09",
+    "contentHash": "a6281b054589"
+  },
+  {
+    "slug": "systems-reference",
+    "title": "Systems Technical Reference — MinecraftDeWish",
+    "group": "Systems Reference",
+    "sourcePath": "Docs/SYSTEMS_REFERENCE.md",
+    "updatedAt": "2026-12-09",
+    "contentHash": "3b4c89bbc366"
+  },
+  {
+    "slug": "block-registry",
+    "title": "Block Registry — MinecraftDeWish",
+    "group": "Systems Reference",
+    "sourcePath": "Docs/BLOCK_REGISTRY.md",
+    "updatedAt": "2026-11-09",
+    "contentHash": "a9458092bab0"
+  },
+  {
+    "slug": "mob-registry",
+    "title": "Hostile Mob Registry — MinecraftDeWish",
+    "group": "Systems Reference",
+    "sourcePath": "Docs/MOB_REGISTRY.md",
+    "updatedAt": "2026-12-09",
+    "contentHash": "1202ea2ec10b"
+  },
+  {
+    "slug": "tool-registry",
+    "title": "Tool & Baubles Equipment Registry — MinecraftDeWish",
+    "group": "Systems Reference",
+    "sourcePath": "Docs/TOOL_REGISTRY.md",
+    "updatedAt": "2026-12-09",
+    "contentHash": "e7dd13afb1f9"
+  },
+  {
+    "slug": "art-bible",
+    "title": "Art Bible — LAMPLIGHTER (MinecraftDeWish)",
+    "group": "Art & UI",
+    "sourcePath": "Docs/art/art-bible.md",
+    "updatedAt": "2026-11-12",
+    "contentHash": "7501cfea7ac4"
+  },
+  {
+    "slug": "style-guide",
+    "title": "Visual Style Guide — LAMPLIGHTER (MinecraftDeWish)",
+    "group": "Art & UI",
+    "sourcePath": "Docs/art/style-guide.md",
+    "updatedAt": "2026-11-12",
+    "contentHash": "a642e22ba2bd"
+  },
+  {
+    "slug": "ui-direction",
+    "title": "UI Direction — LAMPLIGHTER",
+    "group": "Art & UI",
+    "sourcePath": "design/ui/ui-direction.md",
+    "updatedAt": "2026-11-10",
+    "contentHash": "26ff2c3f2624"
+  },
+  {
+    "slug": "release-v0-3-0-alpha",
+    "title": "🎮 MinecraftDeWish — v0.3.0-alpha Pre-Release",
+    "group": "Release Notes",
+    "sourcePath": "RELEASE_v0.3.0-alpha.md",
+    "updatedAt": "2026-12-09",
+    "contentHash": "3180a257038a"
+  },
+  {
+    "slug": "release-v0-2-0-alpha",
+    "title": "⛏️ MinecraftDeWish — v0.2.0-alpha Pre-Release",
+    "group": "Release Notes",
+    "sourcePath": "RELEASE_v0.2.0-alpha.md",
+    "updatedAt": "2026-11-09",
+    "contentHash": "a20fbe5f23f7"
+  },
+  {
+    "slug": "pre-release",
+    "title": "⛏️ MinecraftDeWish — v0.1.0-alpha Pre-Release",
+    "group": "Release Notes",
+    "sourcePath": "PRE_RELEASE.md",
+    "updatedAt": "2026-11-09",
+    "contentHash": "8f5dcfa77099"
+  }
+]

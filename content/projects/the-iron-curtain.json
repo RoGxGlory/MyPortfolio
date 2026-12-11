@@ -1,0 +1,41 @@
+{
+  "id": "the-iron-curtain",
+  "title": "The Iron Curtain",
+  "description": "A co-op survival horror game, where you play as an agent in a team of up to four players tasked with investigating paranormal events to track and capture the supernatural entities responsible",
+  "fullDescription": "The Iron Curtain is a multiplayer survival horror experience built in Unreal Engine. Players work together to investigate paranormal activities, using various tools to detect and capture supernatural entities. The game features atmospheric environments, advanced networking for 4-player co-op, and dynamic AI behaviors that adapt to player actions.",
+  "detailedFeatures": [
+    "4-player online co-op with dedicated server architecture",
+    "Advanced AI system with dynamic behavior trees",
+    "Environmental storytelling through interactive objects",
+    "Voice proximity chat integration",
+    "Equipment system with specialized ghost-hunting tools",
+    "Procedural mission generation with varying objectives"
+  ],
+  "technicalChallenges": "Implementing robust networked gameplay with client-side prediction and server reconciliation for smooth multiplayer experience. Created an AI director system that dynamically adjusts difficulty based on player performance and team coordination.",
+  "myRole": "Lead Programmer - Architected the core technical systems, including the 4-player co-op networking and the dynamic AI director. Led the implementation of all major gameplay mechanics, from the AI behavior trees to the procedural mission generation, and collaborated with design to ensure technical execution.",
+  "tags": [
+    "Unreal Engine",
+    "Networking",
+    "Gameplay Programming"
+  ],
+  "image": "ProjectsImages/TheIronCurtain.png",
+  "video": "",
+  "videoType": "local",
+  "gradient": "from-pink-500 to-red-500",
+  "github": "https://github.com/RoGxGlory/TheIronCurtain",
+  "demo": "",
+  "order": 14,
+  "status": "prototype",
+  "statusLabel": "Student project",
+  "sync": {
+    "repo": "RoGxGlory/TheIronCurtain",
+    "docs": [
+      {
+        "group": "Overview",
+        "files": [
+          "README.md"
+        ]
+      }
+    ]
+  }
+}

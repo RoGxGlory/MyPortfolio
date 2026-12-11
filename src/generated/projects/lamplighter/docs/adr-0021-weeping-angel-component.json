@@ -1,0 +1,61 @@
+{
+  "slug": "adr-0021-weeping-angel-component",
+  "title": "ADR-0021: Weeping Angel behavior component",
+  "group": "Architecture · ADR",
+  "sourcePath": "Docs/architecture/adr-0021-weeping-angel-component.md",
+  "updatedAt": "2026-12-09",
+  "contentHash": "9397911daf5e",
+  "html": "<h2 id=\"status\">Status</h2>\n<p>Accepted</p>\n<h2 id=\"date\">Date</h2>\n<p>2026-12-08</p>\n<h2 id=\"references\">References</h2>\n<ul>\n<li><code>design/gdd/angels.md</code></li>\n<li><code>Docs/architecture/adr-0009-mob-behavior-architecture.md</code></li>\n<li><code>Docs/architecture/adr-0019-mob-blueprint-architecture.md</code></li>\n<li><code>Source/MinecraftDeWish/Public/AI/WeepingAngelComponent.h</code></li>\n<li><code>Source/MinecraftDeWish/Public/AI/WeepingAngelRules.h</code></li>\n</ul>\n<h2 id=\"context\">Context</h2>\n<p>The generic mob stack (<code>AMobCharacter</code>, <code>FMobGoalScheduler</code>, StateTree/perception) models\npatrol, chase, melee, ranged, flee, and fuse. The Weeping Angel is not a stronger zombie: its\nentire decision model is attention, darkness, invulnerability, contact death, and breaching.\nPutting those rules into the generic scheduler would add special cases to every mob and make the\nAngel&#39;s pose/statue semantics fight the locomotion animation blueprint.</p>\n<p>The Angel assets are static pose meshes (<code>SM_WeepingAngel_Idle</code>, <code>MidStride</code>, <code>Point</code>,\n<code>Attack</code>, etc.), not a skeletal mesh with locomotion clips. A pose swap is both cheaper and more\nfaithful to a statue that moves only when unobserved.</p>\n<h2 id=\"decision\">Decision</h2>\n<ol>\n<li><strong><code>UWeepingAngelComponent</code> owns the Angel rules.</strong> It is attached to\n<code>BP_WeepingAngel</code>, a direct child of <code>AMobCharacter</code>. It owns observation, light gating,\ncontact, breaching, hearing, activation, and pose selection.</li>\n<li><strong>Generic AI is bypassed.</strong> <code>FMobDefinition::bUseCustomBehavior</code> is true for the Angel and\n<code>AMobCharacter::TickAIStateMachine</code> returns immediately. The Angel has no AIController and\nuses <code>CharacterMovement</code> with <code>bRunPhysicsWithNoController</code>.</li>\n<li><strong>The movement gate is <code>IsDark AND NOT IsObserved</code>.</strong> The GDD formula says\n<code>(IsDark OR IsNight)</code>, but its prose and acceptance criteria require a lit room at night to\nfreeze the Angel. The implementation follows the acceptance criteria; light already encodes\nnight (moonlight is dark).</li>\n<li><strong>Observation is latched.</strong> A continuous player view accumulates <code>ObservationSeconds</code>; any\nbreak resets it. <code>ObservationLatchTime</code> defaults to 0.15 s. Player FOV is 55° half-angle,\nrange 25 blocks, with a head/torso visibility trace. <code>SetExternallyObserved</code> is the hook for\npowered cameras with an operator.</li>\n<li><strong>Contact is binary.</strong> At 1.5 blocks the player is killed through <code>UPlayerVitalSystem</code>, not\ndamaged.</li>\n<li><strong>Breaching is flat and timed.</strong> While unobserved and blocked, the Angel breaks one adjacent\nnon-bedrock voxel every 5 s. It uses <code>AWorldGenerator::BreakBlockAtVoxel</code>.</li>\n<li><strong>Hearing uses the world noise delegate.</strong> <code>OnNoiseEmitted</code> is attenuated by four blocks per\nsolid voxel; a heard event sets an investigation target and wakes the Angel.</li>\n<li><strong>Pose swapping is data-driven.</strong> Idle/Stalk/Attack pose arrays are soft references on the\ncomponent; <code>AngelPoseMesh</code> is a single static mesh component. This avoids a skeletal mesh and\nlocomotion ABP that the statue does not need.</li>\n<li><strong>Mesh orientation is centralized.</strong> <code>AMobCharacter::MeshYawOffsetDegrees</code> defaults to -90°\nbecause the Blender exports face +Y while Unreal characters face +X. The Angel&#39;s static pose\nmesh uses the same offset.</li>\n</ol>\n<h2 id=\"consequences\">Consequences</h2>\n<h3 id=\"positive\">Positive</h3>\n<ul>\n<li>Angel rules are isolated and testable through pure <code>AngelRules</code> functions.</li>\n<li>The generic mob scheduler stays free of Angel-specific states.</li>\n<li>Static pose meshes give the statue a readable silhouette and cheap animation.</li>\n<li>Invulnerability, contact death, and breach are explicit data/component behavior.</li>\n<li>Cameras, POIs, and convergence can integrate through a small public hook\n(<code>SetExternallyObserved</code>, <code>NotifyNoise</code>) without changing the Angel core.</li>\n</ul>\n<h3 id=\"negative\">Negative</h3>\n<ul>\n<li>The Angel is a second movement/decision path beside the generic mob AI.</li>\n<li>No navigation-mesh pathfinding yet: it moves directly and breaches adjacent geometry.</li>\n<li>Pose changes are discrete; there is no skeletal blend between poses.</li>\n<li>Camera/operator and POI/nest population remain outside this component.</li>\n</ul>\n<h3 id=\"risks\">Risks</h3>\n<ul>\n<li><strong>Direct movement may clip corners</strong>: the capsule and <code>CharacterMovement</code> handle step height;\npathfinding is deferred.</li>\n<li><strong>Observation trace cost</strong>: two line traces at 20 Hz per Angel. Keep Angel counts bounded by\nPOI/nest rules.</li>\n<li><strong>Static mesh Nanite/VSM interaction</strong>: Angel meshes are Nanite; VSM is disabled project-wide\nbecause of procedural terrain. Revisit if Nanite statues need VSM-quality shadows.</li>\n<li><strong>GDD contradiction</strong>: the canonical formula was not followed literally. The acceptance\ncriteria and prose were treated as authoritative; update the GDD formula in a design pass.</li>\n</ul>\n<h2 id=\"validation\">Validation</h2>\n<ul>\n<li><code>MinecraftDeWish.Angel.Definition</code> pins the Angel definition flags.</li>\n<li><code>MinecraftDeWish.Angel.ObservationRules</code> covers cone, range, latch, light gate, noise\nattenuation, and contact distance.</li>\n<li><code>BP_WeepingAngel</code> compiles with <code>AngelPoseMesh</code> and <code>AngelBehavior</code>; <code>MobType</code>,\n<code>AIControllerClass</code>, <code>AutoPossessAI</code>, capsule, movement, and yaw offset were verified through\nthe editor bridge.</li>\n<li>Full automation suite passes after the change (<strong>51/51</strong> on 2026-12-09).</li>\n<li>Runtime PIE validation of Angel stalk/contact/breach/dormancy remains pending; tracked as\n<code>AI-01</code> in <code>production/BACKLOG.md</code>.</li>\n</ul>\n",
+  "headings": [
+    {
+      "id": "status",
+      "text": "Status",
+      "level": 2
+    },
+    {
+      "id": "date",
+      "text": "Date",
+      "level": 2
+    },
+    {
+      "id": "references",
+      "text": "References",
+      "level": 2
+    },
+    {
+      "id": "context",
+      "text": "Context",
+      "level": 2
+    },
+    {
+      "id": "decision",
+      "text": "Decision",
+      "level": 2
+    },
+    {
+      "id": "consequences",
+      "text": "Consequences",
+      "level": 2
+    },
+    {
+      "id": "positive",
+      "text": "Positive",
+      "level": 3
+    },
+    {
+      "id": "negative",
+      "text": "Negative",
+      "level": 3
+    },
+    {
+      "id": "risks",
+      "text": "Risks",
+      "level": 3
+    },
+    {
+      "id": "validation",
+      "text": "Validation",
+      "level": 2
+    }
+  ]
+}

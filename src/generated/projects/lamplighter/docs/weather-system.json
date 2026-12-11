@@ -1,0 +1,96 @@
+{
+  "slug": "weather-system",
+  "title": "Weather & Day/Night System — GDD",
+  "group": "Design · GDD",
+  "sourcePath": "design/gdd/weather-system.md",
+  "updatedAt": "2026-12-07",
+  "contentHash": "94b3811a79f8",
+  "html": "<p><strong>Status:</strong> Draft\n<strong>Date:</strong> 2026-11-11\n<strong>Author:</strong> Systems Designer (delegated from Technical Director)\n<strong>References:</strong> Docs/SYSTEMS_REFERENCE.md (§9 UDayNightCycleSystem), design/art/art-direction.md (§9)</p>\n<h2 id=\"1-overview\">1. Overview</h2>\n<p>A dynamic atmosphere system that modulates the world&#39;s mood through day/night\ncycle and weather, while keeping the base grade (LUT) constant. The player\nfeels the weather without the screen changing colour. The system extends the\nexisting <code>UDayNightCycleSystem</code> with weather states, fog, rain, ash storms and\nclear sky, each affecting light, particles, audio and mob behavior.</p>\n<h2 id=\"2-player-fantasy\">2. Player Fantasy</h2>\n<p>The world breathes. Most of the time it is oppressive — cold, foggy, sodium-lit.\nBut the weather shifts: a rare clear sky feels almost more unsettling than the\nfog, because you can see further. Rain washes the world and makes surfaces gleam.\nAsh storms choke the air and turn the world grey. The player reads the weather\nas a threat indicator, not as a decoration.</p>\n<h2 id=\"3-detailed-rules\">3. Detailed Rules</h2>\n<h3 id=\"3-1-day-night-cycle-existing-20-min\">3.1 Day/Night Cycle (existing, 20 min)</h3>\n<ul>\n<li><strong>Day (0.00–0.50, 10 min):</strong> sun traverses east→zenith→west. Hostile mobs\nburn in sunlight. Visibility high.</li>\n<li><strong>Night (0.50–1.00, 10 min):</strong> moonlight. Hostile mobs spawn in unlit areas.\nVisibility low.</li>\n</ul>\n<h3 id=\"3-2-weather-states\">3.2 Weather States</h3>\n<p>Five weather states, each with a duration and transition:</p>\n<table>\n<thead>\n<tr>\n<th>State</th>\n<th>Duration</th>\n<th>Transition</th>\n<th>Effect</th>\n</tr>\n</thead>\n<tbody><tr>\n<td><strong>Clear</strong></td>\n<td>2-4 min</td>\n<td>from any (rare, 10% chance)</td>\n<td>Full visibility, no particles, calm audio</td>\n</tr>\n<tr>\n<td><strong>Overcast</strong></td>\n<td>5-8 min</td>\n<td>default state</td>\n<td>Moderate fog, muted light, baseline ambiance</td>\n</tr>\n<tr>\n<td><strong>Rain</strong></td>\n<td>3-5 min</td>\n<td>from Overcast (30% chance)</td>\n<td>Wet surfaces, reflections, audio wash, reduced visibility</td>\n</tr>\n<tr>\n<td><strong>Fog</strong></td>\n<td>4-6 min</td>\n<td>from Overcast (20% chance) or Rain</td>\n<td>Thick fog, 30-50 block visibility, high tension</td>\n</tr>\n<tr>\n<td><strong>Ash Storm</strong></td>\n<td>2-3 min</td>\n<td>from any (5% chance, night only)</td>\n<td>Grey particles, wind, noise, reduced visibility, mobs more aggressive</td>\n</tr>\n</tbody></table>\n<h3 id=\"3-3-transitions\">3.3 Transitions</h3>\n<ul>\n<li>Transitions take 30-60 seconds (smooth lerp of fog density, light intensity,\nparticle spawn rate).</li>\n<li>Weather changes only at dawn/dusk boundaries or after a minimum duration.</li>\n<li>No instant weather changes — always a gradual shift.</li>\n</ul>\n<h3 id=\"3-4-effects-per-state\">3.4 Effects per state</h3>\n<table>\n<thead>\n<tr>\n<th>Effect</th>\n<th>Clear</th>\n<th>Overcast</th>\n<th>Rain</th>\n<th>Fog</th>\n<th>Ash Storm</th>\n</tr>\n</thead>\n<tbody><tr>\n<td>Fog density</td>\n<td>0.0</td>\n<td>0.3</td>\n<td>0.2</td>\n<td>0.8</td>\n<td>0.6</td>\n</tr>\n<tr>\n<td>Visibility (blocks)</td>\n<td>120</td>\n<td>80</td>\n<td>60</td>\n<td>30</td>\n<td>40</td>\n</tr>\n<tr>\n<td>Ambient light</td>\n<td>1.0</td>\n<td>0.7</td>\n<td>0.6</td>\n<td>0.4</td>\n<td>0.3</td>\n</tr>\n<tr>\n<td>Surface wetness</td>\n<td>0.0</td>\n<td>0.0</td>\n<td>0.8</td>\n<td>0.2</td>\n<td>0.0</td>\n</tr>\n<tr>\n<td>Particle spawn (dust)</td>\n<td>0.5</td>\n<td>1.0</td>\n<td>0.3</td>\n<td>0.1</td>\n<td>2.0</td>\n</tr>\n<tr>\n<td>Rain particles</td>\n<td>0</td>\n<td>0</td>\n<td>1</td>\n<td>0</td>\n<td>0</td>\n</tr>\n<tr>\n<td>Ash particles</td>\n<td>0</td>\n<td>0</td>\n<td>0</td>\n<td>0</td>\n<td>1</td>\n</tr>\n<tr>\n<td>Mob aggression</td>\n<td>1.0</td>\n<td>1.0</td>\n<td>0.8</td>\n<td>1.2</td>\n<td>1.5</td>\n</tr>\n<tr>\n<td>Mob spawn rate</td>\n<td>1.0</td>\n<td>1.0</td>\n<td>0.7</td>\n<td>1.3</td>\n<td>1.5</td>\n</tr>\n</tbody></table>\n<h3 id=\"3-4-1-engine-mapping-implemented-2026-12-07\">3.4.1 Engine mapping (implemented 2026-12-07)</h3>\n<ul>\n<li>The table&#39;s fog values are design weights, not engine density. The runtime maps them to\n<code>ExponentialHeightFog</code>: <code>Density = 0.002 + weight² × 0.30</code>, multiplied by <code>1.4</code> at night.\nFog weight 0.8 therefore produces density 0.194 by day and 0.272 at night, which visibly cuts\nthe view distance instead of only tinting the sky.</li>\n<li>Weather colors: rain grey-blue, fog grey, ash warm brown, clear/night dark blue.</li>\n<li>Rain and ash are instanced particle fields that follow the player. They are suppressed when\nthe player is covered unless <code>mdw.Env.ForceWeatherVisuals 1</code> is set for diagnostics.</li>\n<li>The static sky sphere is hidden when <code>SkyAtmosphere</code> is present; the atmosphere is corrected\nto a blue Rayleigh color and driven by the moving directional light.</li>\n<li>Manual visual verification: <code>mdw.Env.SetTime 0.25</code> and <code>mdw.Env.SetWeather 2</code> (rain),\n<code>3</code> (fog), or <code>4</code> (ash). <code>-VisualAudit</code> captures the full sequence.</li>\n</ul>\n<h3 id=\"3-5-weather-and-angel-behavior\">3.5 Weather and Angel behavior</h3>\n<ul>\n<li><strong>Clear sky:</strong> Angel is more visible at distance. Player can spot it earlier.\nAngel is more cautious (slower approach).</li>\n<li><strong>Fog/Ash Storm:</strong> Angel is harder to spot. Player has less reaction time.\nAngel is more aggressive (faster approach when not observed).</li>\n<li><strong>Rain:</strong> no direct effect on Angel. Wet surfaces may affect player movement.</li>\n</ul>\n<h2 id=\"4-formulas\">4. Formulas</h2>\n<h3 id=\"weather-selection-per-day-night-boundary\">Weather selection (per day/night boundary)</h3>\n<pre><code>P(weather) = base_weight[weather] * time_of_day_modifier * previous_weather_modifier\n</code></pre>\n<ul>\n<li>base_weight: Clear=0.10, Overcast=0.40, Rain=0.20, Fog=0.20, AshStorm=0.05 (night only)</li>\n<li>time_of_day_modifier: day → Clear×2, AshStorm×0; night → Fog×1.5, AshStorm×3</li>\n<li>previous_weather_modifier: no same weather twice in a row; Rain → Fog×2; Fog → Clear×2</li>\n</ul>\n<h3 id=\"fog-density-lerp\">Fog density lerp</h3>\n<pre><code>FogDensity(t) = Lerp(CurrentFog, TargetFog, t / TransitionDuration)\n</code></pre>\n<p>where t is time since weather change, TransitionDuration = 30-60s.</p>\n<h3 id=\"ambient-light-modifier\">Ambient light modifier</h3>\n<pre><code>AmbientLight = BaseAmbient * TimeOfDayFactor * WeatherFactor\n</code></pre>\n<ul>\n<li>TimeOfDayFactor: day=1.0, night=0.3</li>\n<li>WeatherFactor: from table above</li>\n</ul>\n<h2 id=\"5-edge-cases\">5. Edge Cases</h2>\n<ul>\n<li><strong>Weather change during mining:</strong> mining continues, crack overlay unaffected. Weather transition is visual only.</li>\n<li><strong>Weather change during combat:</strong> combat unaffected. Weather does not pause gameplay.</li>\n<li><strong>Save/load:</strong> weather state and time-of-day are saved and restored.</li>\n<li><strong>First spawn:</strong> weather starts as Overcast (neutral default).</li>\n<li><strong>Indoor areas:</strong> weather effects (rain, ash) are suppressed indoors (detected by sky exposure).</li>\n<li><strong>Performance:</strong> weather particles use Niagara, capped at 2000 particles total. Fog is a post-process, not volumetric.</li>\n</ul>\n<h2 id=\"6-dependencies\">6. Dependencies</h2>\n<ul>\n<li><code>UDayNightCycleSystem</code> (existing) — extended with weather</li>\n<li><code>AWorldGenerator</code> — sky exposure queries for indoor detection</li>\n<li>Niagara particle systems (new: NS_Rain, NS_AshStorm, NS_DustMote existing)</li>\n<li>Post-process material for fog (new: M_PP_Fog)</li>\n<li>Audio system (new: rain ambience, wind, thunder)</li>\n<li><code>UMobSpawnerSystem</code> — weather affects spawn rate and mob aggression</li>\n</ul>\n<h2 id=\"7-tuning-knobs\">7. Tuning Knobs</h2>\n<table>\n<thead>\n<tr>\n<th>Knob</th>\n<th>Default</th>\n<th>Range</th>\n<th>Effect</th>\n</tr>\n</thead>\n<tbody><tr>\n<td><code>CycleDurationSeconds</code></td>\n<td>1200.0</td>\n<td>600-2400</td>\n<td>Day/night cycle length</td>\n</tr>\n<tr>\n<td><code>WeatherTransitionDuration</code></td>\n<td>45.0</td>\n<td>15-120</td>\n<td>Weather change lerp time</td>\n</tr>\n<tr>\n<td><code>FogDensityMax</code></td>\n<td>0.8</td>\n<td>0.3-1.0</td>\n<td>Maximum fog density</td>\n</tr>\n<tr>\n<td><code>AshStormProbability</code></td>\n<td>0.05</td>\n<td>0.0-0.2</td>\n<td>Chance of ash storm at night</td>\n</tr>\n<tr>\n<td><code>ClearSkyProbability</code></td>\n<td>0.10</td>\n<td>0.0-0.3</td>\n<td>Chance of clear sky</td>\n</tr>\n<tr>\n<td><code>RainParticleRate</code></td>\n<td>500</td>\n<td>100-2000</td>\n<td>Rain particle spawn rate</td>\n</tr>\n<tr>\n<td><code>AshParticleRate</code></td>\n<td>300</td>\n<td>50-1000</td>\n<td>Ash particle spawn rate</td>\n</tr>\n<tr>\n<td><code>MobAggressionFogMultiplier</code></td>\n<td>1.2</td>\n<td>1.0-2.0</td>\n<td>Mob aggression in fog</td>\n</tr>\n</tbody></table>\n<h2 id=\"8-acceptance-criteria\">8. Acceptance Criteria</h2>\n<ul>\n<li><input disabled=\"\" type=\"checkbox\"> Weather changes are smooth (no instant pops)</li>\n<li><input disabled=\"\" type=\"checkbox\"> Fog reduces visibility to 30 blocks in Fog state</li>\n<li><input disabled=\"\" type=\"checkbox\"> Rain produces wet surface reflections</li>\n<li><input disabled=\"\" type=\"checkbox\"> Ash storm produces grey particles and wind</li>\n<li><input disabled=\"\" type=\"checkbox\"> Clear sky is rare and feels unsettling</li>\n<li><input disabled=\"\" type=\"checkbox\"> Weather state is saved and restored</li>\n<li><input disabled=\"\" type=\"checkbox\"> Weather affects mob spawn rate and aggression</li>\n<li><input disabled=\"\" type=\"checkbox\"> Performance: weather particles &lt; 2000 total, fog is post-process only</li>\n<li><input disabled=\"\" type=\"checkbox\"> Weather transition doesn&#39;t cause frame hitches</li>\n</ul>\n",
+  "headings": [
+    {
+      "id": "1-overview",
+      "text": "1. Overview",
+      "level": 2
+    },
+    {
+      "id": "2-player-fantasy",
+      "text": "2. Player Fantasy",
+      "level": 2
+    },
+    {
+      "id": "3-detailed-rules",
+      "text": "3. Detailed Rules",
+      "level": 2
+    },
+    {
+      "id": "3-1-day-night-cycle-existing-20-min",
+      "text": "3.1 Day/Night Cycle (existing, 20 min)",
+      "level": 3
+    },
+    {
+      "id": "3-2-weather-states",
+      "text": "3.2 Weather States",
+      "level": 3
+    },
+    {
+      "id": "3-3-transitions",
+      "text": "3.3 Transitions",
+      "level": 3
+    },
+    {
+      "id": "3-4-effects-per-state",
+      "text": "3.4 Effects per state",
+      "level": 3
+    },
+    {
+      "id": "3-4-1-engine-mapping-implemented-2026-12-07",
+      "text": "3.4.1 Engine mapping (implemented 2026-12-07)",
+      "level": 3
+    },
+    {
+      "id": "3-5-weather-and-angel-behavior",
+      "text": "3.5 Weather and Angel behavior",
+      "level": 3
+    },
+    {
+      "id": "4-formulas",
+      "text": "4. Formulas",
+      "level": 2
+    },
+    {
+      "id": "weather-selection-per-day-night-boundary",
+      "text": "Weather selection (per day/night boundary)",
+      "level": 3
+    },
+    {
+      "id": "fog-density-lerp",
+      "text": "Fog density lerp",
+      "level": 3
+    },
+    {
+      "id": "ambient-light-modifier",
+      "text": "Ambient light modifier",
+      "level": 3
+    },
+    {
+      "id": "5-edge-cases",
+      "text": "5. Edge Cases",
+      "level": 2
+    },
+    {
+      "id": "6-dependencies",
+      "text": "6. Dependencies",
+      "level": 2
+    },
+    {
+      "id": "7-tuning-knobs",
+      "text": "7. Tuning Knobs",
+      "level": 2
+    },
+    {
+      "id": "8-acceptance-criteria",
+      "text": "8. Acceptance Criteria",
+      "level": 2
+    }
+  ]
+}

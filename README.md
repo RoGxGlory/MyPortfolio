@@ -1,73 +1,57 @@
-# Welcome to your Lovable project
+# Rayane Benabdeljalil — Portfolio
 
-## Project info
+Portfolio website for Rayane Benabdeljalil: shipped games, technical projects, and live
+project documentation pulled from the source repositories.
 
-**URL**: https://lovable.dev/projects/d7a91d88-aaaf-4181-bd1a-027eff178e1c
+- **Stack:** Vite, React, TypeScript, Tailwind CSS, shadcn/ui, React Router.
+- **Live site:** https://rayanebenabdeljalil.com
+- **Project index:** `content/projects/*.json`
+- **Generated sync data:** `src/generated/projects/` (commit it; do not edit by hand)
 
-## How can I edit this code?
-
-There are several ways of editing your application.
-
-**Use Lovable**
-
-Simply visit the [Lovable Project](https://lovable.dev/projects/d7a91d88-aaaf-4181-bd1a-027eff178e1c) and start prompting.
-
-Changes made via Lovable will be committed automatically to this repo.
-
-**Use your preferred IDE**
-
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
+## Development
 
 ```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
+npm install
+npm run dev        # http://localhost:8080
+npm run sync:projects
+npm run build
+npm run preview
 ```
 
-**Edit a file directly in GitHub**
+## Syncing projects
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+Project pages combine curated content with live repository data:
 
-**Use GitHub Codespaces**
+- recent commits, releases, languages and repository stats from git/GitHub;
+- parsed milestones and the current sprint from `production/ROADMAP.md` and
+  `production/KANBAN.md`;
+- repository documentation rendered as browsable pages at
+  `/project/<id>/docs/<slug>`.
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+```sh
+npm run sync:projects                  # all projects (local repos first)
+npm run sync:projects -- --project=lamplighter
+npm run sync:projects:remote           # GitHub only (CI mode)
+```
 
-## What technologies are used for this project?
+Set `GITHUB_TOKEN` for private repositories or to avoid anonymous API rate limits.
 
-This project is built with:
+A scheduled GitHub Actions workflow (`.github/workflows/sync-portfolio.yml`) refreshes
+every project daily and deploys the site. See `docs/PORTFOLIO_SYNC.md` for the full
+workflow, JSON schema, docs configuration, and troubleshooting.
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+## Adding a project
 
-## How can I deploy this project?
+1. Create `content/projects/<id>.json` with the narrative fields and a `sync` block.
+2. Add a cover image under `public/ProjectsImages/`.
+3. Run `npm run sync:projects -- --project=<id>`.
+4. Build and verify the project page and a docs page.
+5. Commit the content, generated data, and image.
 
-Simply open [Lovable](https://lovable.dev/projects/d7a91d88-aaaf-4181-bd1a-027eff178e1c) and click on Share -> Publish.
+Agents should follow `AGENTS.md` and `.opencode/skills/portfolio-sync/SKILL.md`.
 
-## Can I connect a custom domain to my Lovable project?
+## Deployment
 
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+Pushes to `main` deploy to GitHub Pages via
+`.github/workflows/jekyll-gh-pages.yml`. The build copies `dist/index.html` to
+`dist/404.html` so deep links (projects and docs) boot the SPA on GitHub Pages.

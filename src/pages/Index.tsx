@@ -67,11 +67,13 @@ const Index = () => {
         <script type="application/ld+json">{JSON.stringify(websiteLd)}</script>
       </Helmet>
       <Navigation />
-      <Hero />
-      <About />
-      <Skills />
-      <Projects />
-      <Contact />
+      <main>
+        <Hero />
+        <About />
+        <Skills />
+        <Projects />
+        <Contact />
+      </main>
       
       <footer className="py-8 text-center text-muted-foreground border-t border-border">
         <p>© 2025 Portfolio. Crafted with passion.</p>

@@ -1,0 +1,31 @@
+{
+  "slug": "adr-0007-tools-data-model",
+  "title": "ADR-0007 — Tools and weapons data model: DT_Tools replaces hardcoded values",
+  "group": "Architecture · ADR",
+  "sourcePath": "Docs/architecture/adr-0007-tools-data-model.md",
+  "updatedAt": "2026-11-11",
+  "contentHash": "c3a587bfb795",
+  "html": "<p><strong>Status:</strong> Accepted\n<strong>Date:</strong> 2026-11-10\n<strong>Deciders:</strong> Technical Director, with Game Designer\n<strong>References:</strong> Docs/SYSTEMS_REFERENCE.md (§6 Baubles, §7 FToolInstance), ADR-0005, ADR-0006</p>\n<h2 id=\"context\">Context</h2>\n<p><code>FToolInstance</code> stores tier multipliers as hardcoded values in <code>GetBaseMiningForce()</code>\n(Wood 2x, Stone 4x, Iron 6x, Diamond 10x, Obsidian 15x). This violates the\nstudio rule &quot;no hardcoded gameplay balance values&quot;. Tool icons are resolved from\nhardcoded Patrix paths in <code>FToolInstance::GetToolIconTexture</code>. Durability, damage\nand mesh references are not data-driven. The overhaul needs 25 tools (5 types x\n5 tiers) with consistent data, save/load support and designer tuning.</p>\n<h2 id=\"decision\">Decision</h2>\n<ol>\n<li><strong>Create <code>DT_Tools</code> (DataTable) keyed by a stable <code>ToolId</code> (FName).</strong> Columns:\n<code>ToolType</code>, <code>ToolTier</code>, <code>BaseMiningForce</code>, <code>DurabilityMax</code>, <code>AttackDamage</code>,\n<code>MeshPath</code> (soft reference), <code>IconPath</code> (soft reference), <code>SwingMontage</code>,\n<code>ImpactCue</code>, <code>MiningForceByBlockCategory</code> (map BlockCategory→multiplier).</li>\n<li><strong><code>FToolInstance</code> keeps only runtime state:</strong> <code>ToolId</code>, <code>ToolType</code>, <code>ToolTier</code>,\n<code>CurrentDurability</code>, <code>MaxDurability</code> (cached from DT), <code>InstanceId</code> (stable\nGUID for save data). All static data is resolved via <code>DT_Tools</code>.</li>\n<li><strong><code>UBaublesSystem</code> resolves tool data</strong> through a <code>UToolDefinition</code> (DataAsset)\nwrapper around <code>DT_Tools</code>, with caching. No hardcoded paths or multipliers.</li>\n<li><strong>Save/load</strong> references <code>ToolId</code> + <code>InstanceId</code>, never array indices. New\nfields get default values and a migration note (per ue-data.md).</li>\n<li><strong>Validation:</strong> an automation test checks that every row in <code>DT_Tools</code> has a\nvalid mesh, icon, and non-zero durability. Missing rows fail the build.</li>\n</ol>\n<h2 id=\"consequences\">Consequences</h2>\n<ul>\n<li><strong>Positive:</strong> corrects the existing violation; designers can tune without\nrecompiling; save data is stable across balance changes.</li>\n<li><strong>Negative:</strong> migration of existing <code>FToolInstance</code> code and icon resolution.</li>\n<li><strong>Risk:</strong> if <code>DT_Tools</code> is not kept in sync with the mesh/icon assets, tools\nappear broken. Mitigated by the validation test and the asset lint tool.</li>\n</ul>\n<h2 id=\"alternatives-considered\">Alternatives considered</h2>\n<ul>\n<li><strong>Hardcoded enum with switch:</strong> rejected. Violates the data-driven rule and\nrequires recompilation for balance changes.</li>\n<li><strong>Blueprint DataAsset per tool:</strong> rejected. 25 assets are harder to maintain\nthan one DataTable; DataTables support row-level diffing and import from CSV.</li>\n</ul>\n",
+  "headings": [
+    {
+      "id": "context",
+      "text": "Context",
+      "level": 2
+    },
+    {
+      "id": "decision",
+      "text": "Decision",
+      "level": 2
+    },
+    {
+      "id": "consequences",
+      "text": "Consequences",
+      "level": 2
+    },
+    {
+      "id": "alternatives-considered",
+      "text": "Alternatives considered",
+      "level": 2
+    }
+  ]
+}

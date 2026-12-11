@@ -1,0 +1,81 @@
+{
+  "slug": "release-v0-2-0-alpha",
+  "title": "⛏️ MinecraftDeWish — v0.2.0-alpha Pre-Release",
+  "group": "Release Notes",
+  "sourcePath": "RELEASE_v0.2.0-alpha.md",
+  "updatedAt": "2026-11-09",
+  "contentHash": "a20fbe5f23f7",
+  "html": "<blockquote>\n<p><strong>📦 ARCHIVE — v0.2.0-alpha release notes.</strong>\nFrozen as a historical record of what shipped in v0.2. The keyboard scheme and the\n<code>(WIP)</code> markers are accurate for that build; the feature list is not a statement about\nthe current <code>main</code>. See <code>Docs/</code> for the current state of each system.</p>\n</blockquote>\n<blockquote>\n<p><strong>The Biome Blending &amp; Atmosphere Update</strong><br><em>A high-performance C++ Minecraft-inspired voxel sandbox built with Unreal Engine 5.8.</em></p>\n</blockquote>\n<hr>\n<h2 id=\"welcome-to-the-second-pre-release-of-minecraftdewish\">🌟 Welcome to the Second Pre-Release of MinecraftDeWish!</h2>\n<p><strong>v0.1</strong> proved the engine could stream, mesh, and simulate a voxel world at speed. <strong>v0.2</strong> is about making that world feel like <em>terrain</em> instead of a grid.</p>\n<p>The headline is the <strong>biome cross-fade</strong>: Grass, Sand, and Stone now dissolve into each other across a continuous, organic boundary instead of meeting at a hard block edge. Supporting that are a reworked tiling pipeline, a physical block-debris system, and a full atmospheric pass — height fog, distance haze, and post-processing — that finally gives the world depth and mood.</p>\n<p>Everything below is implemented and playable in this build.</p>\n<hr>\n<h2 id=\"key-feature-highlights\">🚀 Key Feature Highlights</h2>\n<h3 id=\"1-seamless-biome-cross-fade\">🌿 1. Seamless Biome Cross-Fade</h3>\n<ul>\n<li><strong>Continuous material field</strong>: Grass, Sand, and Stone are no longer a discrete lookup. Each column carries a normalized membership for all three, so a border is a <em>gradient</em>, not a cut.</li>\n<li><strong>Per-corner mesh weights</strong>: the blend weight is stored per face corner (<code>VertexColor.B</code>) with the secondary texture slice in <code>UV1.Y</code>, so the fade interpolates smoothly across every quad instead of banding on the block grid.</li>\n<li><strong>Symmetric at the seam</strong>: the 50% point sits on the exact contour where the block ID flips (<code>Temp &gt; 0.60</code>, <code>Moisture &lt; 0.40</code>, <code>Continental &gt; 0.35</code>). Both sides of a border therefore meet at <code>0.5</code>, which is what removes the visible line. A <code>0.75</code>-block plateau pins the shared corner between two differently-classified blocks to exactly <code>0.5</code>.</li>\n<li><strong>Width measured in blocks</strong>: the signed distance is divided by the local field gradient, so the fade is <code>BiomeBlendWidth</code> blocks wide on flat ground <em>and</em> on steep slopes. No more 40-block smears on plains and 2-block slivers on hills.</li>\n<li><strong>All six faces blend</strong>, not just the top. Cliffs, terraces, and cut-away cave mouths fade vertically too.</li>\n<li><strong>Organic borders</strong>: the field is warped (<code>BiomeBlendWarp</code>) and jittered (<code>BiomeBlendNoise</code>), and the block-level assignment goes through the same warped sample — so the biome contour meanders in lobes instead of tracing a clean noise curve.</li>\n<li><strong>Desert height ramp</strong>: desert flattening now eases across the border with the smooth desert factor (<code>BiomeHeightRamp</code>) instead of switching on the discrete biome, removing the step-cliff that used to form where a desert met another biome.</li>\n<li><strong>Surface-only</strong>: the fade is restricted to the top four blocks of each column, so cave walls, cliff faces, and deep stone keep their own material instead of fading halfway toward grass.</li>\n<li><strong>Correct colour transfer</strong>: procedural mesh sections now use sRGB vertex-colour conversion, so a <code>0.5</code> weight reaches the shader as <code>0.5</code> rather than <code>sRGBToLinear(0.5) ≈ 0.21</code>. This was the last blocker — without it the fade was mathematically present in the mesh but visually crushed into a hard edge.</li>\n</ul>\n<h3 id=\"2-atmospheric-fog-post-processing\">🌫️ 2. Atmospheric Fog &amp; Post-Processing</h3>\n<ul>\n<li><strong>Height-based exponential fog</strong> integrated into the world: density falls off with altitude, so valleys and lowlands hold haze while peaks stay clear.</li>\n<li><strong>Distance haze</strong>: far terrain softens into the horizon instead of ending at a crisp draw-distance boundary — chunk streaming now reads as atmosphere rather than pop-in.</li>\n<li><strong>Sun inscattering</strong>: fog is tinted by the directional light, so dawn, noon, and dusk all grade the horizon differently as the day/night cycle advances.</li>\n<li><strong>Post-process volume</strong>: a graded look (contrast, bloom balance, and colour response) sits on top of the fog so the PBR material set keeps its punch without washing out.</li>\n<li><strong>Tunable per level</strong>: fog and grade live in the level, not in code, so the FirstPerson and Horror variants can carry different moods from the same terrain shader.</li>\n</ul>\n<h3 id=\"3-physical-block-destruction-debris\">🧱 3. Physical Block Destruction Debris</h3>\n<ul>\n<li><strong>Real fragments, not a particle sprite</strong>: breaking a block spawns <strong>32–44 textured 5–9 cm fragments</strong> that burst outward, tumble, bounce, and settle.</li>\n<li><strong>Exact block textures</strong>: each fragment samples the correct slice from <code>M_Global</code> — including the block&#39;s <strong>interior</strong> texture for freshly fractured faces, so a broken log shows bark on the outside and wood grain inside.</li>\n<li><strong>Directional impact</strong>: the burst is biased by the hit normal and hit point, so debris kicks away from the strike.</li>\n<li><strong>Ballistic simulation</strong>: gravity (<code>1350 cm/s²</code>), surface restitution, ground settling, and a smooth shrink/fade despawn (2.0 s tumble + 0.8 s fade).</li>\n<li><strong>Runs as one procedural mesh</strong>: the whole burst is a single <code>UProceduralMeshComponent</code> updated on the fly — dozens of fragments for one draw call.</li>\n</ul>\n<h3 id=\"4-tiling-grid-breakup-noise-blending\">🔲 4. Tiling-Grid Breakup &amp; Noise Blending</h3>\n<ul>\n<li><strong>Stochastic top-face UV dithering</strong>: every isotropic top face gets a deterministic per-block UV phase offset derived from its world position, breaking the last visible alignment grid. The array sampler&#39;s wrap mode absorbs the out-of-range UVs, so there are no seams.</li>\n<li><strong>Deterministic 4-way rotation</strong>: top/bottom faces of isotropic blocks still rotate in 90° steps, with <strong>tangents rotating in lockstep</strong> so normal maps and sun glare stay physically correct.</li>\n<li><strong>Directional textures preserved</strong>: bark, planks, furnaces, and crafting tables remain upright.</li>\n<li><strong>Noise blend mask</strong>: natural terrain is flagged in <code>VertexColor.G</code>, and <code>M_Global</code> uses it to apply the procedural tiling breakup only where it belongs. Constructed blocks stay clean.</li>\n</ul>\n<h3 id=\"5-block-rotation-metadata\">🧭 5. Block Rotation Metadata</h3>\n<ul>\n<li>Blocks can now store a <strong>rotation</strong> alongside their ID.</li>\n<li>Side textures are remapped during mesh generation, so a rotated block shows the correct face on each side.</li>\n<li>Furnaces and other directional props are placed facing the right way (the village furnace now faces west).</li>\n</ul>\n<h3 id=\"6-global-targeted-voxel-helpers\">🎯 6. Global Targeted-Voxel Helpers</h3>\n<ul>\n<li>Shared raycast helpers resolve the targeted block, face, and hit point in one place, so mining, placing, debris, and block-info UI all agree on what the player is pointing at.</li>\n</ul>\n<hr>\n<h2 id=\"default-controls-keybindings\">🎮 Default Controls &amp; Keybindings</h2>\n<table>\n<thead>\n<tr>\n<th>Action</th>\n<th>Key / Input</th>\n<th>Description</th>\n</tr>\n</thead>\n<tbody><tr>\n<td><strong>Move</strong></td>\n<td><code>Z</code> <code>Q</code> <code>S</code> <code>D</code></td>\n<td>Character movement</td>\n</tr>\n<tr>\n<td><strong>Look</strong></td>\n<td><code>Mouse</code></td>\n<td>First-person camera look</td>\n</tr>\n<tr>\n<td><strong>Jump</strong></td>\n<td><code>Space</code></td>\n<td>Jump</td>\n</tr>\n<tr>\n<td><strong>Mine / Attack</strong></td>\n<td><code>Left Mouse Button</code></td>\n<td>Mine targeted voxel or attack mobs</td>\n</tr>\n<tr>\n<td><strong>Place / Interact</strong></td>\n<td><code>Right Mouse Button</code></td>\n<td>Place selected block or open Crafting Table / Furnace ( WIP )</td>\n</tr>\n<tr>\n<td><strong>QuickSlots 1–9</strong></td>\n<td><code>Scroll Wheel</code></td>\n<td>Select active hotbar item</td>\n</tr>\n<tr>\n<td><strong>Drop Item</strong></td>\n<td><code>A</code> (<code>IA_DropItem</code>)</td>\n<td>Drop highlighted item (world) or hovered item (menu) ( WIP )</td>\n</tr>\n<tr>\n<td><strong>Baubles Menu</strong></td>\n<td><code>B</code> (<code>IA_Baubles</code>)</td>\n<td>Open dedicated tool equipment screen ( WIP )</td>\n</tr>\n<tr>\n<td><strong>Inventory</strong></td>\n<td><code>E</code></td>\n<td>Open player inventory and crafting grid ( WIP )</td>\n</tr>\n<tr>\n<td><strong>Block Info</strong></td>\n<td><code>Hover Raycast</code></td>\n<td>Real-time targeted block name and remaining durability</td>\n</tr>\n</tbody></table>\n<hr>\n<h2 id=\"technical-requirements-setup\">📋 Technical Requirements &amp; Setup</h2>\n<h3 id=\"prerequisites\">Prerequisites</h3>\n<ul>\n<li><strong>Unreal Engine</strong>: 5.8</li>\n<li><strong>Platform</strong>: Windows 10/11 64-bit</li>\n<li><strong>Compiler</strong>: Visual Studio 2022+ with MSVC v143+ toolchain</li>\n<li><strong>Build System</strong>: Configured with Unreal Build Accelerator (UBA) for sub-5-second local compiles</li>\n</ul>\n<h3 id=\"quick-start\">Quick Start</h3>\n<ol>\n<li>Clone the repository:<pre><code class=\"language-bash\">git clone https://github.com/YourUsername/MinecraftDeWish.git\ncd MinecraftDeWish\n</code></pre>\n</li>\n<li>Generate Visual Studio project files:<ul>\n<li>Right-click <code>MinecraftDeWish.uproject</code> $\\to$ <strong>Generate Visual Studio project files</strong></li>\n</ul>\n</li>\n<li>Open <code>MinecraftDeWish.sln</code> and compile (<code>Development Editor | Win64</code>).</li>\n<li>Press <strong>F5</strong> or open the project in Unreal Editor 5.8 and hit <strong>Play (PIE)</strong>!</li>\n</ol>\n<hr>\n<h2 id=\"roadmap-to-v0-3-0-beta\">🗺️ Roadmap to v0.3.0-beta</h2>\n<ul>\n<li><input disabled=\"\" type=\"checkbox\"> Remaining biomes: Snowy Peaks, Swamps, Deep Oceans.</li>\n<li><input disabled=\"\" type=\"checkbox\"> Weather pass: rain and snow driven by the same fog/atmosphere system.</li>\n<li><input disabled=\"\" type=\"checkbox\"> Liquid simulation physics (dynamic flowing water &amp; lava).</li>\n<li><input disabled=\"\" type=\"checkbox\"> Chest, barrel, and backpack persistent container storage.</li>\n<li><input disabled=\"\" type=\"checkbox\"> Sound design pass (voxel step sounds, block break impacts, mob vocalizations).</li>\n<li><input disabled=\"\" type=\"checkbox\"> Dedicated multiplayer server networking.</li>\n</ul>\n<hr>\n<h2 id=\"use-of-ai\">Use of AI</h2>\n<p>AI has only been used to generate documentation, commenting code as well as making the implementation plans. However, all implementation was made by hand.</p>\n<p><em>Enjoy playing and exploring MinecraftDeWish! Feel free to open issues, submit feedback, or contribute pull requests.</em></p>\n",
+  "headings": [
+    {
+      "id": "welcome-to-the-second-pre-release-of-minecraftdewish",
+      "text": "🌟 Welcome to the Second Pre-Release of MinecraftDeWish!",
+      "level": 2
+    },
+    {
+      "id": "key-feature-highlights",
+      "text": "🚀 Key Feature Highlights",
+      "level": 2
+    },
+    {
+      "id": "1-seamless-biome-cross-fade",
+      "text": "🌿 1. Seamless Biome Cross-Fade",
+      "level": 3
+    },
+    {
+      "id": "2-atmospheric-fog-post-processing",
+      "text": "🌫️ 2. Atmospheric Fog & Post-Processing",
+      "level": 3
+    },
+    {
+      "id": "3-physical-block-destruction-debris",
+      "text": "🧱 3. Physical Block Destruction Debris",
+      "level": 3
+    },
+    {
+      "id": "4-tiling-grid-breakup-noise-blending",
+      "text": "🔲 4. Tiling-Grid Breakup & Noise Blending",
+      "level": 3
+    },
+    {
+      "id": "5-block-rotation-metadata",
+      "text": "🧭 5. Block Rotation Metadata",
+      "level": 3
+    },
+    {
+      "id": "6-global-targeted-voxel-helpers",
+      "text": "🎯 6. Global Targeted-Voxel Helpers",
+      "level": 3
+    },
+    {
+      "id": "default-controls-keybindings",
+      "text": "🎮 Default Controls & Keybindings",
+      "level": 2
+    },
+    {
+      "id": "technical-requirements-setup",
+      "text": "📋 Technical Requirements & Setup",
+      "level": 2
+    },
+    {
+      "id": "prerequisites",
+      "text": "Prerequisites",
+      "level": 3
+    },
+    {
+      "id": "quick-start",
+      "text": "Quick Start",
+      "level": 3
+    },
+    {
+      "id": "roadmap-to-v0-3-0-beta",
+      "text": "🗺️ Roadmap to v0.3.0-beta",
+      "level": 2
+    },
+    {
+      "id": "use-of-ai",
+      "text": "Use of AI",
+      "level": 2
+    }
+  ]
+}

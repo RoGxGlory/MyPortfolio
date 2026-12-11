@@ -12,6 +12,24 @@ dist
 dist-ssr
 *.local
 
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Build and test caches
+*.tsbuildinfo
+.vite
+coverage
+.cache/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Note: src/generated/ is committed on purpose so `npm run build` works
+# offline. It is refreshed by `npm run sync:projects`.
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
