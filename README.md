@@ -55,3 +55,15 @@ Agents should follow `AGENTS.md` and `.opencode/skills/portfolio-sync/SKILL.md`.
 Pushes to `main` deploy to GitHub Pages via
 `.github/workflows/jekyll-gh-pages.yml`. The build copies `dist/index.html` to
 `dist/404.html` so deep links (projects and docs) boot the SPA on GitHub Pages.
+
+### Custom domain
+
+The canonical domain is **https://rayanebenabdeljalil.com**. `public/CNAME` and the
+deploy workflow configure GitHub Pages for that domain. The Vite base path is taken
+from the Pages `base_path` output, so the same workflow serves both the project URL
+and the custom domain.
+
+Cloudflare DNS must point the apex to GitHub Pages and `www` to
+`rogxglory.github.io` (DNS-only), and the old Lovable records must be removed. See
+`docs/PORTFOLIO_SYNC.md` → “Custom domain” for the exact records and verification
+steps.

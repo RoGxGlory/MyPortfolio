@@ -198,3 +198,68 @@ jobs:
   deterministically; generated docs are served as static React content.
 - Never commit `GITHUB_TOKEN`. The workflow uses the built-in secret.
 - `localPath` appears in `content/projects/*.json` but is never rendered on the site.
+
+## Custom domain (GitHub Pages)
+
+Production is **https://rayanebenabdeljalil.com**, served by GitHub Pages.
+
+### Build base
+
+GitHub Pages serves a project site under `/MyPortfolio/` until a custom domain is
+configured. The deploy workflows run `actions/configure-pages` and pass its
+`base_path` output to Vite as `DEPLOY_BASE`:
+
+- no custom domain → `/MyPortfolio/`
+- custom domain → `/`
+
+`public/CNAME` contains `rayanebenabdeljalil.com`, and both workflows attempt to set
+the Pages custom domain through the Pages API. The step is non-fatal, so a token
+without Pages-settings permission does not block deployment.
+
+### Cloudflare DNS
+
+The zone is on Cloudflare. In **DNS → Records**:
+
+| Type | Name | Content | Proxy |
+|---|---|---|---|
+| A | `@` | `185.199.108.153` | **DNS only** |
+| A | `@` | `185.199.109.153` | **DNS only** |
+| A | `@` | `185.199.110.153` | **DNS only** |
+| A | `@` | `185.199.111.153` | **DNS only** |
+| AAAA | `@` | `2606:50c0:8000::153` | **DNS only** |
+| AAAA | `@` | `2606:50c0:8001::153` | **DNS only** |
+| AAAA | `@` | `2606:50c0:8002::153` | **DNS only** |
+| AAAA | `@` | `2606:50c0:8003::153` | **DNS only** |
+| CNAME | `www` | `rogxglory.github.io` | **DNS only** |
+
+Delete the old Lovable A/AAAA/CNAME records for `@` and `www`. Keep MX, TXT,
+SPF/DKIM/DMARC and any verification records untouched. Set the proxy to **DNS
+only** (grey cloud) for the GitHub records, at least until GitHub has issued the
+certificate. Cloudflare proxying can be re-enabled later with SSL mode **Full
+(strict)**, but DNS-only is the simplest reliable setup.
+
+### GitHub Pages settings
+
+In **Repository → Settings → Pages**:
+
+1. Set **Custom domain** to `rayanebenabdeljalil.com`.
+2. Wait for the DNS check to pass.
+3. Enable **Enforce HTTPS** once the certificate is available.
+
+If GitHub shows a `_github-pages-challenge-rogxglory` TXT record, add it in
+Cloudflare (DNS only) and click **Verify**.
+
+### Verification
+
+```sh
+# DNS should return GitHub Pages IPs, not Cloudflare proxy IPs
+Resolve-DnsName rayanebenabdeljalil.com -Type A
+Resolve-DnsName www.rayanebenabdeljalil.com
+
+# The live site and a deep link must render the new build
+curl -I https://rayanebenabdeljalil.com/
+curl -I https://rayanebenabdeljalil.com/project/lamplighter
+```
+
+A newly issued certificate can take from a few minutes up to 24 hours. Until then,
+the domain may show a certificate warning or the previous Lovable site.
