@@ -54,7 +54,9 @@ Agents should follow `AGENTS.md` and `.opencode/skills/portfolio-sync/SKILL.md`.
 
 Pushes to `main` deploy to GitHub Pages via
 `.github/workflows/jekyll-gh-pages.yml`. The build copies `dist/index.html` to
-`dist/404.html` so deep links (projects and docs) boot the SPA on GitHub Pages.
+`dist/404.html` and generates a static route shell for every sitemap URL, so deep
+links such as `/project/lamplighter` and `/project/lamplighter/docs/roadmap` return
+HTTP 200 and boot the SPA.
 
 ### Custom domain
 

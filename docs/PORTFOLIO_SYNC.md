@@ -261,5 +261,9 @@ curl -I https://rayanebenabdeljalil.com/
 curl -I https://rayanebenabdeljalil.com/project/lamplighter
 ```
 
+The postbuild script (`scripts/copy-spa-fallback.mjs`) writes `404.html` and a
+static route shell (`index.html`) for every sitemap URL. GitHub Pages therefore
+serves project and documentation deep links with HTTP 200, not the 404 fallback.
+
 A newly issued certificate can take from a few minutes up to 24 hours. Until then,
 the domain may show a certificate warning or the previous Lovable site.
