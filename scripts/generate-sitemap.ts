@@ -21,6 +21,7 @@ interface ProjectContent {
   statusLabel?: string;
   github?: string;
   order?: number;
+  sync?: { aliases?: Record<string, string> };
 }
 
 interface ProjectDocMeta {
@@ -108,7 +109,8 @@ function generateLlmsTxt() {
   for (const project of projects) {
     const docs = docsFor(project.id);
     const status = project.statusLabel ? ` (${project.statusLabel})` : "";
-    const github = project.github ? ` Repo: ${project.github}` : "";
+    const github =
+      project.github && !project.sync?.aliases ? ` Repo: ${project.github}` : "";
     const docsInfo = docs.length
       ? ` Docs: ${docs.length} page${docs.length === 1 ? "" : "s"} at /project/${project.id}/docs/${docs[0].slug}.`
       : "";
