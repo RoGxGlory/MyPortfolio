@@ -42,7 +42,7 @@ export default function ProjectDocs() {
   const { projectId, docSlug } = useParams<{ projectId: string; docSlug: string }>();
   const { lang, t, localizePath } = useLanguage();
   const navigate = useNavigate();
-  const project = getProject(projectId, lang);
+  const project = useMemo(() => getProject(projectId, lang), [projectId, lang]);
   const docs = useMemo(() => project?.docs ?? [], [project]);
   const groups = useMemo(() => groupDocs(docs), [docs]);
   const [search, setSearch] = useState("");
