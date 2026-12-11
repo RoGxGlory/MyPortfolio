@@ -28,6 +28,11 @@ existing project, or "sync the site with GitHub".
    `id`, `title`, `description`, `fullDescription`, `detailedFeatures`,
    `technicalChallenges`, `myRole`, `tags`, `image`, `gradient`, `github`,
    `status`, `statusLabel`, `featured`, `order`.
+   Add `translations.fr` with the same narrative fields (French), and choose a
+   `detailLevel`:
+   - `full`: complete page with details, progress and docs.
+   - `medium`: complete narrative/details, used for larger student or community projects.
+   - `compact`: short description + links; hides features, challenges, role, docs and progress.
 3. Add the `sync` block:
    ```json
    "sync": {
@@ -46,7 +51,8 @@ existing project, or "sync the site with GitHub".
    `localPath` is optional but gives accurate commits, per-doc dates, and offline docs.
 4. Put a cover image in `public/ProjectsImages/` (1280×720 JPEG preferred).
 5. Run `npm run sync:projects -- --project=<id>`.
-6. Run `npm run build` and verify the project page + a docs page in the browser.
+6. Run `npm run build` and verify the project page + a docs page in the browser,
+   in **both** `/` (English) and `/fr` (French).
 
 ## Refresh everything
 
@@ -59,12 +65,16 @@ Use `GITHUB_TOKEN` for private repos or to avoid anonymous rate limits.
 
 ## Rules
 
+- The site is bilingual: English at `/`, French at `/fr`. Every project and docs
+  route must work in both languages.
 - Generated files are committed, so a build works without network access.
 - Project detail pages show a progress dashboard only when sync data contains
   roadmap, sprint, commits, releases, or stars.
 - Docs are lazy-loaded per page. Keep the docs config curated; 50–100 docs is fine.
+  Technical docs stay in the repository source language; FR docs pages show a notice.
 - Do not publish internal build paths. The roadmap parser drops `Build` and
   `Working tree` metrics automatically.
 - Markdown raw HTML is escaped at build time. Relative doc links are rewritten to
   site routes, and other repo links point to GitHub.
+- The CV PDFs are user-owned binaries: do not modify them without an explicit request.
 - Every UI change is verified with a browser screenshot before being called done.

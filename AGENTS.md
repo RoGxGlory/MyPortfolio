@@ -54,6 +54,7 @@ npm run build
   (`ProjectsImages/foo.jpg`); the loader prefixes `import.meta.env.BASE_URL`.
 - Do not expose internal build paths or machine state from repositories; the roadmap
   parser filters those metrics.
+- CV PDFs are user-owned binaries; do not modify them without an explicit request.
 - Generated docs JSON is lazy-loaded; do not import all docs into the main bundle.
 
 ## Verification checklist
