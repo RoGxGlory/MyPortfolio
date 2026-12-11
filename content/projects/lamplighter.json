@@ -27,14 +27,14 @@
   "video": "",
   "videoType": "local",
   "gradient": "from-amber-400 via-orange-600 to-slate-900",
-  "github": "https://github.com/RoGxGlory/MinecraftDeWish",
+  "github": "https://github.com/RoGxGlory/Lamplighter",
   "demo": "",
   "status": "alpha",
   "statusLabel": "Alpha · M1",
   "featured": true,
   "order": 3,
   "sync": {
-    "repo": "RoGxGlory/MinecraftDeWish",
+    "repo": "RoGxGlory/Lamplighter",
     "localPath": "F:/Dev/MinecraftDeWish",
     "branch": "main",
     "aliases": {

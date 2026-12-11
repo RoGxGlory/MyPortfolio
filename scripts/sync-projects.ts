@@ -215,11 +215,28 @@ function applyAliases(value: string, context: SyncContext): string {
 }
 
 function applyAliasesToHtml(html: string, context: SyncContext): string {
-  if (!context.project.sync?.aliases) return html;
+  const aliases = context.project.sync?.aliases;
+  if (!aliases) return html;
   // Rewrite HTML text nodes only, so href/src URLs keep pointing at the repo.
-  return html.replace(/(^|>)([^<]*)(<|$)/g, (_, open: string, text: string, close: string) =>
-    `${open}${applyAliases(text, context)}${close}`
+  const withText = html.replace(
+    /(^|>)([^<]*)(<|$)/g,
+    (_, open: string, text: string, close: string) =>
+      `${open}${applyAliases(text, context)}${close}`
   );
+
+  // Absolute repository URLs written in the source docs can still carry the old
+  // slug after a GitHub rename. Normalize those href/src attributes too.
+  let output = withText;
+  for (const [from, to] of Object.entries(aliases)) {
+    if (!from) continue;
+    const slug = escapeRegExp(from);
+    const pattern = new RegExp(
+      `(https://(?:github\\.com|raw\\.githubusercontent\\.com)/[^/"\\s]+/)${slug}(?=[/"\\s])`,
+      "gi"
+    );
+    output = output.replace(pattern, `$1${to}`);
+  }
+  return output;
 }
 
 function applyAliasesDeep<T>(value: T, context: SyncContext): T {

@@ -110,7 +110,12 @@ function generateLlmsTxt() {
     const docs = docsFor(project.id);
     const status = project.statusLabel ? ` (${project.statusLabel})` : "";
     const github =
-      project.github && !project.sync?.aliases ? ` Repo: ${project.github}` : "";
+      project.github &&
+      !Object.keys(project.sync?.aliases ?? {}).some((alias) =>
+        project.github?.toLowerCase().includes(alias.toLowerCase())
+      )
+        ? ` Repo: ${project.github}`
+        : "";
     const docsInfo = docs.length
       ? ` Docs: ${docs.length} page${docs.length === 1 ? "" : "s"} at /project/${project.id}/docs/${docs[0].slug}.`
       : "";

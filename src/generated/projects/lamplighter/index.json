@@ -1,10 +1,10 @@
 {
   "id": "lamplighter",
-  "repo": "RoGxGlory/MinecraftDeWish",
-  "syncedAt": "2026-12-11T15:58:19.854Z",
+  "repo": "RoGxGlory/Lamplighter",
+  "syncedAt": "2026-12-11T17:08:22.429Z",
   "source": "local+github",
   "progress": {
-    "syncedAt": "2026-12-11T15:58:19.854Z",
+    "syncedAt": "2026-12-11T17:08:22.429Z",
     "source": "local+github",
     "branch": "main",
     "roadmap": {
@@ -158,80 +158,80 @@
           "hash": "321fc2a4",
           "date": "2026-12-09",
           "message": "VFX Pack",
-          "url": "https://github.com/RoGxGlory/MinecraftDeWish/commit/321fc2a4"
+          "url": "https://github.com/RoGxGlory/Lamplighter/commit/321fc2a4"
         },
         {
           "hash": "ddc4f3c3",
           "date": "2026-12-09",
           "message": "docs: document Rock and Eye Elementals and update mob registries",
-          "url": "https://github.com/RoGxGlory/MinecraftDeWish/commit/ddc4f3c3"
+          "url": "https://github.com/RoGxGlory/Lamplighter/commit/ddc4f3c3"
         },
         {
           "hash": "35595c6c",
           "date": "2026-12-09",
           "message": "feat(mobs): replace Zombie/Skeleton with Rock and Eye Elementals",
-          "url": "https://github.com/RoGxGlory/MinecraftDeWish/commit/35595c6c"
+          "url": "https://github.com/RoGxGlory/Lamplighter/commit/35595c6c"
         },
         {
           "hash": "8bc55f9f",
           "date": "2026-12-09",
           "message": "art(elementals): add Blender sources, exports, and textures",
-          "url": "https://github.com/RoGxGlory/MinecraftDeWish/commit/8bc55f9f"
+          "url": "https://github.com/RoGxGlory/Lamplighter/commit/8bc55f9f"
         },
         {
           "hash": "e655b6fd",
           "date": "2026-12-09",
           "message": "docs(production): add sprint kanban and capacity plan",
-          "url": "https://github.com/RoGxGlory/MinecraftDeWish/commit/e655b6fd"
+          "url": "https://github.com/RoGxGlory/Lamplighter/commit/e655b6fd"
         },
         {
           "hash": "50ac5832",
           "date": "2026-12-09",
           "message": "perf(sky): enable mips on the Milky Way texture",
-          "url": "https://github.com/RoGxGlory/MinecraftDeWish/commit/50ac5832"
+          "url": "https://github.com/RoGxGlory/Lamplighter/commit/50ac5832"
         },
         {
           "hash": "7984dccd",
           "date": "2026-12-09",
           "message": "fix(daynight): start new worlds at noon",
-          "url": "https://github.com/RoGxGlory/MinecraftDeWish/commit/7984dccd"
+          "url": "https://github.com/RoGxGlory/Lamplighter/commit/7984dccd"
         },
         {
           "hash": "108c1c1e",
           "date": "2026-12-09",
           "message": "docs: verify architecture and publish roadmap/backlog",
-          "url": "https://github.com/RoGxGlory/MinecraftDeWish/commit/108c1c1e"
+          "url": "https://github.com/RoGxGlory/Lamplighter/commit/108c1c1e"
         },
         {
           "hash": "12d9ceba",
           "date": "2026-12-09",
           "message": "Implement mob persistence and soft despawn",
-          "url": "https://github.com/RoGxGlory/MinecraftDeWish/commit/12d9ceba"
+          "url": "https://github.com/RoGxGlory/Lamplighter/commit/12d9ceba"
         },
         {
           "hash": "b8aa4837",
           "date": "2026-12-08",
           "message": "Add GAS combat, Angel AI, and entity simulation",
-          "url": "https://github.com/RoGxGlory/MinecraftDeWish/commit/b8aa4837"
+          "url": "https://github.com/RoGxGlory/Lamplighter/commit/b8aa4837"
         },
         {
           "hash": "9cc1a182",
           "date": "2026-12-07",
           "message": "Add mob AI, navigation, and art pipelines",
-          "url": "https://github.com/RoGxGlory/MinecraftDeWish/commit/9cc1a182"
+          "url": "https://github.com/RoGxGlory/Lamplighter/commit/9cc1a182"
         },
         {
           "hash": "8d450267",
           "date": "2026-12-07",
           "message": "feat(environment): Celestial Vault sky, Milky Way, weather decoupled from day/night",
-          "url": "https://github.com/RoGxGlory/MinecraftDeWish/commit/8d450267"
+          "url": "https://github.com/RoGxGlory/Lamplighter/commit/8d450267"
         }
       ],
       "lastCommit": {
         "hash": "321fc2a4",
         "date": "2026-12-09",
         "message": "VFX Pack",
-        "url": "https://github.com/RoGxGlory/MinecraftDeWish/commit/321fc2a4"
+        "url": "https://github.com/RoGxGlory/Lamplighter/commit/321fc2a4"
       },
       "commitsLast30Days": 20,
       "releases": [
@@ -239,19 +239,19 @@
           "tag": "0.3",
           "name": "Release 0.3",
           "publishedAt": "2026-11-15",
-          "url": "https://github.com/RoGxGlory/MinecraftDeWish/releases/tag/0.3"
+          "url": "https://github.com/RoGxGlory/Lamplighter/releases/tag/0.3"
         },
         {
           "tag": "0.2",
           "name": "Release 0.2",
           "publishedAt": "2026-10-23",
-          "url": "https://github.com/RoGxGlory/MinecraftDeWish/releases/tag/0.2"
+          "url": "https://github.com/RoGxGlory/Lamplighter/releases/tag/0.2"
         },
         {
           "tag": "0.1",
           "name": "Release 0.1",
           "publishedAt": "2026-09-18",
-          "url": "https://github.com/RoGxGlory/MinecraftDeWish/releases/tag/0.1"
+          "url": "https://github.com/RoGxGlory/Lamplighter/releases/tag/0.1"
         }
       ],
       "stars": 0,
