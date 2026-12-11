@@ -1,6 +1,6 @@
 import { useParams, Link, Navigate } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
-import { ArrowLeft, BookOpen, ExternalLink } from "lucide-react";
+import { ArrowLeft, BookOpen, ExternalLink, Gamepad2 } from "lucide-react";
 import { Icon } from "@iconify/react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -163,6 +163,20 @@ const ProjectDetail = () => {
                       allow="autoplay; fullscreen *; geolocation; microphone; camera; midi; monetization; xr-spatial-tracking; gamepad; gyroscope; accelerometer; xr; cross-origin-isolated; web-share"
                     />
                   </div>
+                </CardContent>
+              </Card>
+            )}
+
+            {!project.itchioUrl && project.browserNote && (
+              <Card className="glass-card border-border">
+                <CardContent className="p-6">
+                  <h2 className="mb-4 flex items-center gap-2 text-3xl font-bold">
+                    <Gamepad2 className="h-7 w-7 text-primary" />
+                    Play in Browser
+                  </h2>
+                  <p className="text-muted-foreground text-lg leading-relaxed">
+                    {project.browserNote}
+                  </p>
                 </CardContent>
               </Card>
             )}

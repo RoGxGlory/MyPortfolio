@@ -130,6 +130,7 @@ export interface Project {
   gallery?: string[];
   featured?: boolean;
   itchioUrl?: string;
+  browserNote?: string;
   download?: {
     url: string;
     label: string;
