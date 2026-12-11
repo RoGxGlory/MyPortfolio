@@ -41,17 +41,30 @@ const docsFor = (projectId: string): ProjectDocMeta[] => {
 
 const entries: SitemapEntry[] = [
   { path: "/", changefreq: "weekly", priority: "1.0" },
+  { path: "/fr", changefreq: "weekly", priority: "1.0" },
   ...projects.flatMap((project) => [
     {
       path: `/project/${project.id}`,
       changefreq: "weekly" as const,
       priority: "0.8",
     },
-    ...docsFor(project.id).map((doc) => ({
-      path: `/project/${project.id}/docs/${doc.slug}`,
-      changefreq: "monthly" as const,
-      priority: "0.6",
-    })),
+    {
+      path: `/fr/project/${project.id}`,
+      changefreq: "weekly" as const,
+      priority: "0.8",
+    },
+    ...docsFor(project.id).flatMap((doc) => [
+      {
+        path: `/project/${project.id}/docs/${doc.slug}`,
+        changefreq: "monthly" as const,
+        priority: "0.6",
+      },
+      {
+        path: `/fr/project/${project.id}/docs/${doc.slug}`,
+        changefreq: "monthly" as const,
+        priority: "0.6",
+      },
+    ]),
   ]),
 ];
 
@@ -86,6 +99,7 @@ function generateLlmsTxt() {
     "",
     "- [Home](/): Bio, skills, featured projects and contact.",
     "- [Projects](/#projects): Featured and archived game development projects.",
+    "- [Version française](/fr): Portfolio en français.",
     "",
     "## Projects",
     "",

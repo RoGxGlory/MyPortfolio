@@ -37,5 +37,13 @@
         ]
       }
     ]
+  },
+  "detailLevel": "compact",
+  "translations": {
+    "fr": {
+      "description": "Un jeu d'exploration de donjon sous Unity avec gestion multi-comptes, sauvegardes chiffrées et classements.",
+      "fullDescription": "Vault of Shadows est un dungeon crawler Unity avec comptes multiples, génération procédurale de donjons, combat au tour par tour et persistance sécurisée des sauvegardes.",
+      "statusLabel": "Projet étudiant"
+    }
   }
 }

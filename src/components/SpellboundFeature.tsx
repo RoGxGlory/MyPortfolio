@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/button";
 import { ExternalLink, ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import type { Project } from "@/types/project";
+import { useLanguage } from "@/i18n/LanguageProvider";
 
 const DISPLAY = "'Cinzel Decorative', 'Cinzel', serif";
 const SERIF = "'Cormorant Garamond', 'Cinzel', serif";
@@ -12,6 +13,7 @@ const SERIF = "'Cormorant Garamond', 'Cinzel', serif";
  * blood-red hover, corner-bracket call-to-action button.
  */
 const SpellboundFeature = ({ project }: { project: Project }) => {
+  const { t, localizePath } = useLanguage();
   return (
     <div className="max-w-6xl mx-auto mb-12">
       <div className="relative overflow-hidden rounded-2xl border border-amber-500/30 bg-[#070509] shadow-[0_0_60px_-15px_rgba(139,92,246,0.4)]">
@@ -21,7 +23,7 @@ const SpellboundFeature = ({ project }: { project: Project }) => {
             className="text-[10px] font-bold px-3 py-1.5 rounded-full bg-amber-500/90 text-black uppercase tracking-[0.25em]"
             style={{ fontFamily: DISPLAY }}
           >
-            ✦ Live Game
+            ✦ {t("spell.live")}
           </span>
         </div>
 
@@ -44,7 +46,7 @@ const SpellboundFeature = ({ project }: { project: Project }) => {
                 className="text-[10px] uppercase tracking-[0.4em] text-amber-300/80"
                 style={{ fontFamily: DISPLAY }}
               >
-                Awaits the reckoning · MMXXVI
+                {t("spell.awaits")}
               </span>
             </div>
 
@@ -95,20 +97,20 @@ const SpellboundFeature = ({ project }: { project: Project }) => {
                     style={{ fontFamily: DISPLAY }}
                   >
                     <ExternalLink className="w-4 h-4" />
-                    Claim thy soul
+                    {t("spell.claim")}
                   </span>
                 </a>
               )}
 
               <Link
-                to={`/project/${project.id}`}
+                to={localizePath(`/project/${project.id}`)}
                 className="group flex items-center gap-3 px-2 py-3"
               >
                 <span
                   className="text-xs font-bold uppercase tracking-[0.3em] text-amber-300/80 transition-colors group-hover:text-stone-100"
                   style={{ fontFamily: DISPLAY }}
                 >
-                  View details
+                  {t("spell.view")}
                 </span>
                 <ArrowRight className="w-4 h-4 text-amber-300/80 transition-transform group-hover:translate-x-1" />
               </Link>

@@ -40,5 +40,23 @@
   },
   "order": 1,
   "status": "live",
-  "statusLabel": "Live game"
+  "statusLabel": "Live game",
+  "detailLevel": "full",
+  "translations": {
+    "fr": {
+      "description": "Un roguelite de survie 3D rapide avec sorts auto-lancés, progression profonde, synergies d'artefacts et vagues de boss. Survivez à des hordes sans fin, maîtrisez des écoles de magie uniques et relevez les défis quotidiens.",
+      "fullDescription": "SpellBound: Survival est un action-roguelite 3D jouable dans le navigateur, dans la veine bullet-heaven / Vampire Survivors. Les joueurs choisissent une classe, attaquent automatiquement avec des sorts évolutifs, collectionnent des artefacts aux synergies cumulables et affrontent des vagues et des boss de plus en plus puissants. Le jeu propose des défis quotidiens avec affixes, une montée en puissance par ascension, des classements, des guildes et une encyclopédie complète de magie, fusions, ultimes, artefacts et lore.",
+      "detailedFeatures": [
+        "Action-roguelite 3D avec sorts auto-lancés et évolutifs",
+        "Plusieurs classes et écoles de magie uniques",
+        "Système d'artefacts avec synergies cumulables et fusions",
+        "Vagues ennemies croissantes, élites et boss",
+        "Défis quotidiens avec affixes rotatifs et ascension",
+        "Classements, guildes, encyclopédie et lore intégrés"
+      ],
+      "technicalChallenges": "Offrir un combat bullet-heaven 3D fluide dans le navigateur avec des centaines d'entités à l'écran, des effets de sorts en temps réel et des comptes, runs et classements persistants côté serveur, tout en restant performant sur tous les appareils.",
+      "myRole": "Développeur solo & créateur — conception et développement complet : gameplay 3D, systèmes de sorts et d'artefacts, progression, comptes backend, classements et contenu live.",
+      "statusLabel": "Jeu en ligne"
+    }
+  }
 }

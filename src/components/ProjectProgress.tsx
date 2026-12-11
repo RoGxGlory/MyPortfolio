@@ -22,46 +22,37 @@ import type {
   ProjectSprintColumn,
 } from "@/types/project";
 import { cn } from "@/lib/utils";
+import { formatDate as formatLocaleDate, useLanguage } from "@/i18n/LanguageProvider";
 
-const MONTHS = [
-  "Jan",
-  "Feb",
-  "Mar",
-  "Apr",
-  "May",
-  "Jun",
-  "Jul",
-  "Aug",
-  "Sep",
-  "Oct",
-  "Nov",
-  "Dec",
-];
-
-function formatDate(value?: string): string | null {
-  if (!value) return null;
-  const date = new Date(`${value.slice(0, 10)}T00:00:00Z`);
-  if (Number.isNaN(date.getTime())) return value;
-  return `${date.getUTCDate()} ${MONTHS[date.getUTCMonth()]} ${date.getUTCFullYear()}`;
-}
-
-function timeAgo(value?: string): string | null {
+function timeAgo(value: string | undefined, lang: "en" | "fr"): string | null {
   if (!value) return null;
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return null;
-  const seconds = Math.round((Date.now() - date.getTime()) / 1000);
-  if (seconds < 60) return "just now";
-  const minutes = Math.round(seconds / 60);
-  if (minutes < 60) return `${minutes} min ago`;
-  const hours = Math.round(minutes / 60);
-  if (hours < 24) return `${hours} h ago`;
-  const days = Math.round(hours / 24);
-  if (days < 30) return `${days} day${days === 1 ? "" : "s"} ago`;
-  const months = Math.round(days / 30);
-  if (months < 12) return `${months} month${months === 1 ? "" : "s"} ago`;
-  const years = Math.round(months / 12);
-  return `${years} year${years === 1 ? "" : "s"} ago`;
+  const diff = date.getTime() - Date.now();
+  const abs = Math.abs(diff);
+  const rtf = new Intl.RelativeTimeFormat(lang === "fr" ? "fr-FR" : "en", {
+    numeric: "auto",
+  });
+  if (abs < 60_000) return lang === "fr" ? "à l'instant" : "just now";
+  if (abs < 3_600_000) return rtf.format(Math.round(diff / 60_000), "minute");
+  if (abs < 86_400_000) return rtf.format(Math.round(diff / 3_600_000), "hour");
+  if (abs < 2_592_000_000) return rtf.format(Math.round(diff / 86_400_000), "day");
+  if (abs < 31_536_000_000) return rtf.format(Math.round(diff / 2_592_000_000), "month");
+  return rtf.format(Math.round(diff / 31_536_000_000), "year");
 }
+
+const targetText = (value: string | undefined, lang: "en" | "fr") => {
+  if (!value || lang === "en") return value ?? "";
+  return value.replace(/^End Q(\d) (\d{4})$/, "Fin T$1 $2").replace(/^Q(\d) (\d{4})$/, "T$1 $2");
+};
+
+const confidenceText = (value: string | undefined, lang: "en" | "fr") => {
+  if (!value) return "";
+  if (lang === "en") return `${value} confidence`;
+  const normalized = value.toLowerCase();
+  const labels: Record<string, string> = { high: "Haute", medium: "Moyenne", low: "Faible" };
+  return `${labels[normalized] ?? value} confiance`;
+};
 
 const milestoneTone: Record<ProjectMilestone["status"], string> = {
   done: "border-emerald-500/30 bg-emerald-500/5",
@@ -77,6 +68,12 @@ const milestoneBadge: Record<ProjectMilestone["status"], string> = {
   unknown: "text-muted-foreground",
 };
 
+const milestoneStatusKey = (status: ProjectMilestone["status"]) => {
+  if (status === "done") return "progress.milestoneDone";
+  if (status === "in-progress") return "progress.milestoneInProgress";
+  return "progress.milestoneNotStarted";
+};
+
 const columnTone: Record<string, string> = {
   backlog: "border-zinc-500/40",
   ready: "border-sky-500/40",
@@ -85,16 +82,45 @@ const columnTone: Record<string, string> = {
   done: "border-emerald-500/50",
 };
 
-function columnAccent(name: string): string {
-  return columnTone[name.toLowerCase()] ?? "border-border";
-}
+const columnAccent = (name: string) => columnTone[name.toLowerCase()] ?? "border-border";
+
+const columnKey = (name: string) => {
+  const normalized = name.toLowerCase();
+  if (normalized.includes("backlog")) return "progress.column.backlog";
+  if (normalized.includes("ready")) return "progress.column.ready";
+  if (normalized.includes("progress")) return "progress.column.inProgress";
+  if (normalized.includes("verify")) return "progress.column.verify";
+  if (normalized.includes("done")) return "progress.column.done";
+  return name;
+};
+
+const metricKey = (label: string) => {
+  const normalized = label.toLowerCase();
+  if (normalized.includes("product stage")) return "progress.metric.productStage";
+  if (normalized.includes("last release") || normalized.includes("latest release")) {
+    return normalized.includes("latest")
+      ? "progress.metric.latestRelease"
+      : "progress.metric.lastRelease";
+  }
+  if (normalized.includes("automation")) return "progress.metric.automation";
+  if (normalized.includes("technical blocker")) return "progress.metric.biggestTechnical";
+  if (normalized.includes("gameplay blocker")) return "progress.metric.biggestGameplay";
+  if (normalized.includes("primary language")) return "progress.metric.primaryLanguage";
+  if (normalized.includes("github stars")) return "progress.metric.githubStars";
+  if (normalized.includes("open issues")) return "progress.metric.openIssues";
+  if (normalized.includes("core architecture")) return "progress.metric.coreArchitecture";
+  if (normalized.includes("working tree")) return "progress.metric.workingTree";
+  if (normalized === "build") return "progress.metric.build";
+  return label;
+};
 
 function SprintColumn({ column }: { column: ProjectSprintColumn }) {
+  const { t } = useLanguage();
   return (
     <div className="min-w-0">
       <div className="mb-2 flex items-center justify-between gap-2 border-b border-border/70 pb-2">
         <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
-          {column.name}
+          {t(columnKey(column.name))}
         </span>
         <span className="text-[10px] tabular-nums text-muted-foreground">{column.cards.length}</span>
       </div>
@@ -128,7 +154,7 @@ function SprintColumn({ column }: { column: ProjectSprintColumn }) {
         })}
         {column.cards.length === 0 && (
           <p className="rounded-md border border-dashed border-border/60 p-2 text-[10px] text-muted-foreground/70">
-            Empty
+            {t("progress.empty")}
           </p>
         )}
       </div>
@@ -137,6 +163,7 @@ function SprintColumn({ column }: { column: ProjectSprintColumn }) {
 }
 
 function SprintBoard({ sprint }: { sprint: ProjectSprint }) {
+  const { t } = useLanguage();
   const percent = sprint.total ? Math.round((sprint.done / sprint.total) * 100) : 0;
 
   return (
@@ -146,15 +173,13 @@ function SprintBoard({ sprint }: { sprint: ProjectSprint }) {
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <span className="rounded-full bg-primary/15 px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-primary">
-                Current sprint · {sprint.id}
+                {t("progress.currentSprint")} · {sprint.id}
               </span>
-              {sprint.dates && (
-                <span className="text-xs text-muted-foreground">{sprint.dates}</span>
-              )}
+              {sprint.dates && <span className="text-xs text-muted-foreground">{sprint.dates}</span>}
             </div>
             {sprint.goal && (
               <p className="mt-2 max-w-3xl text-sm text-muted-foreground">
-                <span className="font-semibold text-foreground">Goal: </span>
+                <span className="font-semibold text-foreground">{t("progress.goal")}: </span>
                 {sprint.goal.replace(/`/g, "")}
               </p>
             )}
@@ -165,7 +190,7 @@ function SprintBoard({ sprint }: { sprint: ProjectSprint }) {
               <span className="text-sm font-normal text-muted-foreground">/{sprint.total}</span>
             </p>
             <p className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
-              cards done
+              {t("progress.cardsDone")}
             </p>
           </div>
         </div>
@@ -181,12 +206,14 @@ function SprintBoard({ sprint }: { sprint: ProjectSprint }) {
           <div className="mt-3 flex flex-wrap gap-4 text-[11px] text-muted-foreground">
             {sprint.load && (
               <span>
-                <span className="font-semibold text-foreground">Load:</span> {sprint.load}
+                <span className="font-semibold text-foreground">{t("progress.load")}:</span>{" "}
+                {sprint.load}
               </span>
             )}
             {sprint.wip && (
               <span>
-                <span className="font-semibold text-foreground">WIP limit:</span> {sprint.wip}
+                <span className="font-semibold text-foreground">{t("progress.wip")}:</span>{" "}
+                {sprint.wip}
               </span>
             )}
           </div>
@@ -206,7 +233,7 @@ function SprintBoard({ sprint }: { sprint: ProjectSprint }) {
           {sprint.nextAction && (
             <div className="rounded-lg border border-amber-500/20 bg-amber-500/5 p-3">
               <p className="mb-1 flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-amber-300">
-                <CircleDot className="h-3 w-3" /> Next action
+                <CircleDot className="h-3 w-3" /> {t("progress.nextAction")}
               </p>
               <p className="text-xs leading-relaxed text-muted-foreground">
                 {sprint.nextAction.replace(/`/g, "")}
@@ -216,7 +243,7 @@ function SprintBoard({ sprint }: { sprint: ProjectSprint }) {
           {sprint.exitCriteria && (
             <div className="rounded-lg border border-border bg-background/50 p-3">
               <p className="mb-1 flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
-                <CheckCircle2 className="h-3 w-3" /> Sprint exit
+                <CheckCircle2 className="h-3 w-3" /> {t("progress.sprintExit")}
               </p>
               <p className="text-xs leading-relaxed text-muted-foreground">
                 {sprint.exitCriteria.replace(/`/g, "")}
@@ -229,22 +256,22 @@ function SprintBoard({ sprint }: { sprint: ProjectSprint }) {
   );
 }
 
-function fallbackMetrics(project: Project): ProjectMetric[] {
+function fallbackMetrics(project: Project, t: (key: string) => string): ProjectMetric[] {
   const progress = project.progress;
   if (!progress) return [];
   const { activity } = progress;
   const metrics: ProjectMetric[] = [];
 
   const release = activity.releases[0];
-  if (release) metrics.push({ label: "Latest release", value: release.tag });
+  if (release) metrics.push({ label: t("progress.metric.latestRelease"), value: release.tag });
   if (activity.languages?.[0]) {
-    metrics.push({ label: "Primary language", value: activity.languages[0].name });
+    metrics.push({ label: t("progress.metric.primaryLanguage"), value: activity.languages[0].name });
   }
   if (typeof activity.stars === "number") {
-    metrics.push({ label: "GitHub stars", value: String(activity.stars) });
+    metrics.push({ label: t("progress.metric.githubStars"), value: String(activity.stars) });
   }
   if (typeof activity.openIssues === "number") {
-    metrics.push({ label: "Open issues", value: String(activity.openIssues) });
+    metrics.push({ label: t("progress.metric.openIssues"), value: String(activity.openIssues) });
   }
   return metrics;
 }
@@ -255,6 +282,7 @@ function fallbackMetrics(project: Project): ProjectMetric[] {
  * the page stays current without hand-editing project content.
  */
 export default function ProjectProgress({ project }: { project: Project }) {
+  const { lang, t } = useLanguage();
   const progress = project.progress;
   const roadmap = progress?.roadmap;
   const sprint = progress?.sprint;
@@ -273,29 +301,29 @@ export default function ProjectProgress({ project }: { project: Project }) {
 
   if (!progress || !hasProgress || !activity) return null;
 
-  const metrics = roadmap?.metrics.length ? roadmap.metrics : fallbackMetrics(project);
+  const metrics = roadmap?.metrics.length ? roadmap.metrics : fallbackMetrics(project, t);
   const stage = roadmap?.metrics.find((metric) => /product stage/i.test(metric.label))?.value;
   const commits = activity.commits.slice(0, 6);
   const releases = activity.releases.slice(0, 4);
-  const synced = timeAgo(progress.syncedAt);
-  const pushed = formatDate(activity.pushedAt);
+  const synced = timeAgo(progress.syncedAt, lang);
+  const pushed = formatLocaleDate(activity.pushedAt, lang);
 
   return (
-    <Card className="glass-card border-border overflow-hidden">
+    <Card className="glass-card overflow-hidden border-border">
       <CardContent className="p-6 md:p-8">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <p className="text-[10px] font-semibold uppercase tracking-[0.28em] text-primary">
-              Development status
+              {t("progress.status")}
             </p>
-            <h2 className="mt-1 text-3xl font-bold">Project dashboard</h2>
+            <h2 className="mt-1 text-3xl font-bold">{t("progress.title")}</h2>
             {stage && <p className="mt-1 text-sm text-muted-foreground">{stage}</p>}
           </div>
           <div className="flex flex-col items-end gap-2">
             <ProjectStatusBadge status={project.status} label={project.statusLabel} />
             {synced && (
               <span className="inline-flex items-center gap-1.5 text-[10px] text-muted-foreground">
-                <Activity className="h-3 w-3" /> Synced {synced}
+                <Activity className="h-3 w-3" /> {t("progress.synced", { time: synced })}
               </span>
             )}
           </div>
@@ -309,7 +337,7 @@ export default function ProjectProgress({ project }: { project: Project }) {
                 className="rounded-lg border border-border/80 bg-background/40 p-3"
               >
                 <p className="text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
-                  {metric.label}
+                  {t(metricKey(metric.label))}
                 </p>
                 <p className="mt-1 text-sm font-medium leading-snug text-foreground">
                   {metric.value}
@@ -323,11 +351,11 @@ export default function ProjectProgress({ project }: { project: Project }) {
           <div className="mt-8">
             <div className="mb-3 flex items-end justify-between gap-3">
               <h3 className="text-sm font-semibold uppercase tracking-[0.16em] text-muted-foreground">
-                Milestones
+                {t("progress.milestones")}
               </h3>
               {roadmap.lastUpdated && (
                 <span className="text-[10px] text-muted-foreground">
-                  Roadmap updated {formatDate(roadmap.lastUpdated)}
+                  {t("progress.roadmapUpdated", { date: formatLocaleDate(roadmap.lastUpdated, lang) })}
                 </span>
               )}
             </div>
@@ -357,12 +385,15 @@ export default function ProjectProgress({ project }: { project: Project }) {
                       ) : (
                         <Circle className="h-3 w-3" />
                       )}
-                      {milestone.statusLabel ?? milestone.status.replace("-", " ")}
+                      {t(milestoneStatusKey(milestone.status))}
                     </span>
                   </div>
                   <p className="mt-2 text-sm font-semibold leading-snug">{milestone.name}</p>
                   <p className="mt-1 text-[11px] text-muted-foreground">
-                    {[milestone.target, milestone.confidence && `${milestone.confidence} confidence`]
+                    {[
+                      targetText(milestone.target, lang),
+                      milestone.confidence && confidenceText(milestone.confidence, lang),
+                    ]
                       .filter(Boolean)
                       .join(" · ")}
                   </p>
@@ -380,7 +411,7 @@ export default function ProjectProgress({ project }: { project: Project }) {
               <div className="rounded-xl border border-border bg-background/40 p-4">
                 <div className="mb-3 flex items-center justify-between gap-2">
                   <h3 className="flex items-center gap-2 text-sm font-semibold">
-                    <GitCommit className="h-4 w-4 text-primary" /> Recent activity
+                    <GitCommit className="h-4 w-4 text-primary" /> {t("progress.recentActivity")}
                   </h3>
                   {activity.branch && (
                     <span className="flex items-center gap-1 text-[10px] text-muted-foreground">
@@ -398,7 +429,9 @@ export default function ProjectProgress({ project }: { project: Project }) {
                         <p className="truncate text-xs text-foreground" title={commit.message}>
                           {commit.message}
                         </p>
-                        <p className="text-[10px] text-muted-foreground">{formatDate(commit.date)}</p>
+                        <p className="text-[10px] text-muted-foreground">
+                          {formatLocaleDate(commit.date, lang)}
+                        </p>
                       </div>
                       {commit.url && (
                         <a
@@ -420,7 +453,7 @@ export default function ProjectProgress({ project }: { project: Project }) {
             {(releases.length > 0 || activity.languages?.length) && (
               <div className="rounded-xl border border-border bg-background/40 p-4">
                 <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold">
-                  <Package className="h-4 w-4 text-primary" /> Releases &amp; stack
+                  <Package className="h-4 w-4 text-primary" /> {t("progress.releasesStack")}
                 </h3>
                 {releases.length > 0 && (
                   <ul className="space-y-2">
@@ -429,7 +462,7 @@ export default function ProjectProgress({ project }: { project: Project }) {
                         <div className="min-w-0">
                           <p className="truncate text-xs font-medium">{release.name}</p>
                           <p className="text-[10px] text-muted-foreground">
-                            {release.tag} · {formatDate(release.publishedAt)}
+                            {release.tag} · {formatLocaleDate(release.publishedAt, lang)}
                           </p>
                         </div>
                         {release.url && (
@@ -451,21 +484,22 @@ export default function ProjectProgress({ project }: { project: Project }) {
                 <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 border-t border-border/70 pt-3 text-[11px] text-muted-foreground">
                   {typeof activity.stars === "number" && (
                     <span className="flex items-center gap-1">
-                      <Star className="h-3 w-3" /> {activity.stars} stars
+                      <Star className="h-3 w-3" /> {t("progress.stars", { count: activity.stars })}
                     </span>
                   )}
                   {typeof activity.forks === "number" && (
                     <span className="flex items-center gap-1">
-                      <GitFork className="h-3 w-3" /> {activity.forks} forks
+                      <GitFork className="h-3 w-3" /> {t("progress.forks", { count: activity.forks })}
                     </span>
                   )}
                   {typeof activity.openIssues === "number" && (
                     <span className="flex items-center gap-1">
-                      <CircleDot className="h-3 w-3" /> {activity.openIssues} open issues
+                      <CircleDot className="h-3 w-3" />{" "}
+                      {t("progress.openIssues", { count: activity.openIssues })}
                     </span>
                   )}
                   {typeof activity.commitsLast30Days === "number" && (
-                    <span>{activity.commitsLast30Days} commits in the last 30 days</span>
+                    <span>{t("progress.commitsLast30", { count: activity.commitsLast30Days })}</span>
                   )}
                 </div>
 
@@ -488,8 +522,10 @@ export default function ProjectProgress({ project }: { project: Project }) {
 
         <div className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-border/70 pt-3 text-[10px] text-muted-foreground">
           <span>
-            {pushed ? `Repository last pushed ${formatDate(pushed)}` : "Repository activity"}
-            {project.repo ? ` · ${project.repo}` : ""}
+            {pushed
+              ? t("progress.repositoryLastPushed", { date: pushed })
+              : t("progress.repositoryActivity")}
+            {project.repo ? ` · ${project.repo}` : ""} · {t("progress.sourceNote")}
           </span>
           {project.github && (
             <a
@@ -498,7 +534,7 @@ export default function ProjectProgress({ project }: { project: Project }) {
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1 transition-colors hover:text-primary"
             >
-              View repository <ArrowUpRight className="h-3 w-3" />
+              {t("progress.viewRepository")} <ArrowUpRight className="h-3 w-3" />
             </a>
           )}
         </div>

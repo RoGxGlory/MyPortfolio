@@ -8,29 +8,31 @@ import {
   ArrowUpRight,
   BookOpen,
   Clock3,
+  Languages,
   List,
   Search,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ProjectStatusBadge } from "@/components/ProjectStatusBadge";
+import LanguageToggle from "@/components/LanguageToggle";
 import { groupDocs, loadProjectDoc } from "@/data/docs";
 import { getProject } from "@/data/projects";
 import type { ProjectDoc } from "@/types/project";
 import { cn } from "@/lib/utils";
+import { formatDate, useLanguage } from "@/i18n/LanguageProvider";
 
-function formatDate(value?: string): string | null {
-  if (!value) return null;
-  const date = new Date(`${value.slice(0, 10)}T00:00:00Z`);
-  if (Number.isNaN(date.getTime())) return value;
-  return date.toLocaleDateString("en-GB", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
-}
-
-const SITE_URL = "https://rayanebenabdeljalil.com";
+const groupKey = (name: string) => {
+  const normalized = name.toLowerCase();
+  if (normalized.includes("overview")) return "docs.group.overview";
+  if (normalized.includes("production")) return "docs.group.production";
+  if (normalized.includes("design")) return "docs.group.design";
+  if (normalized.includes("architecture")) return "docs.group.architecture";
+  if (normalized.includes("system")) return "docs.group.systems";
+  if (normalized.includes("art")) return "docs.group.art";
+  if (normalized.includes("release")) return "docs.group.release";
+  return name;
+};
 
 /**
  * Markdown documentation reader. Docs are generated at sync time and loaded
@@ -38,8 +40,9 @@ const SITE_URL = "https://rayanebenabdeljalil.com";
  */
 export default function ProjectDocs() {
   const { projectId, docSlug } = useParams<{ projectId: string; docSlug: string }>();
+  const { lang, t, localizePath } = useLanguage();
   const navigate = useNavigate();
-  const project = getProject(projectId);
+  const project = getProject(projectId, lang);
   const docs = useMemo(() => project?.docs ?? [], [project]);
   const groups = useMemo(() => groupDocs(docs), [docs]);
   const [search, setSearch] = useState("");
@@ -54,9 +57,9 @@ export default function ProjectDocs() {
 
   useEffect(() => {
     if (project && !docSlug && docs[0]) {
-      navigate(`/project/${project.id}/docs/${docs[0].slug}`, { replace: true });
+      navigate(localizePath(`/project/${project.id}/docs/${docs[0].slug}`), { replace: true });
     }
-  }, [project, docSlug, docs, navigate]);
+  }, [project, docSlug, docs, navigate, localizePath]);
 
   useEffect(() => {
     if (!project || !activeSlug) {
@@ -103,11 +106,23 @@ export default function ProjectDocs() {
       .filter((group) => group.docs.length > 0);
   }, [groups, search]);
 
-  if (!project) return <Navigate to="/404" replace />;
-  if (!docs.length) return <Navigate to={`/project/${project.id}`} replace />;
+  if (!project) return <Navigate to={localizePath("/404")} replace />;
+  if (!docs.length) return <Navigate to={localizePath(`/project/${project.id}`)} replace />;
 
-  const pageTitle = doc ? `${doc.title} — ${project.title} Docs` : `${project.title} Docs`;
-  const pageUrl = `${SITE_URL}/project/${project.id}/docs/${activeSlug ?? ""}`;
+  const siteUrl = "https://rayanebenabdeljalil.com";
+  const canonical = `${siteUrl}${localizePath(`/project/${project.id}/docs/${activeSlug ?? ""}`)}`;
+  const enUrl = `${siteUrl}/project/${project.id}/docs/${activeSlug ?? ""}`;
+  const frUrl = `${siteUrl}/fr/project/${project.id}/docs/${activeSlug ?? ""}`;
+  const pageTitle = doc
+    ? lang === "fr"
+      ? `${doc.title} — Documentation ${project.title}`
+      : `${doc.title} — ${project.title} Docs`
+    : t("reader.title", { project: project.title });
+  const pageDescription = doc
+    ? lang === "fr"
+      ? `Documentation technique de ${project.title} : ${doc.title}.`
+      : `Technical documentation for ${project.title}: ${doc.title}.`
+    : t("reader.title", { project: project.title });
 
   const handleContentClick = (event: MouseEvent<HTMLDivElement>) => {
     const anchor = (event.target as HTMLElement).closest("a");
@@ -123,7 +138,7 @@ export default function ProjectDocs() {
       const [slug] = href.slice(2).split("#");
       if (docs.some((item) => item.slug === slug)) {
         event.preventDefault();
-        navigate(`/project/${project.id}/docs/${slug}`);
+        navigate(localizePath(`/project/${project.id}/docs/${slug}`));
       }
     }
   };
@@ -131,34 +146,42 @@ export default function ProjectDocs() {
   return (
     <div className="min-h-screen bg-background">
       <Helmet>
+        <html lang={lang} />
         <title>{pageTitle}</title>
-        <meta name="description" content={doc ? `Documentation for ${project.title}: ${doc.title}` : `Documentation for ${project.title}`} />
-        <link rel="canonical" href={pageUrl} />
+        <meta name="description" content={pageDescription} />
+        <link rel="canonical" href={canonical} />
+        <link rel="alternate" hrefLang="en" href={enUrl} />
+        <link rel="alternate" hrefLang="fr" href={frUrl} />
+        <link rel="alternate" hrefLang="x-default" href={enUrl} />
         <meta property="og:title" content={pageTitle} />
+        <meta property="og:description" content={pageDescription} />
+        <meta property="og:url" content={canonical} />
         <meta property="og:type" content="article" />
+        <meta property="og:locale" content={lang === "fr" ? "fr_FR" : "en_US"} />
       </Helmet>
 
       <nav className="sticky top-0 z-50 border-b border-border bg-background/85 backdrop-blur">
         <div className="container mx-auto flex flex-wrap items-center justify-between gap-3 px-6 py-3">
-          <Link to={`/project/${project.id}`}>
+          <Link to={localizePath(`/project/${project.id}`)}>
             <Button variant="ghost" size="sm" className="gap-2">
               <ArrowLeft className="h-4 w-4" />
-              Back to {project.title}
+              {t("reader.back", { project: project.title })}
             </Button>
           </Link>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2">
             <ProjectStatusBadge status={project.status} label={project.statusLabel} />
             <span className="hidden items-center gap-1 text-[10px] text-muted-foreground sm:flex">
-              <BookOpen className="h-3 w-3" /> {docs.length} docs
+              <BookOpen className="h-3 w-3" /> {t("reader.docs", { count: docs.length })}
             </span>
             {project.github && (
               <Button variant="outline" size="sm" className="gap-2" asChild>
                 <a href={project.github} target="_blank" rel="noopener noreferrer">
-                  Repository
+                  {t("reader.repository")}
                   <ArrowUpRight className="h-3.5 w-3.5" />
                 </a>
               </Button>
             )}
+            <LanguageToggle />
           </div>
         </div>
       </nav>
@@ -173,17 +196,17 @@ export default function ProjectDocs() {
                 <Input
                   value={search}
                   onChange={(event) => setSearch(event.target.value)}
-                  placeholder="Search docs…"
+                  placeholder={t("reader.search")}
                   className="h-9 pl-9 text-xs"
-                  aria-label="Search documentation"
+                  aria-label={t("reader.searchAria")}
                 />
               </div>
 
-              <nav className="space-y-5" aria-label="Project documentation">
+              <nav className="space-y-5" aria-label={t("reader.navLabel")}>
                 {filteredGroups.map((group) => (
                   <div key={group.name}>
                     <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
-                      {group.name}
+                      {t(groupKey(group.name))}
                     </p>
                     <ul className="space-y-0.5">
                       {group.docs.map((item) => {
@@ -191,7 +214,7 @@ export default function ProjectDocs() {
                         return (
                           <li key={item.slug}>
                             <Link
-                              to={`/project/${project.id}/docs/${item.slug}`}
+                              to={localizePath(`/project/${project.id}/docs/${item.slug}`)}
                               aria-current={active ? "page" : undefined}
                               className={cn(
                                 "block rounded-md border-l-2 px-2.5 py-1.5 text-xs leading-snug transition-colors",
@@ -209,7 +232,9 @@ export default function ProjectDocs() {
                   </div>
                 ))}
                 {filteredGroups.length === 0 && (
-                  <p className="text-xs text-muted-foreground">No document matches “{search}”.</p>
+                  <p className="text-xs text-muted-foreground">
+                    {t("reader.noMatch", { query: search })}
+                  </p>
                 )}
               </nav>
             </div>
@@ -220,18 +245,18 @@ export default function ProjectDocs() {
             {/* Mobile doc picker */}
             <div className="mb-6 lg:hidden">
               <label htmlFor="doc-select" className="mb-1 block text-xs text-muted-foreground">
-                Document
+                {t("reader.document")}
               </label>
               <select
                 id="doc-select"
                 value={activeSlug}
                 onChange={(event) =>
-                  navigate(`/project/${project.id}/docs/${event.target.value}`)
+                  navigate(localizePath(`/project/${project.id}/docs/${event.target.value}`))
                 }
                 className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
               >
                 {groups.map((group) => (
-                  <optgroup key={group.name} label={group.name}>
+                  <optgroup key={group.name} label={t(groupKey(group.name))}>
                     {group.docs.map((item) => (
                       <option key={item.slug} value={item.slug}>
                         {item.title}
@@ -241,6 +266,11 @@ export default function ProjectDocs() {
                 ))}
               </select>
             </div>
+
+            <p className="mb-5 flex items-start gap-2 rounded-lg border border-border/70 bg-muted/20 p-3 text-[11px] text-muted-foreground">
+              <Languages className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />
+              {t("docs.sourceNote")}
+            </p>
 
             <div className="xl:grid xl:grid-cols-[minmax(0,1fr)_200px] xl:gap-10">
               <article className="min-w-0">
@@ -261,14 +291,11 @@ export default function ProjectDocs() {
                   </div>
                 ) : error || !doc ? (
                   <div className="rounded-xl border border-border bg-card p-8 text-center">
-                    <p className="text-lg font-semibold">Document not found</p>
-                    <p className="mt-2 text-sm text-muted-foreground">
-                      This page may have been renamed in the repository. Re-run the portfolio sync
-                      to refresh the documentation index.
-                    </p>
+                    <p className="text-lg font-semibold">{t("reader.notFoundTitle")}</p>
+                    <p className="mt-2 text-sm text-muted-foreground">{t("reader.notFoundDesc")}</p>
                     <Button asChild className="mt-4 gap-2">
-                      <Link to={`/project/${project.id}/docs/${docs[0].slug}`}>
-                        Open the first document
+                      <Link to={localizePath(`/project/${project.id}/docs/${docs[0].slug}`)}>
+                        {t("reader.openFirst")}
                         <ArrowRight className="h-4 w-4" />
                       </Link>
                     </Button>
@@ -278,7 +305,7 @@ export default function ProjectDocs() {
                     <header className="mb-8 border-b border-border pb-6">
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="rounded-full bg-primary/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-primary">
-                          {doc.group}
+                          {t(groupKey(doc.group))}
                         </span>
                         <span className="font-mono text-[10px] text-muted-foreground">
                           {doc.sourcePath}
@@ -288,11 +315,12 @@ export default function ProjectDocs() {
                       <div className="mt-3 flex flex-wrap items-center gap-4 text-[11px] text-muted-foreground">
                         {doc.updatedAt && (
                           <span className="flex items-center gap-1">
-                            <Clock3 className="h-3 w-3" /> Updated {formatDate(doc.updatedAt)}
+                            <Clock3 className="h-3 w-3" />
+                            {t("reader.updated", { date: formatDate(doc.updatedAt, lang) })}
                           </span>
                         )}
                         <span>
-                          Doc {activeIndex + 1} of {docs.length}
+                          {t("reader.docOf", { index: activeIndex + 1, total: docs.length })}
                         </span>
                       </div>
                     </header>
@@ -306,13 +334,13 @@ export default function ProjectDocs() {
                     <div className="mt-12 flex flex-wrap items-stretch justify-between gap-3 border-t border-border pt-6">
                       {previousDoc ? (
                         <Link
-                          to={`/project/${project.id}/docs/${previousDoc.slug}`}
+                          to={localizePath(`/project/${project.id}/docs/${previousDoc.slug}`)}
                           className="group flex max-w-[48%] items-center gap-3 rounded-lg border border-border p-3 transition-colors hover:border-primary/40"
                         >
                           <ArrowLeft className="h-4 w-4 shrink-0 text-muted-foreground group-hover:text-primary" />
                           <span className="min-w-0">
                             <span className="block text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
-                              Previous
+                              {t("reader.previous")}
                             </span>
                             <span className="block truncate text-sm">{previousDoc.title}</span>
                           </span>
@@ -322,12 +350,12 @@ export default function ProjectDocs() {
                       )}
                       {nextDoc && (
                         <Link
-                          to={`/project/${project.id}/docs/${nextDoc.slug}`}
+                          to={localizePath(`/project/${project.id}/docs/${nextDoc.slug}`)}
                           className="group ml-auto flex max-w-[48%] items-center gap-3 rounded-lg border border-border p-3 text-right transition-colors hover:border-primary/40"
                         >
                           <span className="min-w-0">
                             <span className="block text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
-                              Next
+                              {t("reader.next")}
                             </span>
                             <span className="block truncate text-sm">{nextDoc.title}</span>
                           </span>
@@ -343,7 +371,7 @@ export default function ProjectDocs() {
                 <aside className="hidden xl:block">
                   <div className="sticky top-24">
                     <p className="mb-3 flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
-                      <List className="h-3 w-3" /> On this page
+                      <List className="h-3 w-3" /> {t("reader.onThisPage")}
                     </p>
                     <ul className="space-y-1.5 border-l border-border pl-3">
                       {doc.headings.slice(0, 24).map((heading) => (

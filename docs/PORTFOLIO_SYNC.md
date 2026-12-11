@@ -46,6 +46,22 @@ npm run build                         # validates and builds the site
 Set `GITHUB_TOKEN` (or `GH_TOKEN`) to read private repositories and avoid the
 anonymous GitHub API rate limit.
 
+## Bilingual routes
+
+- English: `/`, `/project/<id>`, `/project/<id>/docs/<slug>`
+- French: `/fr`, `/fr/project/<id>`, `/fr/project/<id>/docs/<slug>`
+
+The language is inferred from the path. The header language toggle preserves the
+current route and slug. Project narrative copy comes from `translations.fr` in
+`content/projects/<id>.json`; shared UI and career copy live in `src/i18n/` and
+`src/data/career.ts`.
+
+Technical documentation stays in the repository source language. French docs
+pages show a notice and keep the source document titles.
+
+`npm run build` generates a static route shell for every sitemap URL in both
+languages, so deep links return HTTP 200 instead of the GitHub Pages 404 fallback.
+
 ## Add a project
 
 1. **Create `content/projects/<id>.json`.** The narrative fields are the same as the
@@ -53,6 +69,12 @@ anonymous GitHub API rate limit.
    `id`, `title`, `description`, `fullDescription`, `detailedFeatures`,
    `technicalChallenges`, `myRole`, `tags`, `image`, `gradient`, `github`, `status`,
    `statusLabel`, `featured`, `order`.
+   Add `translations.fr` for the French copy, and `detailLevel`:
+   - `full` (default): complete project page with details, progress and docs.
+   - `medium`: complete narrative and details, used for larger student or community
+     projects.
+   - `compact`: short description + links; hides features, challenges, role, docs and
+     progress (used for small student projects).
 2. **Add the sync block.**
 
    ```json

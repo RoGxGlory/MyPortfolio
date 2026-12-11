@@ -36,5 +36,13 @@
         ]
       }
     ]
+  },
+  "detailLevel": "compact",
+  "translations": {
+    "fr": {
+      "description": "Un jeu Unity WebGL qui met à l'épreuve la précision des déplacements et le timing du joueur.",
+      "fullDescription": "The Line est un jeu navigateur développé sous Unity, centré sur des mécaniques de précision et de timing, avec des contrôles réactifs et une direction minimaliste.",
+      "statusLabel": "Projet étudiant"
+    }
   }
 }

@@ -1,8 +1,8 @@
-import React, { useState } from "react";
+import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Mail, MessageSquare, Send } from "lucide-react";
+import { Github, Linkedin, Mail, MessageSquare, Send } from "lucide-react";
 import { toast } from "sonner";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -15,68 +15,74 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-
-const contactSchema = z.object({
-  name: z.string().trim().min(1, "Name is required").max(100, "Name must be less than 100 characters"),
-  email: z.string().trim().email("Invalid email address").max(255, "Email must be less than 255 characters"),
-  message: z.string().trim().min(1, "Message is required").max(1000, "Message must be less than 1000 characters")
-});
-
-type ContactFormData = z.infer<typeof contactSchema>;
+import { useLanguage } from "@/i18n/LanguageProvider";
 
 const Contact = () => {
+  const { t } = useLanguage();
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const schema = useMemo(
+    () =>
+      z.object({
+        name: z
+          .string()
+          .trim()
+          .min(1, t("contact.requiredName"))
+          .max(100, t("contact.maxName")),
+        email: z
+          .string()
+          .trim()
+          .email(t("contact.invalidEmail"))
+          .max(255, t("contact.maxEmail")),
+        message: z
+          .string()
+          .trim()
+          .min(1, t("contact.requiredMessage"))
+          .max(1000, t("contact.maxMessage")),
+      }),
+    [t]
+  );
+
+  type ContactFormData = z.infer<typeof schema>;
+
   const form = useForm<ContactFormData>({
-    resolver: zodResolver(contactSchema),
-    defaultValues: {
-      name: "",
-      email: "",
-      message: ""
-    }
+    resolver: zodResolver(schema),
+    defaultValues: { name: "", email: "", message: "" },
   });
 
-    const handleSubmit = async (data: ContactFormData) => {
-        setIsSubmitting(true);
+  const handleSubmit = async (data: ContactFormData) => {
+    setIsSubmitting(true);
+    const API_URL = "https://myportfolio-6ack.onrender.com/api/send-email";
 
-        // The correct API endpoint for sending emails
-        const API_URL = 'https://myportfolio-6ack.onrender.com/api/send-email';
+    try {
+      const response = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+      if (!response.ok) throw new Error("Network response was not ok");
+      toast.success(t("contact.success"));
+      form.reset();
+    } catch {
+      toast.error(t("contact.error"));
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
 
-        try {
-            const response = await fetch(API_URL, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(data),
-            });
-
-            if (!response.ok) {
-                throw new Error('Network response was not ok');
-            }
-
-            toast.success("Message sent! I'll get back to you soon.");
-            form.reset();
-
-        } catch (error) {
-            // ... (error handling remains the same)
-        } finally {
-            setIsSubmitting(false);
-        }
-    };
-
-
-    return (
-    <section id="contact" className="py-24 relative">
+  return (
+    <section id="contact" className="relative py-24">
       <div className="container mx-auto px-6">
-        <div className="text-center mb-16 animate-fade-in">
-          <h2 className="text-4xl md:text-5xl font-bold mb-4">
-            Get In <span className="text-gradient">Touch</span>
+        <div className="mb-16 text-center animate-fade-in">
+          <h2 className="mb-4 text-4xl font-bold md:text-5xl">
+            {t("contact.title1")}{" "}
+            <span className="text-gradient">{t("contact.title2")}</span>
           </h2>
-          <p className="text-muted-foreground text-lg">
-            Let's collaborate on your next project
-          </p>
+          <p className="text-lg text-muted-foreground">{t("contact.subtitle")}</p>
         </div>
-        
-        <div className="max-w-2xl mx-auto">
-          <div className="glass-card p-8 rounded-2xl">
+
+        <div className="mx-auto max-w-2xl">
+          <div className="glass-card rounded-2xl p-8">
             <Form {...form}>
               <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-6">
                 <FormField
@@ -84,79 +90,99 @@ const Contact = () => {
                   name="name"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Name</FormLabel>
+                      <FormLabel>{t("contact.name")}</FormLabel>
                       <FormControl>
-                        <Input 
+                        <Input
                           {...field}
-                          className="bg-background/50 border-border"
-                          placeholder="Your name"
+                          className="border-border bg-background/50"
+                          placeholder={t("contact.namePlaceholder")}
                         />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
                 />
-                
                 <FormField
                   control={form.control}
                   name="email"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Email</FormLabel>
+                      <FormLabel>{t("contact.email")}</FormLabel>
                       <FormControl>
-                        <Input 
+                        <Input
                           {...field}
                           type="email"
-                          className="bg-background/50 border-border"
-                          placeholder="your.email@example.com"
+                          className="border-border bg-background/50"
+                          placeholder={t("contact.emailPlaceholder")}
                         />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
                 />
-                
                 <FormField
                   control={form.control}
                   name="message"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Message</FormLabel>
+                      <FormLabel>{t("contact.message")}</FormLabel>
                       <FormControl>
-                        <Textarea 
+                        <Textarea
                           {...field}
-                          className="bg-background/50 border-border min-h-[150px]"
-                          placeholder="Your message..."
+                          className="min-h-[150px] border-border bg-background/50"
+                          placeholder={t("contact.messagePlaceholder")}
                         />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
                 />
-                
-                <Button 
-                  type="submit" 
-                  className="w-full bg-primary hover:bg-primary/90 glow-primary gap-2"
+                <Button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="glow-primary w-full gap-2 bg-primary hover:bg-primary/90"
                 >
-                  <Send className="w-4 h-4" />
-                  Send Message
+                  <Send className="h-4 w-4" />
+                  {isSubmitting ? t("contact.sending") : t("contact.send")}
                 </Button>
               </form>
             </Form>
           </div>
-          
-          <div className="grid md:grid-cols-2 gap-6 mt-8">
-            <div className="glass-card p-6 rounded-xl text-center">
-              <Mail className="w-8 h-8 mx-auto mb-3 text-primary" />
-              <h3 className="font-semibold mb-1">Email</h3>
-              <p className="text-muted-foreground text-sm">benabdeljalilrayane1@gmail.com</p>
+
+          <div className="mt-8 grid gap-4 sm:grid-cols-2">
+            <a
+              href="mailto:benabdeljalilrayane1@gmail.com"
+              className="glass-card rounded-xl p-5 text-center transition-transform hover:scale-[1.02]"
+            >
+              <Mail className="mx-auto mb-2 h-7 w-7 text-primary" />
+              <h3 className="mb-1 font-semibold">Email</h3>
+              <p className="break-all text-sm text-muted-foreground">benabdeljalilrayane1@gmail.com</p>
+            </a>
+            <div className="glass-card rounded-xl p-5 text-center">
+              <MessageSquare className="mx-auto mb-2 h-7 w-7 text-primary" />
+              <h3 className="mb-1 font-semibold">Discord</h3>
+              <p className="text-sm text-muted-foreground">_rog</p>
             </div>
-            
-            <div className="glass-card p-6 rounded-xl text-center">
-              <MessageSquare className="w-8 h-8 mx-auto mb-3 text-primary" />
-              <h3 className="font-semibold mb-1">Discord</h3>
-              <p className="text-muted-foreground text-sm">_rog</p>
-            </div>
+            <a
+              href="https://github.com/RoGxGlory"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="glass-card rounded-xl p-5 text-center transition-transform hover:scale-[1.02]"
+            >
+              <Github className="mx-auto mb-2 h-7 w-7 text-primary" />
+              <h3 className="mb-1 font-semibold">GitHub</h3>
+              <p className="text-sm text-muted-foreground">RoGxGlory</p>
+            </a>
+            <a
+              href="https://www.linkedin.com/in/rayane-benabdeljalil-"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="glass-card rounded-xl p-5 text-center transition-transform hover:scale-[1.02]"
+            >
+              <Linkedin className="mx-auto mb-2 h-7 w-7 text-primary" />
+              <h3 className="mb-1 font-semibold">LinkedIn</h3>
+              <p className="text-sm text-muted-foreground">Rayane Benabdeljalil</p>
+            </a>
           </div>
         </div>
       </div>

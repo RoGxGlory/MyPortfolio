@@ -16,7 +16,13 @@
   ],
   "technicalChallenges": "Building a stable voxel engine in Unreal Engine 5 with asynchronous chunk generation, meshing, lighting and collision, while keeping a deterministic simulation foundation. The Angel mechanic requires reliable observation gating across line of sight, light level and multiple observers — then scaling that ecology to nests, POIs and a colony without losing the 60 FPS target on the reference machine.",
   "myRole": "Solo Developer & Creator — designed the game, wrote the C++/Blueprint systems, built the Blender asset pipeline, authored the GDDs and ADRs, and runs the production planning for the project.",
-  "tags": ["Unreal Engine 5", "C++", "Voxel", "Survival Horror", "Solo Dev"],
+  "tags": [
+    "Unreal Engine 5",
+    "C++",
+    "Voxel",
+    "Survival Horror",
+    "Solo Dev"
+  ],
   "image": "ProjectsImages/Lamplighter.jpg",
   "video": "",
   "videoType": "local",
@@ -36,7 +42,10 @@
     "docs": [
       {
         "group": "Overview",
-        "files": ["README.md", "design/gdd/game-concept.md"]
+        "files": [
+          "README.md",
+          "design/gdd/game-concept.md"
+        ]
       },
       {
         "group": "Production",
@@ -91,5 +100,26 @@
         ]
       }
     ]
+  },
+  "detailLevel": "full",
+  "translations": {
+    "fr": {
+      "subtitle": "MinecraftDeWish",
+      "description": "Un jeu de survie voxel à la première personne où les Anges Pleureurs sont le prédateur ultime. Minez, craftz et construisez — mais chaque zone sombre vous observe, et progresser signifie contrôler ce que vous regardez.",
+      "fullDescription": "Lamplighter (MinecraftDeWish) est un jeu de survie voxel à la première personne situé dans un bac à sable post-apocalyptique où les Anges Pleureurs sont le prédateur dominant. Le joueur mine, craft, construit et automatise comme dans un jeu de blocs — mais chaque zone sombre est habitée par des créatures qui ne peuvent bouger que lorsque personne ne les regarde. Le jeu ne consiste pas à combattre un ennemi plus fort : il s'agit de gérer l'attention. Le regard du joueur vient d'abord, puis la lumière qu'il porte, puis celle qu'il installe, puis les machines qui veillent à sa place. La progression se mesure à la part du monde qui n'a plus besoin d'être surveillée par un être humain.",
+      "detailedFeatures": [
+        "Anges Pleureurs conditionnés par l'observation : ils ne bougent que lorsqu'ils ne sont pas regardés et que l'obscurité règne",
+        "Terrain voxel procédural infini avec streaming asynchrone des chunks et persistance des modifications",
+        "Minage, placement, craft, fonte, inventaire et équipement d'outils inspirés de Minecraft",
+        "Combat basé sur GAS : mêlée, armure, endurance, dégâts de feu/poison, recul et mort/réapparition",
+        "Écosystème de mobs hostiles : zombie, squelette, araignée, creeper et cœur d'Ange Pleureur",
+        "Cycle jour/nuit, météo dynamique et ciel Celestial Vault",
+        "Progression de la lumière comme infrastructure : torches, générateurs, lumières alimentées et caméras (conçues)",
+        "Production pilotée par la documentation : 25 ADR, GDD par système, registres et 52 tests d'automatisation"
+      ],
+      "technicalChallenges": "Construire un moteur voxel stable sur Unreal Engine 5 avec génération, maillage, éclairage et collision asynchrones des chunks, tout en conservant une base de simulation déterministe. La mécanique des Anges exige un conditionnement fiable à l'observation (ligne de vue, niveau de lumière, observateurs multiples), puis le passage à l'échelle de cette écologie (nids, POI, colonie) sans perdre l'objectif de 60 FPS sur la machine de référence.",
+      "myRole": "Développeur solo & créateur — conception du jeu, systèmes C++/Blueprint, pipeline d'assets Blender, rédaction des GDD/ADR et pilotage de la production.",
+      "statusLabel": "Alpha · M1"
+    }
   }
 }

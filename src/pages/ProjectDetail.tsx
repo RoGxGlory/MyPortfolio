@@ -9,18 +9,24 @@ import DownloadGameCard from "@/components/DownloadGameCard";
 import ProjectProgress from "@/components/ProjectProgress";
 import ProjectDocs from "@/components/ProjectDocs";
 import { ProjectStatusBadge } from "@/components/ProjectStatusBadge";
-import { projects } from "@/data/projects";
+import LanguageToggle from "@/components/LanguageToggle";
+import { getProject } from "@/data/projects";
+import { useLanguage } from "@/i18n/LanguageProvider";
 
 const ProjectDetail = () => {
   const { projectId } = useParams<{ projectId: string }>();
-  const project = projects.find((p) => p.id === projectId);
+  const { lang, t, localizePath } = useLanguage();
+  const project = getProject(projectId, lang);
 
   if (!project) {
-    return <Navigate to="/404" replace />;
+    return <Navigate to={localizePath("/404")} replace />;
   }
 
   const siteUrl = "https://rayanebenabdeljalil.com";
-  const pageUrl = `${siteUrl}/project/${project.id}`;
+  const localizedPath = localizePath(`/project/${project.id}`);
+  const pageUrl = `${siteUrl}${localizedPath}`;
+  const enUrl = `${siteUrl}/project/${project.id}`;
+  const frUrl = `${siteUrl}/fr/project/${project.id}`;
   const pageTitle = `${project.title} — Rayane Benabdeljalil`;
   const ogImage = project.image
     ? project.image.startsWith("http")
@@ -35,6 +41,7 @@ const ProjectDetail = () => {
     description: project.description,
     url: pageUrl,
     image: ogImage,
+    inLanguage: lang === "fr" ? "fr-FR" : "en-US",
     author: {
       "@type": "Person",
       name: "Rayane Benabdeljalil",
@@ -42,225 +49,241 @@ const ProjectDetail = () => {
     },
   };
 
+  const detailLevel = project.detailLevel ?? "full";
+  const showExtendedDetails = detailLevel !== "compact";
+
   return (
     <div className="min-h-screen bg-background">
       <Helmet>
+        <html lang={lang} />
         <title>{pageTitle}</title>
         <meta name="description" content={project.description} />
         <link rel="canonical" href={pageUrl} />
+        <link rel="alternate" hrefLang="en" href={enUrl} />
+        <link rel="alternate" hrefLang="fr" href={frUrl} />
+        <link rel="alternate" hrefLang="x-default" href={enUrl} />
         <meta property="og:title" content={pageTitle} />
         <meta property="og:description" content={project.description} />
         <meta property="og:url" content={pageUrl} />
         <meta property="og:type" content="article" />
+        <meta property="og:locale" content={lang === "fr" ? "fr_FR" : "en_US"} />
         {ogImage && <meta property="og:image" content={ogImage} />}
         <script type="application/ld+json">{JSON.stringify(creativeWorkLd)}</script>
       </Helmet>
+
       {/* Navigation */}
-      <nav className="border-b border-border backdrop-blur-sm bg-background/80 sticky top-0 z-50">
-        <div className="container mx-auto px-6 py-4">
-          <Link to="/#projects">
+      <nav className="sticky top-0 z-50 border-b border-border bg-background/80 backdrop-blur-sm">
+        <div className="container mx-auto flex items-center justify-between gap-3 px-6 py-4">
+          <Link to={localizePath("/#projects")}>
             <Button variant="ghost" className="gap-2">
-              <ArrowLeft className="w-4 h-4" />
-              Back to Projects
+              <ArrowLeft className="h-4 w-4" />
+              {t("detail.back")}
             </Button>
           </Link>
+          <LanguageToggle />
         </div>
       </nav>
 
       <main>
-      {/* Hero Section */}
-      <section className="relative py-16 overflow-hidden">
-        <div className="absolute inset-0 opacity-20">
-          {project.image ? (
-            <img
-              src={project.image}
-              alt={project.title}
-              className="w-full h-full object-cover blur-2xl"
-            />
-          ) : (
-            <div className={`w-full h-full bg-gradient-to-br ${project.gradient}`} />
-          )}
-        </div>
-        <div className="container mx-auto px-6 relative">
-          <div className="max-w-4xl mx-auto text-center animate-fade-in">
-            <div className="mb-4 flex justify-center">
-              <ProjectStatusBadge status={project.status} label={project.statusLabel} />
-            </div>
-            <h1 className="text-5xl md:text-6xl font-bold mb-3">
-              {project.title}
-            </h1>
-            {project.subtitle && (
-              <p className="text-sm font-medium uppercase tracking-[0.24em] text-primary">
-                {project.subtitle}
-              </p>
+        {/* Hero Section */}
+        <section className="relative overflow-hidden py-16">
+          <div className="absolute inset-0 opacity-20">
+            {project.image ? (
+              <img
+                src={project.image}
+                alt={project.title}
+                className="h-full w-full object-cover blur-2xl"
+              />
+            ) : (
+              <div className={`h-full w-full bg-gradient-to-br ${project.gradient}`} />
             )}
-            <p className="mt-6 text-xl text-muted-foreground mb-8">
-              {project.description}
-            </p>
-            <div className="flex flex-wrap justify-center gap-2 mb-8">
-              {project.tags.map((tag) => (
-                <span
-                  key={tag}
-                  className="text-sm px-4 py-2 rounded-full bg-primary/10 text-primary"
-                >
-                  {tag}
-                </span>
-              ))}
-            </div>
-            <div className="flex flex-wrap justify-center gap-4">
-              {project.github && (
-                <Button size="lg" variant="outline" className="gap-2" asChild>
-                  <a href={project.github} target="_blank" rel="noopener noreferrer">
-                    <Icon icon="mdi:github" className="w-5 h-5" />
-                    View Code
-                  </a>
-                </Button>
+          </div>
+          <div className="container relative mx-auto px-6">
+            <div className="mx-auto max-w-4xl text-center animate-fade-in">
+              <div className="mb-4 flex justify-center">
+                <ProjectStatusBadge status={project.status} label={project.statusLabel} />
+              </div>
+              <h1 className="mb-3 text-5xl font-bold md:text-6xl">{project.title}</h1>
+              {project.subtitle && (
+                <p className="text-sm font-medium uppercase tracking-[0.24em] text-primary">
+                  {project.subtitle}
+                </p>
               )}
-              {project.demo && (
-                <Button size="lg" variant="default" className="gap-2" asChild>
-                  <a href={project.demo} target="_blank" rel="noopener noreferrer">
-                    <ExternalLink className="w-5 h-5" />
-                    Live Demo
-                  </a>
-                </Button>
-              )}
-              {project.website && (
-                <Button size="lg" variant="outline" className="gap-2" asChild>
-                  <a href={project.website} target="_blank" rel="noopener noreferrer">
-                    <ExternalLink className="w-5 h-5" />
-                    Visit Website
-                  </a>
-                </Button>
-              )}
-              {project.docs && project.docs.length > 0 && (
-                <Button size="lg" variant="secondary" className="gap-2" asChild>
-                  <Link to={`/project/${project.id}/docs/${project.docs[0].slug}`}>
-                    <BookOpen className="w-5 h-5" />
-                    Documentation
-                  </Link>
-                </Button>
-              )}
+              <p className="mb-8 mt-6 text-xl text-muted-foreground">{project.description}</p>
+              <div className="mb-8 flex flex-wrap justify-center gap-2">
+                {project.tags.map((tag) => (
+                  <span
+                    key={tag}
+                    className="rounded-full bg-primary/10 px-4 py-2 text-sm text-primary"
+                  >
+                    {tag}
+                  </span>
+                ))}
+              </div>
+              <div className="flex flex-wrap justify-center gap-4">
+                {project.github && (
+                  <Button size="lg" variant="outline" className="gap-2" asChild>
+                    <a href={project.github} target="_blank" rel="noopener noreferrer">
+                      <Icon icon="mdi:github" className="h-5 w-5" />
+                      {t("detail.viewCode")}
+                    </a>
+                  </Button>
+                )}
+                {project.demo && (
+                  <Button size="lg" variant="default" className="gap-2" asChild>
+                    <a href={project.demo} target="_blank" rel="noopener noreferrer">
+                      <ExternalLink className="h-5 w-5" />
+                      {t("detail.liveDemo")}
+                    </a>
+                  </Button>
+                )}
+                {project.website && (
+                  <Button size="lg" variant="outline" className="gap-2" asChild>
+                    <a href={project.website} target="_blank" rel="noopener noreferrer">
+                      <ExternalLink className="h-5 w-5" />
+                      {t("detail.visitWebsite")}
+                    </a>
+                  </Button>
+                )}
+                {showExtendedDetails && project.docs && project.docs.length > 0 && (
+                  <Button size="lg" variant="secondary" className="gap-2" asChild>
+                    <Link to={localizePath(`/project/${project.id}/docs/${project.docs[0].slug}`)}>
+                      <BookOpen className="h-5 w-5" />
+                      {t("detail.documentation")}
+                    </Link>
+                  </Button>
+                )}
+              </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* Main Content */}
-      <section className="py-16">
-        <div className="container mx-auto px-6">
-          <div className="max-w-5xl mx-auto space-y-12">
-            {/* itch.io Playable Embed */}
-            {project.itchioUrl && (
-              <Card className="glass-card border-border overflow-hidden">
-                <CardContent className="p-6">
-                  <h2 className="text-3xl font-bold mb-6">Play in Browser</h2>
-                  <div className="relative w-full" style={{ paddingBottom: "62.5%" }}>
-                    <iframe
-                      className="absolute top-0 left-0 w-full h-full rounded-lg border border-border"
-                      src={project.itchioUrl}
-                      title={`${project.title} - Play in Browser`}
-                      allowFullScreen
-                      allow="autoplay; fullscreen *; geolocation; microphone; camera; midi; monetization; xr-spatial-tracking; gamepad; gyroscope; accelerometer; xr; cross-origin-isolated; web-share"
-                    />
-                  </div>
-                </CardContent>
-              </Card>
-            )}
+        {/* Main Content */}
+        <section className="py-16">
+          <div className="container mx-auto px-6">
+            <div className="mx-auto max-w-5xl space-y-12">
+              {/* itch.io Playable Embed */}
+              {project.itchioUrl && (
+                <Card className="glass-card overflow-hidden border-border">
+                  <CardContent className="p-6">
+                    <h2 className="mb-6 text-3xl font-bold">{t("detail.playInBrowser")}</h2>
+                    <div className="relative w-full" style={{ paddingBottom: "62.5%" }}>
+                      <iframe
+                        className="absolute left-0 top-0 h-full w-full rounded-lg border border-border"
+                        src={project.itchioUrl}
+                        title={`${project.title} - ${t("detail.playInBrowser")}`}
+                        allowFullScreen
+                        allow="autoplay; fullscreen *; geolocation; microphone; camera; midi; monetization; xr-spatial-tracking; gamepad; gyroscope; accelerometer; xr; cross-origin-isolated; web-share"
+                      />
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
 
-            {!project.itchioUrl && project.browserNote && (
+              {!project.itchioUrl && project.browserNote && (
+                <Card className="glass-card border-border">
+                  <CardContent className="p-6">
+                    <h2 className="mb-4 flex items-center gap-2 text-3xl font-bold">
+                      <Gamepad2 className="h-7 w-7 text-primary" />
+                      {t("detail.playInBrowser")}
+                    </h2>
+                    <p className="text-lg leading-relaxed text-muted-foreground">{project.browserNote}</p>
+                  </CardContent>
+                </Card>
+              )}
+
+              {/* Video Section */}
+              {project.video && (
+                <Card className="glass-card overflow-hidden border-border">
+                  <CardContent className="p-6">
+                    <h2 className="mb-6 text-3xl font-bold">{t("detail.demoVideo")}</h2>
+                    <VideoPlayer project={project} />
+                  </CardContent>
+                </Card>
+              )}
+
+              {/* Download Game Section */}
+              {project.download && project.detailLevel !== "compact" && (
+                <DownloadGameCard project={project} />
+              )}
+
+              {/* Live development dashboard */}
+              {showExtendedDetails && <ProjectProgress project={project} />}
+
+              {/* Full Description */}
               <Card className="glass-card border-border">
                 <CardContent className="p-6">
-                  <h2 className="mb-4 flex items-center gap-2 text-3xl font-bold">
-                    <Gamepad2 className="h-7 w-7 text-primary" />
-                    Play in Browser
-                  </h2>
-                  <p className="text-muted-foreground text-lg leading-relaxed">
-                    {project.browserNote}
+                  <h2 className="mb-4 text-3xl font-bold">{t("detail.about")}</h2>
+                  <p className="text-lg leading-relaxed text-muted-foreground">
+                    {project.fullDescription}
                   </p>
                 </CardContent>
               </Card>
-            )}
 
-            {/* Video Section */}
-            {project.video && (
-              <Card className="glass-card border-border overflow-hidden">
-                <CardContent className="p-6">
-                  <h2 className="text-3xl font-bold mb-6">Demo Video</h2>
-                  <VideoPlayer project={project} />
-                </CardContent>
-              </Card>
-            )}
+              {showExtendedDetails ? (
+                <>
+                  {/* Features */}
+                  <Card className="glass-card border-border">
+                    <CardContent className="p-6">
+                      <h2 className="mb-4 text-3xl font-bold">{t("detail.features")}</h2>
+                      <ul className="space-y-3">
+                        {project.detailedFeatures.map((feature, index) => (
+                          <li key={index} className="flex items-start gap-3">
+                            <span className="mt-1 text-primary">▹</span>
+                            <span className="text-muted-foreground">{feature}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </CardContent>
+                  </Card>
 
-            {/* Download Game Section */}
-            {project.download && (
-              <DownloadGameCard project={project} />
-            )}
+                  {/* Technical Challenges */}
+                  <Card className="glass-card border-border">
+                    <CardContent className="p-6">
+                      <h2 className="mb-4 text-3xl font-bold">{t("detail.challenges")}</h2>
+                      <p className="text-lg leading-relaxed text-muted-foreground">
+                        {project.technicalChallenges}
+                      </p>
+                    </CardContent>
+                  </Card>
 
-            {/* Live development dashboard */}
-            <ProjectProgress project={project} />
+                  {/* Documentation */}
+                  <ProjectDocs project={project} />
 
-            {/* Full Description */}
-            <Card className="glass-card border-border">
-              <CardContent className="p-6">
-                <h2 className="text-3xl font-bold mb-4">About the Project</h2>
-                <p className="text-muted-foreground text-lg leading-relaxed">
-                  {project.fullDescription}
-                </p>
-              </CardContent>
-            </Card>
-
-            {/* Features */}
-            <Card className="glass-card border-border">
-              <CardContent className="p-6">
-                <h2 className="text-3xl font-bold mb-4">Key Features</h2>
-                <ul className="space-y-3">
-                  {project.detailedFeatures.map((feature, index) => (
-                    <li key={index} className="flex items-start gap-3">
-                      <span className="text-primary mt-1">▹</span>
-                      <span className="text-muted-foreground">{feature}</span>
-                    </li>
-                  ))}
-                </ul>
-              </CardContent>
-            </Card>
-
-            {/* Technical Challenges */}
-            <Card className="glass-card border-border">
-              <CardContent className="p-6">
-                <h2 className="text-3xl font-bold mb-4">Technical Challenges</h2>
-                <p className="text-muted-foreground text-lg leading-relaxed">
-                  {project.technicalChallenges}
-                </p>
-              </CardContent>
-            </Card>
-
-            {/* Documentation */}
-            <ProjectDocs project={project} />
-
-            {/* My Role */}
-            <Card className="glass-card border-border">
-              <CardContent className="p-6">
-                <h2 className="text-3xl font-bold mb-4">My Role</h2>
-                <p className="text-muted-foreground text-lg leading-relaxed">
-                  {project.myRole}
-                </p>
-              </CardContent>
-            </Card>
+                  {/* My Role */}
+                  <Card className="glass-card border-border">
+                    <CardContent className="p-6">
+                      <h2 className="mb-4 text-3xl font-bold">{t("detail.role")}</h2>
+                      <p className="text-lg leading-relaxed text-muted-foreground">
+                        {project.myRole}
+                      </p>
+                    </CardContent>
+                  </Card>
+                </>
+              ) : (
+                <Card className="border-border bg-muted/20">
+                  <CardContent className="p-6">
+                    <p className="text-sm leading-relaxed text-muted-foreground">
+                      {t("detail.studentNote")}
+                    </p>
+                  </CardContent>
+                </Card>
+              )}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* Back to Projects CTA */}
-      <section className="py-16 border-t border-border">
-        <div className="container mx-auto px-6 text-center">
-          <Link to="/#projects">
-            <Button size="lg" variant="outline" className="gap-2">
-              <ArrowLeft className="w-5 h-5" />
-              View All Projects
-            </Button>
-          </Link>
-        </div>
-      </section>
+        {/* Back to Projects CTA */}
+        <section className="border-t border-border py-16">
+          <div className="container mx-auto px-6 text-center">
+            <Link to={localizePath("/#projects")}>
+              <Button size="lg" variant="outline" className="gap-2">
+                <ArrowLeft className="h-5 w-5" />
+                {t("detail.viewAll")}
+              </Button>
+            </Link>
+          </div>
+        </section>
       </main>
     </div>
   );

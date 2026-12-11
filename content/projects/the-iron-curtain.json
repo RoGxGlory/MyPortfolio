@@ -37,5 +37,23 @@
         ]
       }
     ]
+  },
+  "detailLevel": "medium",
+  "translations": {
+    "fr": {
+      "description": "Un jeu d'horreur coopératif où vous incarnez un agent d'une équipe de quatre joueurs chargée d'enquêter sur des phénomènes paranormaux pour traquer et capturer les entités surnaturelles responsables.",
+      "fullDescription": "The Iron Curtain est une expérience d'horreur multijoueur développée sous Unreal Engine. Les joueurs coopèrent pour enquêter sur des activités paranormales, utilisent des outils spécialisés pour détecter et capturer des entités, et évoluent dans des environnements atmosphériques. Le projet met en avant le networking 4 joueurs, l'IA comportementale et la narration environnementale.",
+      "detailedFeatures": [
+        "Coopération en ligne jusqu'à 4 joueurs avec architecture dédiée",
+        "Système d'IA avancé avec arbres de comportement dynamiques",
+        "Narration environnementale via des objets interactifs",
+        "Chat vocal de proximité",
+        "Système d'équipement avec outils de chasse aux fantômes",
+        "Génération procédurale de missions avec objectifs variés"
+      ],
+      "technicalChallenges": "Mettre en place un gameplay réseau robuste avec prédiction client et réconciliation serveur, et concevoir un directeur d'IA qui adapte la difficulté aux performances et à la coordination de l'équipe.",
+      "myRole": "Programmeur principal — architecture des systèmes techniques, networking coopératif 4 joueurs, directeur d'IA, mécaniques de gameplay et génération procédurale de missions.",
+      "statusLabel": "Projet étudiant · 2e année"
+    }
   }
 }

@@ -1,14 +1,17 @@
 import { Project } from "@/types/project";
+import { useLanguage } from "@/i18n/LanguageProvider";
 
 interface VideoPlayerProps {
   project: Project;
 }
 
 const VideoPlayer = ({ project }: VideoPlayerProps) => {
+  const { t } = useLanguage();
+
   if (!project.video) {
     return (
-      <div className="bg-muted rounded-lg p-8 text-center">
-        <p className="text-muted-foreground">No demo video available for this project yet.</p>
+      <div className="rounded-lg bg-muted p-8 text-center">
+        <p className="text-muted-foreground">{t("video.none")}</p>
       </div>
     );
   }

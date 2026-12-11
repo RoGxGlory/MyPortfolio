@@ -36,5 +36,13 @@
         ]
       }
     ]
+  },
+  "detailLevel": "compact",
+  "translations": {
+    "fr": {
+      "description": "Un projet étudiant recréant Flappy Bird dans Unity, jouable directement dans le navigateur.",
+      "fullDescription": "Une recréation du classique Flappy Bird réalisée sous Unity, avec physique 2D, détection de collisions et déploiement WebGL.",
+      "statusLabel": "Projet étudiant"
+    }
   }
 }

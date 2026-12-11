@@ -1,5 +1,6 @@
 import type { ProjectStatus } from "@/types/project";
 import { cn } from "@/lib/utils";
+import { useLanguage } from "@/i18n/LanguageProvider";
 
 const TONES: Record<ProjectStatus, string> = {
   live: "border-emerald-500/40 bg-emerald-500/10 text-emerald-300",
@@ -7,14 +8,6 @@ const TONES: Record<ProjectStatus, string> = {
   "in-development": "border-sky-500/40 bg-sky-500/10 text-sky-300",
   prototype: "border-violet-500/40 bg-violet-500/10 text-violet-300",
   archived: "border-border bg-muted/50 text-muted-foreground",
-};
-
-const LABELS: Record<ProjectStatus, string> = {
-  live: "Live",
-  alpha: "Alpha",
-  "in-development": "In development",
-  prototype: "Prototype",
-  archived: "Archived",
 };
 
 const DOTS: Record<ProjectStatus, string> = {
@@ -32,9 +25,11 @@ interface ProjectStatusBadgeProps {
 }
 
 export function ProjectStatusBadge({ status, label, className }: ProjectStatusBadgeProps) {
+  const { t } = useLanguage();
   if (!status && !label) return null;
   const tone = status ? TONES[status] : TONES.alpha;
   const dot = status ? DOTS[status] : DOTS.alpha;
+  const value = label ?? (status ? t(`status.${status}`) : t("status.prototype"));
 
   return (
     <span
@@ -45,7 +40,7 @@ export function ProjectStatusBadge({ status, label, className }: ProjectStatusBa
       )}
     >
       <span className={cn("h-1.5 w-1.5 rounded-full", dot)} aria-hidden="true" />
-      {label ?? (status ? LABELS[status] : "Project")}
+      {value}
     </span>
   );
 }

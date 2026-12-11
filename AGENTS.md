@@ -29,6 +29,8 @@ npm run build
   Markdown → HTML renderer, docs generator.
 - `src/pages/ProjectDetail.tsx` — project page with the progress dashboard and docs hub.
 - `src/pages/ProjectDocs.tsx` — lazy-loaded documentation reader.
+- `src/i18n/` — EN/FR language provider and shared UI copy.
+- `src/data/career.ts` — bilingual experience, esports, education, languages and skills.
 - `.github/workflows/sync-portfolio.yml` — nightly remote sync + deploy.
 - `docs/PORTFOLIO_SYNC.md` — full workflow, schema, and troubleshooting.
 
@@ -43,7 +45,9 @@ npm run build
 
 ## Conventions
 
-- UI copy is English; the user speaks French, so explain results in French.
+- UI copy is English and French; English lives at `/`, French at `/fr`. Every route must work in both languages.
+- Project narrative text lives in `content/projects/*.json`; French fields belong in `translations.fr`.
+- Technical documentation stays in the repository source language; FR docs pages show a notice.
 - Use the existing dark “glass card” visual language.
 - Keep navigation client-side; generated docs use relative links intercepted by React Router.
 - Cover images live in `public/ProjectsImages/` and are referenced without the base URL
@@ -56,9 +60,9 @@ npm run build
 
 - [ ] `npm run sync:projects` completes and writes docs + progress.
 - [ ] `npm run build` succeeds.
-- [ ] Home page shows the project card and status badge.
+- [ ] Home page shows the project card and status badge in **both** `/` and `/fr`.
 - [ ] Project page shows the dashboard, milestones, sprint, commits, and docs hub.
 - [ ] Docs page renders, internal relative links navigate without a reload, and tables/code
       blocks are readable.
-- [ ] `public/sitemap.xml` includes project and docs URLs.
+- [ ] `public/sitemap.xml` includes project and docs URLs in both languages.
 - [ ] No new console errors.

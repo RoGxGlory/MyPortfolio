@@ -6,7 +6,17 @@
     <priority>1.0</priority>
   </url>
   <url>
+    <loc>https://rayanebenabdeljalil.com/fr</loc>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+  </url>
+  <url>
     <loc>https://rayanebenabdeljalil.com/project/spellbound-survival</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://rayanebenabdeljalil.com/fr/project/spellbound-survival</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -16,7 +26,17 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://rayanebenabdeljalil.com/fr/project/havoc-the-new-reckoning</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://rayanebenabdeljalil.com/project/lamplighter</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://rayanebenabdeljalil.com/fr/project/lamplighter</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -26,7 +46,17 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://rayanebenabdeljalil.com/fr/project/lamplighter/docs/readme</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://rayanebenabdeljalil.com/project/lamplighter/docs/game-concept</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://rayanebenabdeljalil.com/fr/project/lamplighter/docs/game-concept</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -36,7 +66,17 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://rayanebenabdeljalil.com/fr/project/lamplighter/docs/roadmap</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://rayanebenabdeljalil.com/project/lamplighter/docs/kanban</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://rayanebenabdeljalil.com/fr/project/lamplighter/docs/kanban</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -46,7 +86,17 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://rayanebenabdeljalil.com/fr/project/lamplighter/docs/backlog</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://rayanebenabdeljalil.com/project/lamplighter/docs/risk-register</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://rayanebenabdeljalil.com/fr/project/lamplighter/docs/risk-register</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -56,7 +106,17 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://rayanebenabdeljalil.com/fr/project/lamplighter/docs/angels</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://rayanebenabdeljalil.com/project/lamplighter/docs/audio-system</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://rayanebenabdeljalil.com/fr/project/lamplighter/docs/audio-system</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -66,7 +126,17 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://rayanebenabdeljalil.com/fr/project/lamplighter/docs/baubles-equipment</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://rayanebenabdeljalil.com/project/lamplighter/docs/block-interaction</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://rayanebenabdeljalil.com/fr/project/lamplighter/docs/block-interaction</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -76,7 +146,17 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://rayanebenabdeljalil.com/fr/project/lamplighter/docs/block-placement</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://rayanebenabdeljalil.com/project/lamplighter/docs/camera-system</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://rayanebenabdeljalil.com/fr/project/lamplighter/docs/camera-system</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -86,7 +166,17 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://rayanebenabdeljalil.com/fr/project/lamplighter/docs/cave-generation</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://rayanebenabdeljalil.com/project/lamplighter/docs/crafting-furnace</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://rayanebenabdeljalil.com/fr/project/lamplighter/docs/crafting-furnace</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -96,7 +186,17 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://rayanebenabdeljalil.com/fr/project/lamplighter/docs/crafting-smelting</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://rayanebenabdeljalil.com/project/lamplighter/docs/day-night-cycle</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://rayanebenabdeljalil.com/fr/project/lamplighter/docs/day-night-cycle</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -106,7 +206,17 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://rayanebenabdeljalil.com/fr/project/lamplighter/docs/inventory-quickslots</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://rayanebenabdeljalil.com/project/lamplighter/docs/items-loot</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://rayanebenabdeljalil.com/fr/project/lamplighter/docs/items-loot</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -116,7 +226,17 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://rayanebenabdeljalil.com/fr/project/lamplighter/docs/items</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://rayanebenabdeljalil.com/project/lamplighter/docs/light-and-power</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://rayanebenabdeljalil.com/fr/project/lamplighter/docs/light-and-power</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -126,7 +246,17 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://rayanebenabdeljalil.com/fr/project/lamplighter/docs/lighting-power</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://rayanebenabdeljalil.com/project/lamplighter/docs/mob-ai</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://rayanebenabdeljalil.com/fr/project/lamplighter/docs/mob-ai</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -136,7 +266,17 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://rayanebenabdeljalil.com/fr/project/lamplighter/docs/mob-creeper</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://rayanebenabdeljalil.com/project/lamplighter/docs/mob-eye-elemental</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://rayanebenabdeljalil.com/fr/project/lamplighter/docs/mob-eye-elemental</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -146,7 +286,17 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://rayanebenabdeljalil.com/fr/project/lamplighter/docs/mob-navigation</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://rayanebenabdeljalil.com/project/lamplighter/docs/mob-rock-elemental</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://rayanebenabdeljalil.com/fr/project/lamplighter/docs/mob-rock-elemental</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -156,7 +306,17 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://rayanebenabdeljalil.com/fr/project/lamplighter/docs/mob-skeleton</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://rayanebenabdeljalil.com/project/lamplighter/docs/mob-spawning</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://rayanebenabdeljalil.com/fr/project/lamplighter/docs/mob-spawning</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -166,7 +326,17 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://rayanebenabdeljalil.com/fr/project/lamplighter/docs/mob-spider</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://rayanebenabdeljalil.com/project/lamplighter/docs/mob-zombie</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://rayanebenabdeljalil.com/fr/project/lamplighter/docs/mob-zombie</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -176,7 +346,17 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://rayanebenabdeljalil.com/fr/project/lamplighter/docs/natural-spawning</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://rayanebenabdeljalil.com/project/lamplighter/docs/npc-colony</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://rayanebenabdeljalil.com/fr/project/lamplighter/docs/npc-colony</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -186,7 +366,17 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://rayanebenabdeljalil.com/fr/project/lamplighter/docs/player-vitals</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://rayanebenabdeljalil.com/project/lamplighter/docs/poi-placement</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://rayanebenabdeljalil.com/fr/project/lamplighter/docs/poi-placement</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -196,7 +386,17 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://rayanebenabdeljalil.com/fr/project/lamplighter/docs/poi-system</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://rayanebenabdeljalil.com/project/lamplighter/docs/save-load</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://rayanebenabdeljalil.com/fr/project/lamplighter/docs/save-load</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -206,7 +406,17 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://rayanebenabdeljalil.com/fr/project/lamplighter/docs/voxel-chunk-pipeline</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://rayanebenabdeljalil.com/project/lamplighter/docs/weapons-tools</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://rayanebenabdeljalil.com/fr/project/lamplighter/docs/weapons-tools</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -216,7 +426,17 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://rayanebenabdeljalil.com/fr/project/lamplighter/docs/weather-system</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://rayanebenabdeljalil.com/project/lamplighter/docs/weeping-angels</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://rayanebenabdeljalil.com/fr/project/lamplighter/docs/weeping-angels</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -226,7 +446,17 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://rayanebenabdeljalil.com/fr/project/lamplighter/docs/world-generation</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://rayanebenabdeljalil.com/project/lamplighter/docs/architecture-readme</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://rayanebenabdeljalil.com/fr/project/lamplighter/docs/architecture-readme</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -236,7 +466,17 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://rayanebenabdeljalil.com/fr/project/lamplighter/docs/minecraft-gap-register</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://rayanebenabdeljalil.com/project/lamplighter/docs/minecraft-reference-porting-plan</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://rayanebenabdeljalil.com/fr/project/lamplighter/docs/minecraft-reference-porting-plan</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -246,7 +486,17 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://rayanebenabdeljalil.com/fr/project/lamplighter/docs/voxel-performance-plan</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://rayanebenabdeljalil.com/project/lamplighter/docs/technical-contract</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://rayanebenabdeljalil.com/fr/project/lamplighter/docs/technical-contract</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -256,7 +506,17 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://rayanebenabdeljalil.com/fr/project/lamplighter/docs/adr-0001-lumen-mandatory</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://rayanebenabdeljalil.com/project/lamplighter/docs/adr-0002-generated-vs-player-voxel-writes</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://rayanebenabdeljalil.com/fr/project/lamplighter/docs/adr-0002-generated-vs-player-voxel-writes</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -266,7 +526,17 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://rayanebenabdeljalil.com/fr/project/lamplighter/docs/adr-0003-block-crack-overlay-driver</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://rayanebenabdeljalil.com/project/lamplighter/docs/adr-0004-render-policy</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://rayanebenabdeljalil.com/fr/project/lamplighter/docs/adr-0004-render-policy</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -276,7 +546,17 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://rayanebenabdeljalil.com/fr/project/lamplighter/docs/adr-0005-combat-architecture</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://rayanebenabdeljalil.com/project/lamplighter/docs/adr-0006-equipment-presentation</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://rayanebenabdeljalil.com/fr/project/lamplighter/docs/adr-0006-equipment-presentation</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -286,7 +566,17 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://rayanebenabdeljalil.com/fr/project/lamplighter/docs/adr-0007-tools-data-model</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://rayanebenabdeljalil.com/project/lamplighter/docs/adr-0008-blender-pipeline</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://rayanebenabdeljalil.com/fr/project/lamplighter/docs/adr-0008-blender-pipeline</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -296,7 +586,17 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://rayanebenabdeljalil.com/fr/project/lamplighter/docs/adr-0009-mob-behavior-architecture</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://rayanebenabdeljalil.com/project/lamplighter/docs/adr-0010-mob-skeletons</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://rayanebenabdeljalil.com/fr/project/lamplighter/docs/adr-0010-mob-skeletons</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -306,7 +606,17 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://rayanebenabdeljalil.com/fr/project/lamplighter/docs/adr-0011-data-oriented-chunk-store</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://rayanebenabdeljalil.com/project/lamplighter/docs/adr-0012-off-thread-meshing-pipeline</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://rayanebenabdeljalil.com/fr/project/lamplighter/docs/adr-0012-off-thread-meshing-pipeline</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -316,7 +626,17 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://rayanebenabdeljalil.com/fr/project/lamplighter/docs/adr-0013-custom-scene-proxy</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://rayanebenabdeljalil.com/project/lamplighter/docs/adr-0014-terrain-material-split</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://rayanebenabdeljalil.com/fr/project/lamplighter/docs/adr-0014-terrain-material-split</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -326,7 +646,17 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://rayanebenabdeljalil.com/fr/project/lamplighter/docs/adr-0015-greedy-meshing-baked-ao</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://rayanebenabdeljalil.com/project/lamplighter/docs/adr-0016-weather-system</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://rayanebenabdeljalil.com/fr/project/lamplighter/docs/adr-0016-weather-system</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -336,7 +666,17 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://rayanebenabdeljalil.com/fr/project/lamplighter/docs/adr-0017-weather-assets</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://rayanebenabdeljalil.com/project/lamplighter/docs/adr-0018-viewmodel-system</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://rayanebenabdeljalil.com/fr/project/lamplighter/docs/adr-0018-viewmodel-system</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -346,7 +686,17 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://rayanebenabdeljalil.com/fr/project/lamplighter/docs/adr-0019-mob-blueprint-architecture</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://rayanebenabdeljalil.com/project/lamplighter/docs/adr-0020-deterministic-multicore-simulation</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://rayanebenabdeljalil.com/fr/project/lamplighter/docs/adr-0020-deterministic-multicore-simulation</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -356,7 +706,17 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://rayanebenabdeljalil.com/fr/project/lamplighter/docs/adr-0021-weeping-angel-component</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://rayanebenabdeljalil.com/project/lamplighter/docs/adr-0022-entity-records-activation</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://rayanebenabdeljalil.com/fr/project/lamplighter/docs/adr-0022-entity-records-activation</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -366,7 +726,17 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://rayanebenabdeljalil.com/fr/project/lamplighter/docs/adr-0023-gas-character-stats</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://rayanebenabdeljalil.com/project/lamplighter/docs/adr-0024-celestial-vault-sky</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://rayanebenabdeljalil.com/fr/project/lamplighter/docs/adr-0024-celestial-vault-sky</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -376,7 +746,17 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://rayanebenabdeljalil.com/fr/project/lamplighter/docs/adr-0025-mob-persistence-soft-despawn</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://rayanebenabdeljalil.com/project/lamplighter/docs/systems-reference</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://rayanebenabdeljalil.com/fr/project/lamplighter/docs/systems-reference</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -386,7 +766,17 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://rayanebenabdeljalil.com/fr/project/lamplighter/docs/block-registry</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://rayanebenabdeljalil.com/project/lamplighter/docs/mob-registry</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://rayanebenabdeljalil.com/fr/project/lamplighter/docs/mob-registry</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -396,7 +786,17 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://rayanebenabdeljalil.com/fr/project/lamplighter/docs/tool-registry</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://rayanebenabdeljalil.com/project/lamplighter/docs/art-bible</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://rayanebenabdeljalil.com/fr/project/lamplighter/docs/art-bible</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -406,7 +806,17 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://rayanebenabdeljalil.com/fr/project/lamplighter/docs/style-guide</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://rayanebenabdeljalil.com/project/lamplighter/docs/ui-direction</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://rayanebenabdeljalil.com/fr/project/lamplighter/docs/ui-direction</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -416,7 +826,17 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://rayanebenabdeljalil.com/fr/project/lamplighter/docs/release-v0-3-0-alpha</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://rayanebenabdeljalil.com/project/lamplighter/docs/release-v0-2-0-alpha</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://rayanebenabdeljalil.com/fr/project/lamplighter/docs/release-v0-2-0-alpha</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -426,7 +846,17 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://rayanebenabdeljalil.com/fr/project/lamplighter/docs/pre-release</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://rayanebenabdeljalil.com/project/voidrift-survivors</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://rayanebenabdeljalil.com/fr/project/voidrift-survivors</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -436,7 +866,17 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://rayanebenabdeljalil.com/fr/project/voidrift-survivors/docs/readme</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://rayanebenabdeljalil.com/project/the-line</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://rayanebenabdeljalil.com/fr/project/the-line</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -446,7 +886,17 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://rayanebenabdeljalil.com/fr/project/flappy-bird</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://rayanebenabdeljalil.com/project/vault-of-shadows</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://rayanebenabdeljalil.com/fr/project/vault-of-shadows</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -456,7 +906,17 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://rayanebenabdeljalil.com/fr/project/vault-of-shadows/docs/readme</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://rayanebenabdeljalil.com/project/the-iron-curtain</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://rayanebenabdeljalil.com/fr/project/the-iron-curtain</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -466,7 +926,17 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://rayanebenabdeljalil.com/fr/project/the-iron-curtain/docs/readme</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://rayanebenabdeljalil.com/project/mangademon</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://rayanebenabdeljalil.com/fr/project/mangademon</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>

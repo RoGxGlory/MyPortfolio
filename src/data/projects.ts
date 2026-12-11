@@ -1,4 +1,5 @@
 import type { Project, ProjectDocMeta, ProjectProgress } from "@/types/project";
+import type { Lang } from "@/types/career";
 
 interface GeneratedProject {
   id: string;
@@ -49,5 +50,12 @@ export const projects: Project[] = Object.values(contentModules)
       a.title.localeCompare(b.title)
   );
 
-export const getProject = (id?: string): Project | undefined =>
-  projects.find((project) => project.id === id);
+export const getProject = (id?: string, lang: Lang = "en"): Project | undefined => {
+  const project = projects.find((item) => item.id === id);
+  if (!project || lang === "en") return project;
+  const translation = project.translations?.fr;
+  return translation ? { ...project, ...translation } : project;
+};
+
+export const projectsFor = (lang: Lang): Project[] =>
+  projects.map((project) => getProject(project.id, lang) ?? project);

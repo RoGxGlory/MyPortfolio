@@ -1,94 +1,63 @@
-import { Code2, Users, Gamepad2, Youtube, ShoppingBag } from "lucide-react";
+import { Users, Gamepad2, Youtube, Trophy } from "lucide-react";
+import { useLanguage } from "@/i18n/LanguageProvider";
 
 const About = () => {
+  const { t } = useLanguage();
+
+  const cards = [
+    { icon: Gamepad2, title: t("about.game.title"), desc: t("about.game.desc") },
+    { icon: Trophy, title: t("about.esports.title"), desc: t("about.esports.desc") },
+    { icon: Users, title: t("about.community.title"), desc: t("about.community.desc") },
+  ];
+
   return (
-    <section id="about" className="py-24 relative">
+    <section id="about" className="relative py-24">
       <div className="container mx-auto px-6">
-        <div className="text-center mb-16 animate-fade-in">
-          <h2 className="text-4xl md:text-5xl font-bold mb-4">
-            About <span className="text-gradient">Me</span>
+        <div className="mb-16 text-center animate-fade-in">
+          <h2 className="mb-4 text-4xl font-bold md:text-5xl">
+            {t("about.title1")} <span className="text-gradient">{t("about.title2")}</span>
           </h2>
-          <p className="text-muted-foreground text-lg">
-            Passionate about creating engaging experiences
-          </p>
-          <p className="text-muted-foreground max-w-2xl mx-auto mt-4">
-            Founder of <span className="font-semibold text-foreground">Havoc Interactive</span> — the
-            independent game studio behind HAVOC: The New Reckoning and SpellBound: Survival.
-          </p>
-        </div>
-        
-        <div className="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
-          <div className="glass-card p-8 rounded-2xl hover:scale-105 transition-transform duration-300">
-            <div className="w-14 h-14 rounded-xl gradient-primary flex items-center justify-center mb-6">
-              <Gamepad2 className="w-7 h-7 text-primary-foreground" />
-            </div>
-            <h3 className="text-xl font-bold mb-3">Game Developer</h3>
-            <p className="text-muted-foreground">
-              Crafting immersive gaming experiences with cutting-edge technology and creative storytelling
-            </p>
-          </div>
-          
-          <div className="glass-card p-8 rounded-2xl hover:scale-105 transition-transform duration-300">
-            <div className="w-14 h-14 rounded-xl gradient-primary flex items-center justify-center mb-6">
-              <Users className="w-7 h-7 text-primary-foreground" />
-            </div>
-            <h3 className="text-xl font-bold mb-3">Community Manager</h3>
-            <p className="text-muted-foreground">
-              Building and nurturing the vibrant MangaDemon community with passion and dedication
-            </p>
-          </div>
-          
-          <div className="glass-card p-8 rounded-2xl hover:scale-105 transition-transform duration-300">
-            <div className="w-14 h-14 rounded-xl gradient-primary flex items-center justify-center mb-6">
-              <Code2 className="w-7 h-7 text-primary-foreground" />
-            </div>
-            <h3 className="text-xl font-bold mb-3">Technical Skills</h3>
-            <p className="text-muted-foreground">
-              Expert in modern game engines, programming languages, and community management tools
-            </p>
-          </div>
+          <p className="text-lg text-muted-foreground">{t("about.subtitle")}</p>
+          <p className="mx-auto mt-4 max-w-3xl text-muted-foreground">{t("about.intro")}</p>
         </div>
 
-        <div className="mt-16 max-w-5xl mx-auto">
-          <div className="text-center mb-8">
+        <div className="mx-auto grid max-w-5xl gap-6 md:grid-cols-3">
+          {cards.map((card) => (
+            <div
+              key={card.title}
+              className="glass-card rounded-2xl p-7 transition-transform duration-300 hover:scale-105"
+            >
+              <div className="gradient-primary mb-5 flex h-12 w-12 items-center justify-center rounded-xl">
+                <card.icon className="h-6 w-6 text-primary-foreground" />
+              </div>
+              <h3 className="mb-2 text-lg font-bold">{card.title}</h3>
+              <p className="text-sm leading-relaxed text-muted-foreground">{card.desc}</p>
+            </div>
+          ))}
+        </div>
+
+        <div className="mx-auto mt-16 max-w-5xl">
+          <div className="mb-8 text-center">
             <h3 className="text-3xl font-bold">
-              Beyond <span className="text-gradient">Code</span>
+              {t("about.beyond.title1")}{" "}
+              <span className="text-gradient">{t("about.beyond.title2")}</span>
             </h3>
-            <p className="text-muted-foreground mt-2">
-              Music, content, and a merch brand of my own
-            </p>
+            <p className="mt-2 text-muted-foreground">{t("about.beyond.subtitle")}</p>
           </div>
-          <div className="grid md:grid-cols-2 gap-8">
-            <a
-              href="https://www.youtube.com/@BenabRayane"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="glass-card p-8 rounded-2xl hover:scale-105 transition-transform duration-300 block"
-            >
-              <div className="w-14 h-14 rounded-xl gradient-primary flex items-center justify-center mb-6">
-                <Youtube className="w-7 h-7 text-primary-foreground" />
-              </div>
-              <h3 className="text-xl font-bold mb-3">YouTube Channel</h3>
-              <p className="text-muted-foreground">
-                Sharing my songs and creative projects with a growing audience
-              </p>
-            </a>
-
-            <a
-              href="https://rog-merch-2.myshopify.com/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="glass-card p-8 rounded-2xl hover:scale-105 transition-transform duration-300 block"
-            >
-              <div className="w-14 h-14 rounded-xl gradient-primary flex items-center justify-center mb-6">
-                <ShoppingBag className="w-7 h-7 text-primary-foreground" />
-              </div>
-              <h3 className="text-xl font-bold mb-3">Merch Store</h3>
-              <p className="text-muted-foreground">
-                Running my own clothing brand — designing and selling apparel online
-              </p>
-            </a>
-          </div>
+          <a
+            href="https://www.youtube.com/@BenabRayane"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="glass-card mx-auto flex max-w-2xl items-center gap-5 rounded-2xl p-7 transition-transform duration-300 hover:scale-[1.02]"
+          >
+            <div className="gradient-primary flex h-14 w-14 shrink-0 items-center justify-center rounded-xl">
+              <Youtube className="h-7 w-7 text-primary-foreground" />
+            </div>
+            <div>
+              <h3 className="text-xl font-bold">{t("about.music.card.title")}</h3>
+              <p className="mt-1 text-sm text-muted-foreground">{t("about.music.card.desc")}</p>
+            </div>
+          </a>
         </div>
       </div>
     </section>

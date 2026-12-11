@@ -5,6 +5,7 @@ project documentation pulled from the source repositories.
 
 - **Stack:** Vite, React, TypeScript, Tailwind CSS, shadcn/ui, React Router.
 - **Live site:** https://rayanebenabdeljalil.com
+- **Languages:** English at `/`, French at `/fr`; project content includes `translations.fr`.
 - **Project index:** `content/projects/*.json`
 - **Generated sync data:** `src/generated/projects/` (commit it; do not edit by hand)
 
@@ -43,9 +44,11 @@ workflow, JSON schema, docs configuration, and troubleshooting.
 ## Adding a project
 
 1. Create `content/projects/<id>.json` with the narrative fields and a `sync` block.
+   Add `translations.fr` for the French copy and a `detailLevel` (`full`, `medium` or
+   `compact`) to control how much is shown for student/archived projects.
 2. Add a cover image under `public/ProjectsImages/`.
 3. Run `npm run sync:projects -- --project=<id>`.
-4. Build and verify the project page and a docs page.
+4. Build and verify the project page and a docs page in **both** `/` and `/fr`.
 5. Commit the content, generated data, and image.
 
 Agents should follow `AGENTS.md` and `.opencode/skills/portfolio-sync/SKILL.md`.

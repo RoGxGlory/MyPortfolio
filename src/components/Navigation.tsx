@@ -1,18 +1,22 @@
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Menu, X } from "lucide-react";
+import { useLanguage } from "@/i18n/LanguageProvider";
+import LanguageToggle from "@/components/LanguageToggle";
 
 const navItems = [
-  { label: "Home", href: "home" },
-  { label: "About", href: "about" },
-  { label: "Skills", href: "skills" },
-  { label: "Projects", href: "projects" },
-  { label: "Contact", href: "contact" },
+  { key: "nav.home", href: "home" },
+  { key: "nav.about", href: "about" },
+  { key: "nav.experience", href: "experience" },
+  { key: "nav.skills", href: "skills" },
+  { key: "nav.projects", href: "projects" },
+  { key: "nav.contact", href: "contact" },
 ];
 
 const Navigation = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const { t } = useLanguage();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -28,54 +32,59 @@ const Navigation = () => {
   };
 
   return (
-    <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-      scrolled ? "glass-card shadow-lg" : ""
-    }`}>
+    <nav
+      className={`fixed left-0 right-0 top-0 z-50 transition-all duration-300 ${
+        scrolled ? "glass-card shadow-lg" : ""
+      }`}
+    >
       <div className="container mx-auto px-6 py-4">
         <div className="flex items-center justify-between">
-          <button 
+          <button
             onClick={() => scrollToSection("home")}
             className="text-2xl font-bold text-gradient"
           >
             Portfolio
           </button>
-          
+
           {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center gap-8">
+          <div className="hidden items-center gap-6 md:flex">
             {navItems.map((item) => (
               <button
                 key={item.href}
                 onClick={() => scrollToSection(item.href)}
-                className="text-muted-foreground hover:text-foreground transition-colors"
+                className="text-sm text-muted-foreground transition-colors hover:text-foreground"
               >
-                {item.label}
+                {t(item.key)}
               </button>
             ))}
+            <LanguageToggle />
           </div>
-          
+
           {/* Mobile Menu Button */}
-          <Button
-            variant="ghost"
-            size="icon"
-            className="md:hidden"
-            aria-label={isOpen ? "Close menu" : "Open menu"}
-            aria-expanded={isOpen}
-            onClick={() => setIsOpen(!isOpen)}
-          >
-            {isOpen ? <X /> : <Menu />}
-          </Button>
+          <div className="flex items-center gap-1 md:hidden">
+            <LanguageToggle />
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label={isOpen ? t("nav.closeMenu") : t("nav.openMenu")}
+              aria-expanded={isOpen}
+              onClick={() => setIsOpen(!isOpen)}
+            >
+              {isOpen ? <X /> : <Menu />}
+            </Button>
+          </div>
         </div>
-        
+
         {/* Mobile Navigation */}
         {isOpen && (
-          <div className="md:hidden pt-4 pb-2 space-y-2">
+          <div className="space-y-2 pb-2 pt-4 md:hidden">
             {navItems.map((item) => (
               <button
                 key={item.href}
                 onClick={() => scrollToSection(item.href)}
-                className="block w-full text-left py-2 text-muted-foreground hover:text-foreground transition-colors"
+                className="block w-full py-2 text-left text-muted-foreground transition-colors hover:text-foreground"
               >
-                {item.label}
+                {t(item.key)}
               </button>
             ))}
           </div>

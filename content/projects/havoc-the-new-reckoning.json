@@ -32,5 +32,26 @@
   "featured": true,
   "order": 2,
   "status": "live",
-  "statusLabel": "Live game"
+  "statusLabel": "Live game",
+  "detailLevel": "full",
+  "translations": {
+    "fr": {
+      "description": "Un RPG multijoueur free-to-play jouable dans le navigateur, avec combat stratégique, progression profonde et une communauté active — développé en solo et joué par des centaines de joueurs.",
+      "fullDescription": "HAVOC: The New Reckoning est un RPG multijoueur jouable dans le navigateur, entièrement développé en solo. Ce qui a commencé comme un projet passion est devenu une communauté active de joueurs dédiés. Le jeu propose un combat stratégique avec plus de 10 types d'attaques, des critiques, des dégâts élémentaires et des batailles coopératives. Chaque système — batailles de tours, compagnons, craft et arbres de compétences — est façonné par les retours de la communauté. Aucun pay-to-win, aucune monétisation prédatrice : juste un jeu pensé pour les joueurs qui aiment la profondeur, l'ambiance lovecraftienne et l'équité.",
+      "detailedFeatures": [
+        "Système de combat stratégique avec plus de 10 types d'attaques, critiques et dégâts élémentaires",
+        "Progression RPG profonde avec arbres de compétences et personnalisation",
+        "Batailles coopératives multijoueur contre des monstres et des boss",
+        "Système de compagnons à collectionner et à améliorer",
+        "Système de craft avec collecte de ressources et création d'objets",
+        "Batailles de tours à difficulté et récompenses croissantes",
+        "Communauté Discord active avec événements et boucles de feedback",
+        "Mises à jour régulières guidées par un développement transparent",
+        "Modèle free-to-play équitable, sans pay-to-win"
+      ],
+      "technicalChallenges": "Construire un RPG multijoueur complet dans le navigateur avec du combat temps réel, des données persistantes et une architecture backend scalable. Concevoir une progression équilibrée sans monétisation prédatrice. Gérer un jeu en service en tant que développeur solo : infrastructure serveur, optimisation de base de données, community management et mises à jour de contenu.",
+      "myRole": "Développeur solo & créateur — conception, développement et lancement du jeu. Responsable du game design, du frontend/backend, de l'architecture de base de données, de l'infrastructure serveur, de la communauté et des mises à jour continues.",
+      "statusLabel": "Jeu en ligne"
+    }
+  }
 }

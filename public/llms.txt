@@ -6,6 +6,7 @@
 
 - [Home](/): Bio, skills, featured projects and contact.
 - [Projects](/#projects): Featured and archived game development projects.
+- [Version française](/fr): Portfolio en français.
 
 ## Projects
 

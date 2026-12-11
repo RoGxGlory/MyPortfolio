@@ -39,5 +39,14 @@
         ]
       }
     ]
+  },
+  "detailLevel": "compact",
+  "translations": {
+    "fr": {
+      "description": "Incarnez le dernier survivant face au vide et retournez la puissance de la faille contre les hordes qui en surgissent.",
+      "fullDescription": "Voidrift Survivors est un action-roguelike intense où le joueur affronte des vagues sans fin de créatures du vide. Le jeu combine combat rapide, choix de power-ups et synergies, avec un système de pooling d'objets pour tenir les performances.",
+      "statusLabel": "Prototype",
+      "browserNote": "Le build navigateur est temporairement indisponible pendant le remplacement de l'upload itch.io. Le code source Unity reste disponible sur GitHub."
+    }
   }
 }

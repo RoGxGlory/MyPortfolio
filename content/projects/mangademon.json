@@ -25,5 +25,22 @@
   "demo": "",
   "order": 15,
   "status": "live",
-  "statusLabel": "Community"
+  "statusLabel": "Community",
+  "detailLevel": "medium",
+  "translations": {
+    "fr": {
+      "description": "L'équipe MangaDemon anime une communauté autour de la scanlation manga et du jeu web Veyra, où les joueurs défendent un royaume contre des vagues de monstres via un système de combat et de craft à stamina.",
+      "fullDescription": "MangaDemon est un projet communautaire qui combine scanlation manga et développement de jeux web. En tant que community manager et développeur, je pilote la production de contenu et le développement de Veyra, un RPG navigateur. Le projet met l'accent sur l'engagement communautaire, les mises à jour régulières et l'accessibilité cross-platform.",
+      "detailedFeatures": [
+        "Groupe de scanlation actif avec sorties hebdomadaires",
+        "RPG web avec système de stamina et de craft",
+        "Événements communautaires et présence sur les réseaux sociaux",
+        "Intégration Discord pour la gestion de communauté",
+        "Mises à jour régulières et systèmes d'engagement"
+      ],
+      "technicalChallenges": "Faire tourner un jeu web fluide sur différents navigateurs et appareils tout en maintenant un gameplay engageant, et concilier community management et développement technique.",
+      "myRole": "Community manager & développeur — direction de l'équipe de scanlation, gestion des réseaux sociaux, développement du jeu web Veyra, organisation d'événements et animation de la communauté.",
+      "statusLabel": "Communauté"
+    }
+  }
 }

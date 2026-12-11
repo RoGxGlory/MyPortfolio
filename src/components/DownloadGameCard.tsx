@@ -1,5 +1,6 @@
-import { Download, Monitor, HardDrive, Info, User, Disc3, Package, ExternalLink, Smartphone } from "lucide-react";
+import { Download, Monitor, HardDrive, Info, User, Package, ExternalLink, Smartphone } from "lucide-react";
 import type { Project } from "@/types/project";
+import { useLanguage } from "@/i18n/LanguageProvider";
 
 const DISPLAY = "'Cinzel Decorative', 'Cinzel', serif";
 const SERIF = "'Cormorant Garamond', 'Cinzel', serif";
@@ -13,6 +14,7 @@ interface DownloadGameCardProps {
  * Styled to match the dark, immersive grimoire aesthetic of SpellBound: Survival.
  */
 const DownloadGameCard = ({ project }: DownloadGameCardProps) => {
+  const { t } = useLanguage();
   const download = project.download;
 
   if (!download) {
@@ -35,20 +37,20 @@ const DownloadGameCard = ({ project }: DownloadGameCardProps) => {
                 className="text-[10px] uppercase tracking-[0.35em] text-amber-300/80"
                 style={{ fontFamily: DISPLAY }}
               >
-                Shipped Build
+                {t("download.shipped")}
               </span>
             </div>
             <h2
               className="text-2xl md:text-3xl font-black text-stone-100"
               style={{ fontFamily: DISPLAY }}
             >
-              Download <span className="text-amber-400/90">{project.title}</span>
+              {t("download.title", { project: project.title })}
             </h2>
             <p
               className="mt-1 text-stone-400 italic"
               style={{ fontFamily: SERIF }}
             >
-              By {download.developer} · {download.version}
+              {t("download.by", { developer: download.developer, version: download.version })}
             </p>
           </div>
 
@@ -70,7 +72,7 @@ const DownloadGameCard = ({ project }: DownloadGameCardProps) => {
               className="relative text-sm font-bold uppercase tracking-[0.25em] text-stone-100 group-hover:text-violet-200"
               style={{ fontFamily: DISPLAY }}
             >
-              {download.label}
+              {t("download.installerLabel")} ({download.version})
             </span>
           </a>
 
@@ -81,7 +83,7 @@ const DownloadGameCard = ({ project }: DownloadGameCardProps) => {
                 className="text-[10px] uppercase tracking-[0.25em] text-stone-500"
                 style={{ fontFamily: "'Cinzel', serif" }}
               >
-                Also available on
+                {t("download.also")}
               </span>
               <div className="flex flex-wrap gap-2">
                 {download.playStoreUrl && (
@@ -120,9 +122,9 @@ const DownloadGameCard = ({ project }: DownloadGameCardProps) => {
         {/* Quick spec badges */}
         <div className="flex flex-wrap gap-2 mb-6">
           <SpecBadge icon={<Monitor className="w-3.5 h-3.5" />} label={download.platform} />
-          <SpecBadge icon={<Package className="w-3.5 h-3.5" />} label={`Download: ${download.fileSize}`} />
-          <SpecBadge icon={<HardDrive className="w-3.5 h-3.5" />} label={`Disk Space: ${download.storageRequired}`} />
-          <SpecBadge icon={<User className="w-3.5 h-3.5" />} label={`Developer: ${download.developer}`} />
+          <SpecBadge icon={<Package className="w-3.5 h-3.5" />} label={t("download.downloadLabel", { size: download.fileSize })} />
+          <SpecBadge icon={<HardDrive className="w-3.5 h-3.5" />} label={t("download.diskLabel", { size: download.storageRequired })} />
+          <SpecBadge icon={<User className="w-3.5 h-3.5" />} label={t("download.developerLabel", { developer: download.developer })} />
         </div>
 
         {/* System / storage details grid */}
@@ -131,13 +133,13 @@ const DownloadGameCard = ({ project }: DownloadGameCardProps) => {
             className="text-xs font-bold uppercase tracking-[0.25em] text-amber-300/80 mb-4"
             style={{ fontFamily: DISPLAY }}
           >
-            System & Storage Details
+            {t("download.details")}
           </h3>
           <dl className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <DetailItem label="Platform" value={download.platform} />
-            <DetailItem label="Installer" value={`~${download.fileSize} (.exe)`} />
-            <DetailItem label="Installed Footprint" value={`${download.installedSize}`} />
-            <DetailItem label="Free Space Recommended" value={`~${download.storageRequired}`} />
+            <DetailItem label={t("download.platform")} value={download.platform} />
+            <DetailItem label={t("download.installer")} value={`~${download.fileSize} (.exe)`} />
+            <DetailItem label={t("download.installed")} value={`${download.installedSize}`} />
+            <DetailItem label={t("download.freeSpace")} value={`~${download.storageRequired}`} />
           </dl>
         </div>
 
@@ -145,7 +147,7 @@ const DownloadGameCard = ({ project }: DownloadGameCardProps) => {
         <div className="mt-6 flex items-start gap-3 rounded-xl border border-amber-500/20 bg-amber-950/20 p-4">
           <Info className="mt-0.5 h-5 w-5 shrink-0 text-amber-400/80" />
           <p className="text-sm leading-relaxed text-stone-300" style={{ fontFamily: SERIF }}>
-            <strong className="text-stone-100">Indie Developer Notice:</strong> Because this installer is freshly built and unsigned, Windows SmartScreen may show &ldquo;Windows protected your PC&rdquo;. Simply click <strong className="text-stone-100">More info</strong> → <strong className="text-stone-100">Run anyway</strong> to launch the setup.
+            <strong className="text-stone-100">{t("download.noticeTitle")}</strong> {t("download.noticeBody")}
           </p>
         </div>
       </div>

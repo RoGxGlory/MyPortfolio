@@ -1,89 +1,83 @@
-import { Code2, Gamepad2, Database, Globe, Server } from "lucide-react";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Code2, Gamepad2, Globe, Server, Trophy } from "lucide-react";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { useState } from "react";
+import { useLanguage } from "@/i18n/LanguageProvider";
+import { skillGroups } from "@/data/career";
+import type { SkillGroup } from "@/types/career";
 
-const skills = [
-  { 
-    name: ".NET Framework & Core", 
-    icon: Code2,
-    details: "Expertise in building scalable backend applications using .NET 8.0 (Core). Experience with ASP.NET Core for building Web APIs and utilizing the official MongoDB .NET Driver (with LINQ) to connect to and manage data collections in a MongoDB Atlas cluster."
-  },
-  { 
-    name: "Web APIs", 
-    icon: Globe,
-    details: "Development of RESTful APIs with ASP.NET Core to serve as the backend for data-driven applications. Successfully deployed a Web API to Render, which interfaces directly with MongoDB Atlas. Implemented account registration and credential-based login, with secure password hashing and validation."
-  },
-  { 
-    name: "Game Engines", 
-    icon: Gamepad2,
-    details: "Proficient in Unity (C#) and Unreal Engine (C++/Blueprints), with experience in game architecture, physics systems, and performance optimization. Skilled in secure account management, password hashing, encrypted game data storage, and protecting data integrity for online features."
-  },
-  { 
-    name: "Database (NoSQL)", 
-    icon: Database,
-    details: "Experience developing RESTful APIs with ASP.NET Core and MongoDB, including secure account registration and login with password hashing, schema modeling with C# classes, and basic CRUD operations. Skilled in user input validation, environment-based configuration, and protecting data integrity with HMAC signatures and AES encryption. Proficient in organizing code with controllers, models, and services."
-  },
-  { 
-    name: "Microservices Architecture", 
-    icon: Server,
-    details: "Practical experience in containerization and microservice deployment. Containerized a .NET 8.0 Web API using Docker and deployed the image to Render. This created a scalable, container-based service responsible for all data persistence and business logic, isolating the MongoDB Atlas data layer."
-  },
-  { 
-    name: "Community Management", 
-    icon: Code2,
-    details: "Building and nurturing online communities through Discord, social media platforms, and community events. Experience with moderation tools and engagement strategies."
-  },
-];
+const icons = [Gamepad2, Server, Globe, Code2, Trophy];
 
 const Skills = () => {
-  const [selectedSkill, setSelectedSkill] = useState<typeof skills[0] | null>(null);
+  const { lang, t } = useLanguage();
+  const [selected, setSelected] = useState<SkillGroup | null>(null);
 
   return (
-    <section id="skills" className="py-24 relative">
+    <section id="skills" className="relative py-24">
       <div className="container mx-auto px-6">
-        <div className="text-center mb-16 animate-fade-in">
-          <h2 className="text-4xl md:text-5xl font-bold mb-4">
-            <span className="text-gradient">Skills</span> & Expertise
+        <div className="mb-16 text-center animate-fade-in">
+          <h2 className="mb-4 text-4xl font-bold md:text-5xl">
+            {t("skills.title1")}{" "}
+            <span className="text-gradient">{t("skills.title2")}</span>
           </h2>
-          <p className="text-muted-foreground text-lg">
-            Click on any skill to learn more
-          </p>
+          <p className="text-lg text-muted-foreground">{t("skills.subtitle")}</p>
         </div>
-        
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
-          {skills.map((skill, index) => (
-            <Dialog key={skill.name}>
-              <DialogTrigger asChild>
-                <button
-                  className="glass-card p-6 rounded-xl hover:scale-105 transition-all duration-300 group cursor-pointer text-left w-full"
-                  style={{ animationDelay: `${index * 0.1}s` }}
-                  onClick={() => setSelectedSkill(skill)}
-                >
-                  <div className="flex items-center gap-4">
-                    <div className="w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center group-hover:bg-primary/20 transition-colors">
-                      <skill.icon className="w-6 h-6 text-primary" />
+
+        <div className="mx-auto grid max-w-6xl gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {skillGroups.map((group, index) => {
+            const Icon = icons[index] ?? Code2;
+            return (
+              <Dialog key={group.title.en}>
+                <DialogTrigger asChild>
+                  <button
+                    className="glass-card group w-full cursor-pointer rounded-xl p-6 text-left transition-all duration-300 hover:scale-105"
+                    onClick={() => setSelected(group)}
+                  >
+                    <div className="mb-4 flex items-center gap-4">
+                      <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-primary/10 transition-colors group-hover:bg-primary/20">
+                        <Icon className="h-6 w-6 text-primary" />
+                      </div>
+                      <div className="flex-1">
+                        <h3 className="font-semibold">{group.title[lang]}</h3>
+                        <p className="mt-1 line-clamp-2 text-[11px] text-muted-foreground">
+                          {group.description[lang]}
+                        </p>
+                      </div>
                     </div>
-                    <div className="flex-1">
-                      <h3 className="font-semibold">{skill.name}</h3>
-                    </div>
+                  </button>
+                </DialogTrigger>
+                <DialogContent>
+                  <DialogHeader>
+                    <DialogTitle className="flex items-center gap-3">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
+                        <Icon className="h-5 w-5 text-primary" />
+                      </div>
+                      {group.title[lang]}
+                    </DialogTitle>
+                    <DialogDescription className="pt-4 text-base">
+                      {group.description[lang]}
+                    </DialogDescription>
+                  </DialogHeader>
+                  <div className="flex flex-wrap gap-2">
+                    {group.items.map((item) => (
+                      <span
+                        key={item}
+                        className="rounded-full border border-border bg-muted/40 px-2.5 py-1 text-xs text-muted-foreground"
+                      >
+                        {item}
+                      </span>
+                    ))}
                   </div>
-                </button>
-              </DialogTrigger>
-              <DialogContent>
-                <DialogHeader>
-                  <DialogTitle className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
-                      <skill.icon className="w-5 h-5 text-primary" />
-                    </div>
-                    {skill.name}
-                  </DialogTitle>
-                  <DialogDescription className="text-base pt-4">
-                    {skill.details}
-                  </DialogDescription>
-                </DialogHeader>
-              </DialogContent>
-            </Dialog>
-          ))}
+                </DialogContent>
+              </Dialog>
+            );
+          })}
         </div>
       </div>
     </section>

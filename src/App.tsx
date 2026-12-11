@@ -7,6 +7,7 @@ import Index from "./pages/Index";
 import ProjectDetail from "./pages/ProjectDetail";
 import ProjectDocs from "./pages/ProjectDocs";
 import NotFound from "./pages/NotFound";
+import { LanguageProvider } from "@/i18n/LanguageProvider";
 
 const queryClient = new QueryClient();
 
@@ -21,14 +22,20 @@ const App = () => (
             <Sonner />
             {/* Use our safely formatted basename here */}
             <BrowserRouter basename={routerBasename}>
-                <Routes>
-                    <Route path="/" element={<Index />} />
-                    <Route path="/project/:projectId" element={<ProjectDetail />} />
-                    <Route path="/project/:projectId/docs" element={<ProjectDocs />} />
-                    <Route path="/project/:projectId/docs/:docSlug" element={<ProjectDocs />} />
-                    {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-                    <Route path="*" element={<NotFound />} />
-                </Routes>
+                <LanguageProvider>
+                    <Routes>
+                        <Route path="/" element={<Index />} />
+                        <Route path="/fr" element={<Index />} />
+                        <Route path="/project/:projectId" element={<ProjectDetail />} />
+                        <Route path="/fr/project/:projectId" element={<ProjectDetail />} />
+                        <Route path="/project/:projectId/docs" element={<ProjectDocs />} />
+                        <Route path="/project/:projectId/docs/:docSlug" element={<ProjectDocs />} />
+                        <Route path="/fr/project/:projectId/docs" element={<ProjectDocs />} />
+                        <Route path="/fr/project/:projectId/docs/:docSlug" element={<ProjectDocs />} />
+                        {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+                        <Route path="*" element={<NotFound />} />
+                    </Routes>
+                </LanguageProvider>
             </BrowserRouter>
         </TooltipProvider>
     </QueryClientProvider>

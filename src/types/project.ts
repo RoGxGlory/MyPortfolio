@@ -5,6 +5,20 @@ export type ProjectStatus =
   | "prototype"
   | "archived";
 
+export type ProjectDetailLevel = "full" | "medium" | "compact";
+
+export interface ProjectTranslation {
+  title?: string;
+  subtitle?: string;
+  description?: string;
+  fullDescription?: string;
+  detailedFeatures?: string[];
+  technicalChallenges?: string;
+  myRole?: string;
+  statusLabel?: string;
+  browserNote?: string;
+}
+
 export interface ProjectMetric {
   label: string;
   value: string;
@@ -147,9 +161,11 @@ export interface Project {
   // Presentation + sync metadata.
   status?: ProjectStatus;
   statusLabel?: string;
+  detailLevel?: ProjectDetailLevel;
   order?: number;
   repo?: string;
   syncedAt?: string;
   progress?: ProjectProgress;
   docs?: ProjectDocMeta[];
+  translations?: Partial<Record<"fr", ProjectTranslation>>;
 }
