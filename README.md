@@ -59,8 +59,8 @@ Pushes to `main` deploy to GitHub Pages via
 ### Custom domain
 
 The canonical domain is **https://rayanebenabdeljalil.com**. `public/CNAME` declares
-the domain and the Vite base path is taken from the Pages `base_path` output, so the
-same workflow serves both the project URL and the custom domain.
+the domain and the deploy workflows build with a root base (`DEPLOY_BASE=/`) so assets
+and deep links resolve from the domain root.
 
 Cloudflare DNS must point the apex to GitHub Pages and `www` to
 `rogxglory.github.io` (DNS-only), and the old Lovable records must be removed. See

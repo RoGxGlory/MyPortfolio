@@ -45,8 +45,8 @@ jobs:
       - name: Build the project
         run: npm run build
         env:
-          # Empty for a custom domain, "/MyPortfolio" for the project site.
-          DEPLOY_BASE: ${{ steps.pages.outputs.base_path }}/
+          # Production is served from the custom domain root.
+          DEPLOY_BASE: /
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3

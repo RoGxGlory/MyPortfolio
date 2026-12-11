@@ -205,12 +205,12 @@ Production is **https://rayanebenabdeljalil.com**, served by GitHub Pages.
 
 ### Build base
 
-GitHub Pages serves a project site under `/MyPortfolio/` until a custom domain is
-configured. The deploy workflows run `actions/configure-pages` and pass its
-`base_path` output to Vite as `DEPLOY_BASE`:
+GitHub Pages serves a project site under `/MyPortfolio/` when no custom domain is
+configured. Production now uses the custom domain, so both deploy workflows build
+with `DEPLOY_BASE=/` and Vite emits root-relative asset URLs. The project URL
+(`rogxglory.github.io/MyPortfolio/`) redirects to the custom domain.
 
-- no custom domain → `/MyPortfolio/`
-- custom domain → `/`
+The `configure-pages` action is still used for Pages metadata and deployment.
 
 `public/CNAME` contains `rayanebenabdeljalil.com`. The custom domain itself is set
 once in **Repository → Settings → Pages** (the workflow token cannot update Pages
