@@ -212,9 +212,9 @@ configured. The deploy workflows run `actions/configure-pages` and pass its
 - no custom domain → `/MyPortfolio/`
 - custom domain → `/`
 
-`public/CNAME` contains `rayanebenabdeljalil.com`, and both workflows attempt to set
-the Pages custom domain through the Pages API. The step is non-fatal, so a token
-without Pages-settings permission does not block deployment.
+`public/CNAME` contains `rayanebenabdeljalil.com`. The custom domain itself is set
+once in **Repository → Settings → Pages** (the workflow token cannot update Pages
+settings, so this is intentionally not attempted from CI).
 
 ### Cloudflare DNS
 

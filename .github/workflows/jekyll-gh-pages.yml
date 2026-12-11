@@ -38,22 +38,6 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      # Keeps the custom domain configured from the repository, without a manual
-      # Settings change. Non-fatal if the token cannot update Pages settings.
-      - name: Configure custom domain
-        continue-on-error: true
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          status=$(curl -sS -o /tmp/pages.json -w "%{http_code}" -X PUT \
-            -H "Authorization: Bearer $GH_TOKEN" \
-            -H "Accept: application/vnd.github+json" \
-            -H "X-GitHub-Api-Version: 2022-11-28" \
-            "https://api.github.com/repos/${{ github.repository }}/pages" \
-            -d '{"cname":"rayanebenabdeljalil.com","build_type":"workflow"}')
-          echo "Pages API HTTP $status"
-          cat /tmp/pages.json
-
       - name: Setup Pages
         id: pages
         uses: actions/configure-pages@v5
