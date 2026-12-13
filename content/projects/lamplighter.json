@@ -42,6 +42,7 @@
     },
     "roadmap": "production/ROADMAP.md",
     "kanban": "production/KANBAN.md",
+    "automationStatus": "production/automation-status.json",
     "docs": [
       {
         "group": "Overview",

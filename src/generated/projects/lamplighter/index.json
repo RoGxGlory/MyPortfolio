@@ -1,37 +1,15 @@
 {
   "id": "lamplighter",
   "repo": "RoGxGlory/Lamplighter",
-  "syncedAt": "2026-12-13T12:17:33.851Z",
-  "source": "github",
+  "syncedAt": "2026-12-13T12:22:13.137Z",
+  "source": "local+github",
   "progress": {
-    "syncedAt": "2026-12-13T12:17:33.851Z",
-    "source": "github",
+    "syncedAt": "2026-12-13T12:22:13.137Z",
+    "source": "local+github",
     "branch": "main",
     "roadmap": {
       "title": "LAMPLIGHTER Roadmap",
       "lastUpdated": "2026-12-12",
-      "metrics": [
-        {
-          "label": "Product stage",
-          "value": "Production — Alpha foundation"
-        },
-        {
-          "label": "Last release",
-          "value": "v0.3.0-alpha (2026-11-15), superseded by current development build"
-        },
-        {
-          "label": "Automation",
-          "value": "79/79 Success (2026-12-12)"
-        },
-        {
-          "label": "Biggest technical blocker",
-          "value": "Async voxel pipeline / paletted storage / light"
-        },
-        {
-          "label": "Biggest gameplay blocker",
-          "value": "ITEM-01a registry/id storage, ITEM-01b recipe API, ITEM-02a pickups and ITEM-02b native furnace done 2026-12-12; item furnace panel, containers/view model and multi-nest ecology (AI-02b) remain"
-        }
-      ],
       "milestones": [
         {
           "id": "M0",
@@ -80,6 +58,28 @@
           "confidence": "Low",
           "status": "not-started",
           "statusLabel": "Not started"
+        }
+      ],
+      "metrics": [
+        {
+          "label": "Product stage",
+          "value": "Production — Alpha foundation"
+        },
+        {
+          "label": "Last release",
+          "value": "v0.3.0-alpha (2026-11-15), superseded by current development build"
+        },
+        {
+          "label": "Automation",
+          "value": "109/109 Success (2026-12-13)"
+        },
+        {
+          "label": "Biggest technical blocker",
+          "value": "Async voxel pipeline / paletted storage / light"
+        },
+        {
+          "label": "Biggest gameplay blocker",
+          "value": "ITEM-01a registry/id storage, ITEM-01b recipe API, ITEM-02a pickups and ITEM-02b native furnace done 2026-12-12; item furnace panel, containers/view model and multi-nest ecology (AI-02b) remain"
         }
       ]
     },
@@ -318,7 +318,7 @@
       "group": "Production",
       "sourcePath": "production/KANBAN.md",
       "updatedAt": "2026-12-13",
-      "contentHash": "a242c4d5b000"
+      "contentHash": "e93537017594"
     },
     {
       "slug": "backlog",
@@ -326,7 +326,7 @@
       "group": "Production",
       "sourcePath": "production/BACKLOG.md",
       "updatedAt": "2026-12-13",
-      "contentHash": "1013fc3caaa8"
+      "contentHash": "2e10a1ff2f6f"
     },
     {
       "slug": "risk-register",
@@ -405,7 +405,7 @@
       "title": "GDD — Crafting & Smelting",
       "group": "Design · GDD",
       "sourcePath": "design/gdd/crafting-smelting.md",
-      "updatedAt": "2026-12-13",
+      "updatedAt": "2026-12-12",
       "contentHash": "69bf4e93f011"
     },
     {
@@ -413,7 +413,7 @@
       "title": "GDD — Day/Night Cycle",
       "group": "Design · GDD",
       "sourcePath": "design/gdd/day-night-cycle.md",
-      "updatedAt": "2026-12-13",
+      "updatedAt": "2026-12-12",
       "contentHash": "f902c023c552"
     },
     {
@@ -453,7 +453,7 @@
       "title": "GDD — Lighting & Power (Light Sources, Light Level, Sodium)",
       "group": "Design · GDD",
       "sourcePath": "design/gdd/lighting-power.md",
-      "updatedAt": "2026-12-13",
+      "updatedAt": "2026-12-12",
       "contentHash": "af163086ebb0"
     },
     {
@@ -557,7 +557,7 @@
       "title": "GDD — POI Placement",
       "group": "Design · GDD",
       "sourcePath": "design/gdd/poi-placement.md",
-      "updatedAt": "2026-12-13",
+      "updatedAt": "2026-12-12",
       "contentHash": "57b9320344f7"
     },
     {
@@ -622,14 +622,14 @@
       "group": "Architecture · ADR",
       "sourcePath": "Docs/architecture/README.md",
       "updatedAt": "2026-12-13",
-      "contentHash": "46796b74ee0e"
+      "contentHash": "b0b856b63235"
     },
     {
       "slug": "minecraft-gap-register",
       "title": "Minecraft System Gap Register",
       "group": "Architecture · ADR",
       "sourcePath": "Docs/architecture/minecraft-gap-register.md",
-      "updatedAt": "2026-12-13",
+      "updatedAt": "2026-12-12",
       "contentHash": "f9c5950dd6c4"
     },
     {
@@ -637,7 +637,7 @@
       "title": "Minecraft Reference Porting Plan",
       "group": "Architecture · ADR",
       "sourcePath": "Docs/architecture/minecraft-reference-porting-plan.md",
-      "updatedAt": "2026-12-13",
+      "updatedAt": "2026-12-12",
       "contentHash": "5c5fbf5b13e7"
     },
     {
@@ -861,7 +861,7 @@
       "title": "ADR-0026: Versioned World Save v2 (player, time, weather, inventory)",
       "group": "Architecture · ADR",
       "sourcePath": "Docs/architecture/adr-0026-world-save-v2.md",
-      "updatedAt": "2026-12-13",
+      "updatedAt": "2026-12-12",
       "contentHash": "33f738132e00"
     },
     {
@@ -869,7 +869,7 @@
       "title": "ADR-0027: Region-grid POIs, deterministic chapel layout, and nest records",
       "group": "Architecture · ADR",
       "sourcePath": "Docs/architecture/adr-0027-region-poi-chapel.md",
-      "updatedAt": "2026-12-13",
+      "updatedAt": "2026-12-12",
       "contentHash": "8e27955176b1"
     },
     {
@@ -877,7 +877,7 @@
       "title": "ADR-0028: Typed damage context and per-category mitigation",
       "group": "Architecture · ADR",
       "sourcePath": "Docs/architecture/adr-0028-typed-damage.md",
-      "updatedAt": "2026-12-13",
+      "updatedAt": "2026-12-12",
       "contentHash": "fb3dafb378a4"
     },
     {
@@ -885,7 +885,7 @@
       "title": "ADR-0029: One observable death pipeline for the player and mobs",
       "group": "Architecture · ADR",
       "sourcePath": "Docs/architecture/adr-0029-death-pipeline.md",
-      "updatedAt": "2026-12-13",
+      "updatedAt": "2026-12-12",
       "contentHash": "b0da514ba066"
     },
     {
@@ -893,7 +893,7 @@
       "title": "ADR-0030: Combat cues are a data-driven, asset-free presentation layer",
       "group": "Architecture · ADR",
       "sourcePath": "Docs/architecture/adr-0030-combat-cues.md",
-      "updatedAt": "2026-12-13",
+      "updatedAt": "2026-12-12",
       "contentHash": "cc7bbcd5e0f2"
     },
     {
@@ -901,7 +901,7 @@
       "title": "ADR-0031: LIGHT-01 uses block-native generator and lamp with a local power field",
       "group": "Architecture · ADR",
       "sourcePath": "Docs/architecture/adr-0031-light-power-v1.md",
-      "updatedAt": "2026-12-13",
+      "updatedAt": "2026-12-12",
       "contentHash": "f60c9d893e1d"
     },
     {
@@ -909,7 +909,7 @@
       "title": "ADR-0032: POI container loot v1 uses authored layout contents and persisted looted ids",
       "group": "Architecture · ADR",
       "sourcePath": "Docs/architecture/adr-0032-poi-container-loot.md",
-      "updatedAt": "2026-12-13",
+      "updatedAt": "2026-12-12",
       "contentHash": "dc15b5747af0"
     },
     {
@@ -917,7 +917,7 @@
       "title": "ADR-0033: Inventory v1 reads the quick-slot facade; threat rim is a pure rule",
       "group": "Architecture · ADR",
       "sourcePath": "Docs/architecture/adr-0033-inventory-ui-v1.md",
-      "updatedAt": "2026-12-13",
+      "updatedAt": "2026-12-12",
       "contentHash": "6f29b88d0c36"
     },
     {
@@ -925,7 +925,7 @@
       "title": "ADR-0034 — Render presets and temporal upscaling (TSR)",
       "group": "Architecture · ADR",
       "sourcePath": "Docs/architecture/adr-0034-render-presets-tsr.md",
-      "updatedAt": "2026-12-13",
+      "updatedAt": "2026-12-12",
       "contentHash": "318e2cab5b7b"
     },
     {
@@ -933,7 +933,7 @@
       "title": "ADR-0035 — DLSS and FSR upscalers alongside TSR",
       "group": "Architecture · ADR",
       "sourcePath": "Docs/architecture/adr-0035-dlss-fsr-upscalers.md",
-      "updatedAt": "2026-12-13",
+      "updatedAt": "2026-12-12",
       "contentHash": "1855f01f2e93"
     },
     {
@@ -941,7 +941,7 @@
       "title": "ADR-0036 — DLSS Frame Generation (experimental, off by default)",
       "group": "Architecture · ADR",
       "sourcePath": "Docs/architecture/adr-0036-dlss-frame-generation.md",
-      "updatedAt": "2026-12-13",
+      "updatedAt": "2026-12-12",
       "contentHash": "a37477bf7824"
     },
     {
@@ -949,7 +949,7 @@
       "title": "ADR-0037 — Worker terrain generation with Game-Thread publication",
       "group": "Architecture · ADR",
       "sourcePath": "Docs/architecture/adr-0037-worker-terrain-generation.md",
-      "updatedAt": "2026-12-13",
+      "updatedAt": "2026-12-12",
       "contentHash": "f826d364176a"
     },
     {
@@ -957,7 +957,7 @@
       "title": "ADR-0038 — Dedicated greedy collision mesh for voxel chunks",
       "group": "Architecture · ADR",
       "sourcePath": "Docs/architecture/adr-0038-greedy-collision-mesh.md",
-      "updatedAt": "2026-12-13",
+      "updatedAt": "2026-12-12",
       "contentHash": "5ab6c25d0ca1"
     },
     {
@@ -965,7 +965,7 @@
       "title": "ADR-0039 — Worker-extracted light sources and cached light queries",
       "group": "Architecture · ADR",
       "sourcePath": "Docs/architecture/adr-0039-worker-light-sources.md",
-      "updatedAt": "2026-12-13",
+      "updatedAt": "2026-12-12",
       "contentHash": "60c63a16918a"
     },
     {
@@ -973,7 +973,7 @@
       "title": "ADR-0040 — Stable item IDs, JSON item registry and save v3",
       "group": "Architecture · ADR",
       "sourcePath": "Docs/architecture/adr-0040-item-ids-registry.md",
-      "updatedAt": "2026-12-13",
+      "updatedAt": "2026-12-12",
       "contentHash": "2eabd993b53a"
     },
     {
@@ -981,7 +981,7 @@
       "title": "ADR-0041: LIGHT-02e uses EU accounting with generator-first priority and deterministic shedding",
       "group": "Architecture · ADR",
       "sourcePath": "Docs/architecture/adr-0041-light-eu-shedding.md",
-      "updatedAt": "2026-12-13",
+      "updatedAt": "2026-12-12",
       "contentHash": "3bf910af5e4d"
     },
     {
@@ -989,7 +989,7 @@
       "title": "ADR-0042: Crafting recipes are JSON data matched by a pure trimmed-shape registry",
       "group": "Architecture · ADR",
       "sourcePath": "Docs/architecture/adr-0042-crafting-recipe-registry.md",
-      "updatedAt": "2026-12-13",
+      "updatedAt": "2026-12-12",
       "contentHash": "954c5060fb36"
     },
     {
@@ -997,7 +997,7 @@
       "title": "ADR-0043: World save v6 persists the single item furnace",
       "group": "Architecture · ADR",
       "sourcePath": "Docs/architecture/adr-0043-furnace-save-v6.md",
-      "updatedAt": "2026-12-13",
+      "updatedAt": "2026-12-12",
       "contentHash": "e48061824d8a"
     },
     {
@@ -1033,19 +1033,27 @@
       "contentHash": "a8a4ccf1e828"
     },
     {
+      "slug": "adr-0048-retire-legacy-hud",
+      "title": "ADR-0048: Retire the legacy Blueprint HUD and move placement to C++",
+      "group": "Architecture · ADR",
+      "sourcePath": "Docs/architecture/adr-0048-retire-legacy-hud.md",
+      "updatedAt": "2026-12-13",
+      "contentHash": "d2325d4cecce"
+    },
+    {
       "slug": "systems-reference",
       "title": "Systems Technical Reference — Lamplighter",
       "group": "Systems Reference",
       "sourcePath": "Docs/SYSTEMS_REFERENCE.md",
       "updatedAt": "2026-12-13",
-      "contentHash": "413feaaf8c38"
+      "contentHash": "e0860b44d86f"
     },
     {
       "slug": "block-registry",
       "title": "Block Registry — Lamplighter",
       "group": "Systems Reference",
       "sourcePath": "Docs/BLOCK_REGISTRY.md",
-      "updatedAt": "2026-12-13",
+      "updatedAt": "2026-12-12",
       "contentHash": "27670d0764e8"
     },
     {

@@ -85,6 +85,8 @@ interface SyncConfig {
   branch?: string;
   roadmap?: string;
   kanban?: string;
+  /** Machine-readable test status written by the project's CI. */
+  automationStatus?: string;
   docs?: SyncDocSource[];
   /**
    * Display-only replacements applied to generated docs and progress text.
@@ -96,6 +98,13 @@ interface SyncConfig {
 
 interface ProjectContent extends Project {
   sync?: SyncConfig;
+}
+
+interface AutomationStatus {
+  total?: number;
+  passed?: number;
+  failed?: number;
+  date?: string;
 }
 
 interface GitHubRepo {
@@ -1070,6 +1079,50 @@ async function buildProgress(
       sprint = parsed;
     } else if (markdown === null) {
       warn(`kanban not found: ${kanbanPath}; keeping cached sprint`);
+    }
+  }
+
+  // The roadmap's "Automation" row is human-maintained and can lag behind the
+  // actual suite. When the project publishes a machine-readable status file
+  // from CI, use it as the authoritative value for that metric.
+  const automationPath = context.project.sync?.automationStatus;
+  if (automationPath) {
+    const rawStatus = await readRepoFile(context, automationPath);
+    if (!rawStatus) {
+      warn(`automation status not found: ${automationPath}; keeping roadmap metric`);
+    } else {
+      try {
+        const status = JSON.parse(rawStatus) as AutomationStatus;
+        const passed = Number(status.passed);
+        const total = Number(status.total);
+        if (Number.isFinite(passed) && Number.isFinite(total) && total > 0) {
+          const failed = Number.isFinite(Number(status.failed))
+            ? Number(status.failed)
+            : Math.max(0, total - passed);
+          const date = typeof status.date === "string" ? status.date : "";
+          const value =
+            failed > 0
+              ? `${passed}/${total} · ${failed} failed${date ? ` (${date})` : ""}`
+              : `${passed}/${total} Success${date ? ` (${date})` : ""}`;
+          const metrics = [...(roadmap?.metrics ?? [])];
+          const index = metrics.findIndex((metric) => metric.label.toLowerCase() === "automation");
+          if (index >= 0) {
+            metrics[index] = { ...metrics[index], value };
+          } else {
+            metrics.push({ label: "Automation", value });
+          }
+          roadmap = {
+            title: roadmap?.title ?? "Roadmap",
+            lastUpdated: roadmap?.lastUpdated ?? date,
+            milestones: roadmap?.milestones ?? [],
+            metrics,
+          };
+        } else {
+          warn(`invalid automation status: ${automationPath}`);
+        }
+      } catch {
+        warn(`invalid automation status JSON: ${automationPath}`);
+      }
     }
   }
 

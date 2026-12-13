@@ -1,0 +1,61 @@
+{
+  "slug": "adr-0048-retire-legacy-hud",
+  "title": "ADR-0048: Retire the legacy Blueprint HUD and move placement to C++",
+  "group": "Architecture · ADR",
+  "sourcePath": "Docs/architecture/adr-0048-retire-legacy-hud.md",
+  "updatedAt": "2026-12-13",
+  "contentHash": "d2325d4cecce",
+  "html": "<h2 id=\"status\">Status</h2>\n<p>Accepted</p>\n<h2 id=\"date\">Date</h2>\n<p>2026-12-13</p>\n<h2 id=\"references\">References</h2>\n<ul>\n<li><code>Source/Lamplighter/Public/UI/GameplayPlayerController.h</code></li>\n<li><code>Source/Lamplighter/Private/UI/GameplayPlayerController.cpp</code></li>\n<li><code>Source/Lamplighter/Private/Debug/LegacyHudPort.cpp</code></li>\n<li><code>Source/Lamplighter/Private/Debug/BlueprintAudit.cpp</code></li>\n<li><code>Source/Lamplighter/Lamplighter.Build.cs</code></li>\n<li><code>Content/General_Blueprints/Minecraft_Systems/AC_Inventory.uasset</code></li>\n<li><code>Content/General_Blueprints/Minecraft_Systems/AC_DestroySystem.uasset</code></li>\n<li><code>Content/General_Blueprints/Minecraft_Systems/AC_BlockPlacement.uasset</code></li>\n<li><code>Content/Variant_Horror/Blueprints/BP_HorrorCharacter.uasset</code></li>\n<li><code>Content/Interfaces/BPI_Inventory.uasset</code></li>\n<li><code>production/evidence/ui-01i-legacy-hud-retired-2026-12-13.md</code></li>\n</ul>\n<h2 id=\"context\">Context</h2>\n<p>UI-01g/UI-01h replaced the visible HUD with native widgets, but the legacy Blueprints still\nexisted and were wired into gameplay:</p>\n<ul>\n<li><code>AC_DestroySystem</code> created <code>WB_HUD</code> and added it to the viewport; <code>WB_HUD</code> contained\n<code>WB_QuickSlots</code>, the reticle and the block tooltip.</li>\n<li><code>AC_Inventory</code> found the HUD with <code>GetAllWidgetsOfClass</code> and stored it as <code>HUD</code>.</li>\n<li><code>AC_BlockPlacement</code> cached <code>HUD -&gt; WB_QuickSlots</code> and read the selected slot from it.</li>\n<li><code>BP_HorrorCharacter</code> handled <code>IA_SwitchItem</code> (mouse wheel, <code>Axis1D</code>) by calling\n<code>WB_QuickSlots::SwitchSlot</code>, and called <code>HideAndClearImageSlot</code> after placement.</li>\n<li><code>BPI_Inventory::GetHUDRef</code> returned <code>WB_HUD_C*</code>; <code>BP_HorrorCharacter</code> implemented it.</li>\n<li><code>AC_DestroySystem</code> also cached <code>WB_BlockInfo</code> (a HUD child) for block info.</li>\n</ul>\n<p>The native HUD could not be the only HUD while those references existed; deleting the assets\nwithout surgery would leave null widgets and &quot;Accessed None&quot; on scroll/placement. <code>IA_PlaceBlock</code>\nwas not mapped in any Input Mapping Context, so the Blueprint placement graph had no normal input\ntrigger; the C++ <code>HandlePlacePressed</code> path (already used by the place-table bench) was disabled by\n<code>bCppOwnsPlacement = false</code>.</p>\n<h2 id=\"decision\">Decision</h2>\n<ol>\n<li><strong>Port the wheel natively.</strong> <code>AGameplayPlayerController</code> binds the existing <code>IA_SwitchItem</code>\n(<code>Axis1D</code>) with <code>ETriggerEvent::Triggered</code>, applies an 80 ms cooldown and clamps the selected\nindex in <code>[0, 8]</code>. Number keys 1–9 stay native.</li>\n<li><strong>Move placement to the C++ pipeline.</strong> <code>bCppOwnsPlacement</code> defaults to true and the right\nmouse button is bound to <code>HandlePlacePressed</code> (no IMC maps <code>IA_PlaceBlock</code>). The C++ path\ntraces, resolves the selected quick slot through <code>ResolveQuickSlotsWidget</code> (native), calls\n<code>TryPlaceBlock</code> and consumes the item. The old Blueprint placement graph is retired.</li>\n<li><strong>Remove every HUD reference with a two-pass editor command.</strong>\n<code>mdw.Debug.PortLegacyHud dry|apply|delete</code>:<ul>\n<li>pass 1 collects and removes every node that is a legacy HUD variable, a HUD-creating\nwidget/tool, a call consuming a HUD variable (<code>SetVisibility</code> on <code>WB_BlockInfo</code>, <code>SwitchSlot</code>,\n<code>HideInfo</code>, <code>GetAllWidgetsOfClass</code>, <code>HideAndClearImageSlot</code>, <code>IA_SwitchItem</code>) or a\n<code>GetHUDRef</code> event;</li>\n<li>pass 2 removes the <code>HUD</code>, <code>WB_QuickSlots</code>, <code>WB_BlockInfo</code> and <code>CachedQuickSlots</code> variables,\nthe <code>GetHUDRef</code> function graph and the <code>BPI_Inventory</code> interface from its implementer;</li>\n<li>pass 3 recompiles/saves every Blueprint again so no generated class keeps a stale interface\nsignature; a compile error aborts the deletion.</li>\n</ul>\n</li>\n<li><strong>Delete only after the registry is clean.</strong> The command ignores the <code>WB_HUD -&gt; WB_QuickSlots</code>\nchild edge, requires zero external referencers, then deletes both assets with\n<code>ObjectTools::DeleteAssets</code>. <code>delete</code> is a separate mode so a new process can re-check a stale\nregistry.</li>\n<li><strong>Keep the audit tools.</strong> <code>mdw.Debug.DumpBlueprintGraphs</code> and <code>mdw.Debug.PortLegacyHud</code> remain\neditor-only developer tools; everything is compiled out in non-editor targets.</li>\n</ol>\n<h2 id=\"alternatives-considered\">Alternatives Considered</h2>\n<ul>\n<li><strong>Keep the legacy widgets at opacity 0 as a hidden placement adapter.</strong> Rejected: it retains\nthe assets and a duplicated tick/trace, and leaves the HUD ownership split; the mirror approach\nwas a temporary bridge, not a port.</li>\n<li><strong>Delete the assets without graph surgery.</strong> Rejected: <code>AC_DestroySystem</code> would create a null\nwidget, <code>AC_Inventory</code>/<code>AC_BlockPlacement</code> would store nulls, and scroll/placement would log\nAccessed None or silently use slot 0.</li>\n<li><strong>Restyle the Blueprint tooltip/hotbar.</strong> Rejected: the native HUD already owns the visuals and\nthe widget names are generic; editing the Blueprint would preserve the technical debt.</li>\n<li><strong>Keep the Blueprint placement and only change its HUD reads.</strong> Rejected as a larger graph\nrewrite for a path that had no mapped input; the C++ pipeline is already tested by the\nplace-table bench and consumes items through <code>TryPlaceBlock</code>.</li>\n</ul>\n<h2 id=\"consequences\">Consequences</h2>\n<h3 id=\"positive\">Positive</h3>\n<ul>\n<li>The visible and logical HUD is entirely native; both legacy widget assets are deleted.</li>\n<li>Right mouse button placement works through the C++ pipeline; the place-table bench still opens\nÉTABLI and consumes the item.</li>\n<li>The 15-minute/gallery/placement runs show no missing-asset or Accessed None errors.</li>\n<li>The surgery is reproducible and auditable with the editor commands.</li>\n</ul>\n<h3 id=\"negative\">Negative</h3>\n<ul>\n<li>The Blueprint <code>AC_BlockPlacement</code> component still exists (HUD-free) and its <code>PlaceBlock</code> event\nhas no remaining HUD cache; it should be removed in a later component cleanup.</li>\n<li><code>BPI_Inventory</code> remains as an empty interface asset; it can be deleted once no other consumer\nis found.</li>\n<li>The C++ placement path does not reproduce every Blueprint attach-meta nuance; standard block\nplacement and crafted table placement are validated, rotating/fence-style meta needs a follow-up\nif the content starts using it.</li>\n<li>The Blueprint assets are now LFS-tracked after saving; the old binary blobs are migration debt\nalready present in the repository.</li>\n</ul>\n<h2 id=\"validation-criteria\">Validation Criteria</h2>\n<ul>\n<li><code>mdw.Debug.PortLegacyHud apply</code> reports 38 matched nodes/variables, zero compile errors, and\n<code>WB_HUD</code> referencers 0 / <code>WB_QuickSlots</code> only the <code>WB_HUD</code> child.</li>\n<li><code>mdw.Debug.PortLegacyHud delete</code> reports <code>delete result: 2</code>.</li>\n<li>Standalone gallery shows the native hotbar/tooltip with no legacy bar or panel\n(<code>ui-01i-hud-native.png</code>), and the place-table bench places at (3,2,78), interacts and opens\nÉTABLI (<code>ui-01i-place-table-panel.png</code>).</li>\n<li>Automation <strong>109/109</strong>; purge removes the two test tables.</li>\n</ul>\n",
+  "headings": [
+    {
+      "id": "status",
+      "text": "Status",
+      "level": 2
+    },
+    {
+      "id": "date",
+      "text": "Date",
+      "level": 2
+    },
+    {
+      "id": "references",
+      "text": "References",
+      "level": 2
+    },
+    {
+      "id": "context",
+      "text": "Context",
+      "level": 2
+    },
+    {
+      "id": "decision",
+      "text": "Decision",
+      "level": 2
+    },
+    {
+      "id": "alternatives-considered",
+      "text": "Alternatives Considered",
+      "level": 2
+    },
+    {
+      "id": "consequences",
+      "text": "Consequences",
+      "level": 2
+    },
+    {
+      "id": "positive",
+      "text": "Positive",
+      "level": 3
+    },
+    {
+      "id": "negative",
+      "text": "Negative",
+      "level": 3
+    },
+    {
+      "id": "validation-criteria",
+      "text": "Validation Criteria",
+      "level": 2
+    }
+  ]
+}

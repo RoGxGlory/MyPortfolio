@@ -84,6 +84,7 @@ languages, so deep links return HTTP 200 instead of the GitHub Pages 404 fallbac
      "branch": "main",
      "roadmap": "production/ROADMAP.md",
      "kanban": "production/KANBAN.md",
+     "automationStatus": "production/automation-status.json",
      "aliases": { "OldCodename": "Public Name" },
      "docs": [
        { "group": "Overview", "files": ["README.md"] },
@@ -101,6 +102,7 @@ languages, so deep links return HTTP 200 instead of the GitHub Pages 404 fallbac
    | `branch` | no | Defaults to the repository default branch. |
    | `roadmap` | no | Markdown roadmap with a milestone table. |
    | `kanban` | no | Markdown kanban with a “Current Sprint” table. |
+   | `automationStatus` | no | JSON written by the project's CI (`total`, `passed`, `failed`, `date`); overrides the roadmap's `Automation` metric so it reflects the latest test run. |
    | `docs` | no | Publish selected Markdown files. Defaults to `README.md`. |
    | `docs[].files` | — | Exact repository-relative paths. |
    | `docs[].glob` | — | Simple glob; works locally and through the GitHub tree API. |
