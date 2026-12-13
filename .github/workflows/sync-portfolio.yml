@@ -3,8 +3,10 @@ name: Sync Projects and Deploy
 
 on:
   schedule:
-    # Daily at 05:17 UTC — keeps the published dashboards and docs fresh.
+    # GitHub's scheduler is best-effort and can run hours late. Two daily
+    # chances keep the published dashboards and docs fresh.
     - cron: "17 5 * * *"
+    - cron: "17 17 * * *"
   workflow_dispatch:
   repository_dispatch:
     # Optional instant refresh: POST /repos/RoGxGlory/MyPortfolio/dispatches
