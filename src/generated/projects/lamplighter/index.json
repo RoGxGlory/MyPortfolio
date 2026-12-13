@@ -1,10 +1,10 @@
 {
   "id": "lamplighter",
   "repo": "RoGxGlory/Lamplighter",
-  "syncedAt": "2026-12-13T12:14:07.670Z",
+  "syncedAt": "2026-12-13T12:17:33.851Z",
   "source": "github",
   "progress": {
-    "syncedAt": "2026-12-13T12:14:07.670Z",
+    "syncedAt": "2026-12-13T12:17:33.851Z",
     "source": "github",
     "branch": "main",
     "roadmap": {
@@ -242,7 +242,6 @@
         "message": "ci: build normally while the editor's Live Coding is active",
         "url": "https://github.com/RoGxGlory/Lamplighter/commit/3796a0fcf493d4cb684a54b5a2e3a12937e002bd"
       },
-      "commitsLast30Days": 100,
       "releases": [
         {
           "tag": "0.3",

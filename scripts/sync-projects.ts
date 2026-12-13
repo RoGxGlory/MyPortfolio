@@ -1028,12 +1028,15 @@ async function buildProgress(
     const remoteCommits = await fetchGitHubCommits(context.repo, 100);
     if (remoteCommits?.length) {
       const cutoff = Date.now() - 30 * 24 * 60 * 60 * 1000;
-      activity.commits = remoteCommits.slice(0, 12);
-      activity.lastCommit = remoteCommits[0];
-      activity.commitsLast30Days = remoteCommits.filter((commit) => {
+      const recentCount = remoteCommits.filter((commit) => {
         const time = Date.parse(commit.date);
         return Number.isFinite(time) && time >= cutoff;
       }).length;
+      activity.commits = remoteCommits.slice(0, 12);
+      activity.lastCommit = remoteCommits[0];
+      // With 100 results the real 30-day total may be higher; hide the number
+      // rather than display a truncated value as if it were exact.
+      activity.commitsLast30Days = remoteCommits.length < 100 ? recentCount : undefined;
     } else if (!activity.commits.length) {
       warn(`no commits returned for ${context.repo}; keeping cached commits`);
     }
