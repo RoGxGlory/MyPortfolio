@@ -1,0 +1,61 @@
+{
+  "slug": "adr-0028-typed-damage",
+  "title": "ADR-0028: Typed damage context and per-category mitigation",
+  "group": "Architecture · ADR",
+  "sourcePath": "Docs/architecture/adr-0028-typed-damage.md",
+  "updatedAt": "2026-12-13",
+  "contentHash": "fb3dafb378a4",
+  "html": "<h2 id=\"status\">Status</h2>\n<p>Accepted</p>\n<h2 id=\"date\">Date</h2>\n<p>2026-12-12</p>\n<h2 id=\"references\">References</h2>\n<ul>\n<li><code>Source/Lamplighter/Public/Combat/DamageTypes.h</code></li>\n<li><code>Source/Lamplighter/Private/Combat/DamageTypes.cpp</code></li>\n<li><code>Source/Lamplighter/Public/PlayerVitalSystem.h</code></li>\n<li><code>Source/Lamplighter/Public/MobCharacter.h</code></li>\n<li><code>Source/Lamplighter/Private/MobProjectile.cpp</code></li>\n<li><code>Source/Lamplighter/Private/EyeElementalCharacter.cpp</code></li>\n<li>ADR-0023 (GAS stats/damage)</li>\n<li><code>Docs/architecture/minecraft-gap-register.md</code> §11</li>\n</ul>\n<h2 id=\"context\">Context</h2>\n<p>Combat v1 had one <code>float</code> damage path. <code>ApplyDamage</code> and <code>ApplyMobDamage</code> always applied the\nMinecraft armor formula, and poison lethality was special-cased inside the periodic effect. This\nmade it impossible to express that fire and fall bypass armor, that poison cannot kill, or that a\nprojectile/explosion/contact event should be distinguishable for cues, loot context and future\nstatus effects. The gap register flagged typed <code>DamageSource</code>/tags as the next combat item.</p>\n<h2 id=\"decision\">Decision</h2>\n<ol>\n<li><strong>One shared <code>EDamageType</code></strong> (<code>Generic</code>, <code>Melee</code>, <code>Projectile</code>, <code>Explosion</code>, <code>Fire</code>, <code>Fall</code>,\n<code>Poison</code>, <code>Contact</code>, <code>Magic</code>, <code>Drowning</code>).</li>\n<li><strong>One plain <code>FDamageContext</code></strong> carrying amount, type, instigator, source, hit location/normal,\nan armor override, a can-kill flag, and an optional cue tag. It owns no actor and is safe to\npass through Blueprint, tests, logs and future snapshots.</li>\n<li><strong>Rules are keyed on the type, not strings:</strong><ul>\n<li>armor applies to <code>Generic</code>, <code>Melee</code>, <code>Projectile</code>, <code>Explosion</code>, <code>Contact</code>, <code>Magic</code>;</li>\n<li>armor is bypassed by <code>Fire</code>, <code>Fall</code>, <code>Poison</code>, <code>Drowning</code>;</li>\n<li><code>Poison</code> and <code>Drowning</code> cannot reduce health below 1; every other type can kill.</li>\n</ul>\n</li>\n<li><strong>The legacy APIs remain source-compatible.</strong> <code>ApplyDamage(Amount, Source)</code> and\n<code>ApplyMobDamage(Amount, Source, bIgnoreArmor)</code> build a <code>Generic</code> context and forward to the\ntyped entry points. Existing Blueprints and tests keep working.</li>\n<li><strong>Both actors use the same evaluator.</strong> <code>UPlayerVitalSystem::ApplyDamageContext</code> and\n<code>AMobCharacter::ApplyMobDamageContext</code> apply armor, non-lethal flooring, GAS effect execution,\nretaliation/knockback (mob), and death. No call site re-implements the formula.</li>\n<li><strong>Call sites are typed:</strong> player melee → <code>Melee</code>; mob projectile → <code>Projectile</code>; creeper →\n<code>Explosion</code>; eye beam → <code>Magic</code>; mob melee/contact → <code>Melee</code>/<code>Contact</code>; sunlight burning →\n<code>Fire</code>; spider poison DOT remains the existing periodic <code>Poison</code> effect.</li>\n<li><strong>Convergence Angels are separate from nest Angels.</strong> They are tagged\n<code>NestId = Convergence</code>, are non-persistent, spawn on the day→night transition at 36–80\nblocks on a dark valid floor, and their nightly strength is\n<code>clamp(1 + DayCount/3, 1, 6)</code>. This is the <code>AI-02</code> v1 pressure loop, not a new damage rule.</li>\n</ol>\n<h2 id=\"alternatives-considered\">Alternatives Considered</h2>\n<ul>\n<li><strong>String damage tags only.</strong> Rejected: typo-prone and slow in the damage path; tags remain for\ncues/loot, not for rules.</li>\n<li><strong>A UObject <code>UDamageType</code> per category.</strong> Rejected: heavier than needed for the rule table and\nharder to pass through a future worker snapshot; UE&#39;s <code>UDamageType</code> remains an engine-level\nconcept, not this game&#39;s authority.</li>\n<li><strong>Change all call sites to pass a context and remove the old signatures.</strong> Rejected: breaks\nexisting Blueprint graphs and tests for no gameplay gain.</li>\n<li><strong>Make every type use armor and special-case poison in the effect.</strong> Rejected: that is the\nstatus quo that made fire/fall wrong and kept rules scattered.</li>\n</ul>\n<h2 id=\"consequences\">Consequences</h2>\n<h3 id=\"positive\">Positive</h3>\n<ul>\n<li>Armor, lethality and damage identity are tested in one place.</li>\n<li>Cues, loot context and future status effects can switch on the type without re-parsing strings.</li>\n<li>Legacy Blueprints keep compiling; typed call sites are explicit.</li>\n<li>Poison has a single non-lethal rule for both instant and periodic paths.</li>\n</ul>\n<h3 id=\"negative-limits\">Negative / limits</h3>\n<ul>\n<li>The armor table is a design choice, not a full Minecraft <code>DamageSource</code> port; explosion\nresistance, enchantments, shields and difficulty scaling remain future work.</li>\n<li><code>FDamageContext</code> adds fields to every damage call; the default constructor keeps simple calls\nshort.</li>\n<li>Active effects and damage history are not yet persisted.</li>\n</ul>\n<h2 id=\"validation\">Validation</h2>\n<ul>\n<li><code>Lamplighter.Combat.DamageTypeRules</code>: armor table, poison/drowning lethality, tags.</li>\n<li><code>Lamplighter.Combat.PlayerDamageContext</code>: fire bypasses armor, melee is mitigated, poison\nfloors at 1 HP.</li>\n<li>Existing <code>Lamplighter.GAS.*</code> and combat tests still pass.</li>\n<li>Full suite: <strong>68/68 Success</strong> on 2026-12-12.</li>\n</ul>\n",
+  "headings": [
+    {
+      "id": "status",
+      "text": "Status",
+      "level": 2
+    },
+    {
+      "id": "date",
+      "text": "Date",
+      "level": 2
+    },
+    {
+      "id": "references",
+      "text": "References",
+      "level": 2
+    },
+    {
+      "id": "context",
+      "text": "Context",
+      "level": 2
+    },
+    {
+      "id": "decision",
+      "text": "Decision",
+      "level": 2
+    },
+    {
+      "id": "alternatives-considered",
+      "text": "Alternatives Considered",
+      "level": 2
+    },
+    {
+      "id": "consequences",
+      "text": "Consequences",
+      "level": 2
+    },
+    {
+      "id": "positive",
+      "text": "Positive",
+      "level": 3
+    },
+    {
+      "id": "negative-limits",
+      "text": "Negative / limits",
+      "level": 3
+    },
+    {
+      "id": "validation",
+      "text": "Validation",
+      "level": 2
+    }
+  ]
+}

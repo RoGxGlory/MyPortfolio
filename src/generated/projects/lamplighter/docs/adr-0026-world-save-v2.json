@@ -1,0 +1,61 @@
+{
+  "slug": "adr-0026-world-save-v2",
+  "title": "ADR-0026: Versioned World Save v2 (player, time, weather, inventory)",
+  "group": "Architecture · ADR",
+  "sourcePath": "Docs/architecture/adr-0026-world-save-v2.md",
+  "updatedAt": "2026-12-13",
+  "contentHash": "33f738132e00",
+  "html": "<h2 id=\"status\">Status</h2>\n<p>Accepted</p>\n<h2 id=\"date\">Date</h2>\n<p>2026-12-12</p>\n<h2 id=\"references\">References</h2>\n<ul>\n<li><code>Source/Lamplighter/Public/World/WorldSaveSystem.h</code></li>\n<li><code>Source/Lamplighter/Private/World/WorldSaveSystem.cpp</code></li>\n<li><code>Source/Lamplighter/Private/WorldGenerator.cpp</code> (<code>LoadWorldState</code>, <code>SaveWorldState</code>, <code>ApplyLoadedPlayerState</code>)</li>\n<li><code>Source/Lamplighter/Private/PlayerVitalSystem.cpp</code> (<code>RestoreSaveState</code>)</li>\n<li><code>Source/Lamplighter/Private/UI/MainMenuWidget.cpp</code> (Continue)</li>\n<li>ADR-0022 (entity records), ADR-0023 (GAS stats), ADR-0025 (persistence)</li>\n<li><code>Docs/architecture/minecraft-gap-register.md</code> §12</li>\n</ul>\n<h2 id=\"context\">Context</h2>\n<p>Before this decision, the game persisted only modified chunk deltas and <code>Entities.dat</code>.\nA new session rebuilt the world from the seed, but:</p>\n<ul>\n<li>the player always spawned at the terrain surface, losing their base position;</li>\n<li>health, stamina, armor, XP, level, and tool tier reset;</li>\n<li>quick slots were process-static and could leak from one world into another;</li>\n<li>time of day, day count, and weather restarted;</li>\n<li>the title screen&#39;s Continue button opened the first directory alphabetically, not the most\nrecent world, and had no name to show.</li>\n</ul>\n<p>Chunks and entity records already had magic/version headers. The missing state needed the same\ndurability guarantees: a versioned header, bounded decoding, atomic replacement, and a safe\nfallback when the file is unreadable.</p>\n<h2 id=\"decision\">Decision</h2>\n<ol>\n<li><strong>One plain-data <code>FWorldSaveData</code> per world.</strong> It carries the world name and seed, player\ntransform, vitals snapshot, tool tier, time/day/weather state, up to 9 quick slots, and the\nPOI instance array. The type has no UObject references, so it is unit-testable and can later\nmove to a worker.</li>\n<li><strong><code>World.dat</code> lives in the world directory</strong> next to <code>Entities.dat</code> and <code>Chunk_*.dat</code>.\nThe world directory remains <code>Saved/SaveGames/World_&lt;seed&gt;</code>.</li>\n<li><strong>Version 2 format</strong> is explicitly encoded (<code>WorldSaveVersion = 2</code>, version 1 still\nreadable):\n<code>uint32 &#39;LAMP&#39; | int32 version | bounded UTF-8 name | seed | player flag | transform | vitals | tool tier | time/weather | slot count | slots | POI count | POI records</code>.\nThe world name is length-prefixed and bounded to 256 bytes; the slot and POI tables are\nbounded before allocation; all floats/ints are clamped on load.</li>\n<li><strong>Writes are atomic.</strong> The encode goes to <code>World.dat.tmp</code>, then <code>IFileManager::Move</code>\nreplaces <code>World.dat</code>. A crash leaves the previous complete file, never a half-written one.</li>\n<li><strong>Corrupt files are rejected as a whole.</strong> A bad magic/version, truncated table, or\nout-of-range value returns false and leaves the output struct untouched. The game logs the\nreason and falls back to a fresh world; it never applies a partial save.</li>\n<li><strong>Player restore is deferred to the first tick with a valid pawn.</strong> <code>WorldGenerator</code> consumes\nthe saved location for chunk streaming immediately, but applies the transform and vitals\nafter <code>PlayerVitalSystem</code> has initialized GAS. Health is clamped to <code>[1, MaxHealth]</code> so a\nsave written at the moment of death cannot trap the player in a death loop.</li>\n<li><strong>Quick slots are world-owned state.</strong> They are read/written through\n<code>UQuickSlotsInventorySystem::GetAllQuickSlots</code>/<code>SetQuickSlotData</code>; a new world without\n<code>World.dat</code> clears them instead of inheriting the previous world&#39;s static array.</li>\n<li><strong>Continue resumes the most recent valid world.</strong> <code>FindLatestWorldDirectory</code> prefers the\ntimestamp of <code>World.dat</code>, then the directory timestamp, and ignores empty folders.\n<code>ReadWorldSummary</code> supplies the authored name and seed; legacy folders fall back to the\nseed encoded in the folder name.</li>\n<li><strong>Chunks and records keep their own files.</strong> <code>SaveWorld</code> writes <code>World.dat</code> first, then\nmodified chunk deltas, then <code>Entities.dat</code>. The three formats remain independently\nversioned.</li>\n</ol>\n<h2 id=\"alternatives-considered\">Alternatives Considered</h2>\n<ul>\n<li><strong>A single <code>USaveGame</code> object.</strong> Rejected: it pulls in the SaveGame serialization path,\nmakes the format harder to bound-check, and does not give atomic replacement for free.</li>\n<li><strong>Appending player state to <code>Entities.dat</code>.</strong> Rejected: entities and world state have\ndifferent lifetimes and versions; merging them would force a version bump for unrelated\nchanges.</li>\n<li><strong>Saving every chunk on every save.</strong> Rejected: only modified chunks have deltas; unchanged\nchunks are regenerated from the seed. Full chunk snapshots remain <code>SAVE-02</code> if needed.</li>\n<li><strong>Applying the saved transform in <code>BeginPlay</code> immediately.</strong> Rejected: the pawn and its GAS\ncomponent may not exist yet, and a restore before <code>InitializeGAS</code> is overwritten by the\ncomponent&#39;s defaults.</li>\n</ul>\n<h2 id=\"consequences\">Consequences</h2>\n<h3 id=\"positive\">Positive</h3>\n<ul>\n<li>A world can be left and resumed with the same player position, stats, inventory, time,\nweather, chunks, and mob records.</li>\n<li>Continue is deterministic and shows/uses the authored world name.</li>\n<li>The encoder is testable without a world; three automation tests cover round-trip,\ncorruption fallback, and latest-world selection.</li>\n<li>The format is ready for <code>SAVE-02</code> (async encode + atomic replacement) and <code>SAVE-03</code>\n(schema migrations).</li>\n</ul>\n<h3 id=\"negative-limits\">Negative / limits</h3>\n<ul>\n<li>Active gameplay effects (burning/poison) and per-furnace state are not saved. They are\n<code>COMBAT-04</code>/<code>CRAFT-02</code>; the world save is the transport, not the owner.</li>\n<li>The save is synchronous. <code>SAVE-02</code> moves encode/write to a worker and keeps the atomic\nreplace.</li>\n<li><code>World.dat</code> grows with the quick-slot and POI tables; the current file is a few hundred bytes\nfor a small world.</li>\n</ul>\n<h2 id=\"validation\">Validation</h2>\n<ul>\n<li><code>Lamplighter.Save.WorldStateRoundTrip</code>: all fields, 9 slots and the POI array round-trip.</li>\n<li><code>Lamplighter.Save.CorruptFileFallsBack</code>: a 5-byte garbage file is rejected; a valid save\nthen replaces it.</li>\n<li><code>Lamplighter.Save.LatestWorldSelection</code>: the newest <code>World.dat</code> timestamp wins.</li>\n<li>Full suite: <strong>65/65 Success</strong> on 2026-12-12.</li>\n<li>PIE: a saved session resumed location, rotation, health, XP/level, time and quick slot 3;\n<code>EndPlay</code> now preserves the last player snapshot when the pawn is already gone. Evidence:\n<code>production/evidence/save-01-pie-2026-12-12.md</code>.</li>\n</ul>\n",
+  "headings": [
+    {
+      "id": "status",
+      "text": "Status",
+      "level": 2
+    },
+    {
+      "id": "date",
+      "text": "Date",
+      "level": 2
+    },
+    {
+      "id": "references",
+      "text": "References",
+      "level": 2
+    },
+    {
+      "id": "context",
+      "text": "Context",
+      "level": 2
+    },
+    {
+      "id": "decision",
+      "text": "Decision",
+      "level": 2
+    },
+    {
+      "id": "alternatives-considered",
+      "text": "Alternatives Considered",
+      "level": 2
+    },
+    {
+      "id": "consequences",
+      "text": "Consequences",
+      "level": 2
+    },
+    {
+      "id": "positive",
+      "text": "Positive",
+      "level": 3
+    },
+    {
+      "id": "negative-limits",
+      "text": "Negative / limits",
+      "level": 3
+    },
+    {
+      "id": "validation",
+      "text": "Validation",
+      "level": 2
+    }
+  ]
+}

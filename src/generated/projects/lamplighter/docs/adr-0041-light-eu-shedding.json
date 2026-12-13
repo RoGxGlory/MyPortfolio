@@ -1,0 +1,71 @@
+{
+  "slug": "adr-0041-light-eu-shedding",
+  "title": "ADR-0041: LIGHT-02e uses EU accounting with generator-first priority and deterministic shedding",
+  "group": "Architecture · ADR",
+  "sourcePath": "Docs/architecture/adr-0041-light-eu-shedding.md",
+  "updatedAt": "2026-12-13",
+  "contentHash": "3bf910af5e4d",
+  "html": "<h2 id=\"status\">Status</h2>\n<p>Accepted</p>\n<h2 id=\"date\">Date</h2>\n<p>2026-12-12</p>\n<h2 id=\"references\">References</h2>\n<ul>\n<li><code>Source/Lamplighter/Public/Power/PowerRules.h</code></li>\n<li><code>Source/Lamplighter/Private/Power/PowerRules.cpp</code></li>\n<li><code>Source/Lamplighter/Public/WorldGenerator.h</code></li>\n<li><code>Source/Lamplighter/Private/WorldGenerator.cpp</code></li>\n<li><code>Source/Lamplighter/Private/Tests/PowerTests.cpp</code></li>\n<li><code>production/evidence/light-02e-eu-shedding-2026-12-12.md</code></li>\n<li><code>Docs/architecture/adr-0031-light-power-v1.md</code></li>\n<li><code>design/gdd/light-and-power.md</code></li>\n</ul>\n<h2 id=\"context\">Context</h2>\n<p>LIGHT-02a–d gave the game a generator, cable flood fill, batteries and persistence, but power\nwas still binary: a lamp was powered by a radius or cable test, and a battery always drained at a\nflat 1 unit/s regardless of how many lamps it supplied. The phase-3 GDD requires EU accounting,\nsource priority and shedding so that circuits have a real budget and a blackout is readable.</p>\n<p>The existing battery scalar is &quot;seconds of one-lamp draw&quot; and is saved in <code>World.dat</code> v4. The\nsystem is a single global power tick (once per second), not an actor graph; the block-native\ngenerator and cable flood fill stay.</p>\n<h2 id=\"decision\">Decision</h2>\n<ol>\n<li><strong>1 EU = one standard lamp for one second.</strong> <code>LampDrawEUPerSecond = 1</code>. The existing battery\nscalar is reinterpreted as EU 1:1, so save v4 remains valid without a schema change.</li>\n<li><strong>Fixed budgets.</strong> One active generator supplies <code>GeneratorOutputEUPerSecond = 5</code>; one battery\nholds <code>BatteryCapacityEU = 600</code>, charges at most <code>BatteryChargePerSecond = 5</code> and delivers at\nmost <code>BatteryDischargeLimitEUPerSecond = 3</code>.</li>\n<li><strong>Generator-first priority.</strong> Lamps in the generator field or on the generator cable flood are\nallocated first, in deterministic voxel order, until the generator budget is exhausted.</li>\n<li><strong>Batteries second.</strong> Remaining lamps are allocated to charged batteries sorted by descending\ncharge with voxel order as the tie-break; each battery&#39;s discharge is the number of lamps it\nactually supplies, capped by its limit and current charge.</li>\n<li><strong>Deterministic shedding.</strong> Lamps that the combined budget cannot cover are added to\n<code>ShedLamps</code>, removed from <code>PoweredLamps</code> and contribute zero gameplay and rendered light. The\nallocation order is voxel order, so the same world state always sheds the same lamps.</li>\n<li><strong>Surplus charges only generator-reachable batteries</strong>, split evenly and capped per battery.\nA battery may charge from the generator while its own local circuit supplies lamps the\ngenerator cannot reach.</li>\n<li><strong>Pure rule helpers.</strong> <code>AllocateLampSupply</code> exposes the shedding arithmetic; the world owns\nreachability and rate assignment. <code>TickBatteryCharge</code> accepts the allocated draw instead of a\nhardcoded flat rate.</li>\n</ol>\n<h2 id=\"alternatives-considered\">Alternatives Considered</h2>\n<ul>\n<li><strong>Per-circuit actor graph.</strong> Rejected for now: LIGHT-02b already provides the cable flood fill,\nand an actor graph would duplicate the block save/load and the light-source extraction. The\nallocation pass can later be moved to per-source components without changing the rules.</li>\n<li><strong>Drain batteries proportionally across all lamps.</strong> Rejected: harder to explain and to test;\n&quot;one battery runs three lamps&quot; is the readable contract.</li>\n<li><strong>Shed the nearest lamps first.</strong> Rejected: farthest/shed-in-voxel-order is deterministic and\nkeeps the source-adjacent room lit, which matches the &quot;safe room&quot; player fantasy.</li>\n<li><strong>Migrate the save to a new EU field.</strong> Rejected: the scalar is already one-lamp-seconds; a\nschema bump would add risk for no behavior change.</li>\n</ul>\n<h2 id=\"consequences\">Consequences</h2>\n<h3 id=\"positive\">Positive</h3>\n<ul>\n<li>Circuits have a real budget; a battery blackout is legible and testable.</li>\n<li>Shedding is deterministic and covered by pure tests plus a focused standalone run.</li>\n<li>Save v4 stays compatible; no new persistence fields.</li>\n<li>The lamp/light query contract is unchanged; only membership in <code>PoweredLamps</code> changes.</li>\n</ul>\n<h3 id=\"negative-limits\">Negative / limits</h3>\n<ul>\n<li>A single global allocation pass; no per-circuit meters or priority groups yet.</li>\n<li>Generators/batteries are still one active generator and a flat 3 EU/s per battery.</li>\n<li>The rates are constants, not DataTable rows; authored balance data is future work.</li>\n<li>Wireless battery radius still coexists with cables as a deliberate simplification.</li>\n</ul>\n<h2 id=\"migration-plan\">Migration Plan</h2>\n<ul>\n<li><code>BatteriesPoweringLamps</code> is replaced by <code>BatteryChargeRateEU</code> / <code>BatteryDischargeRateEU</code> and the\n<code>PoweredLamps</code>/<code>ShedLamps</code> sets. Any Blueprint/debug consumer should read those or the\n<code>Power report</code> log line.</li>\n<li><code>TickBatteries(DeltaSeconds)</code> no longer takes a battery set; <code>RebuildPowerNetwork</code> computes the\nflow first.</li>\n<li><code>DebugBuildPowerNetwork(ExtraLamps, InitialBatteryChargeEU)</code> and <code>-VoxelBenchPowerShed</code> cover\nthe shedding path; <code>PurgePowerTestNetwork</code> scans the debug volume instead of fixed voxels.</li>\n</ul>\n<h2 id=\"validation-criteria\">Validation Criteria</h2>\n<ul>\n<li><code>Lamplighter.Power.Rules</code>: 5 EU → 5 lamps, 3 EU → 3 lamps, 8 EU → 8 lamps, 3.5 EU → 3 lamps,\n0/negative → 0, allocated draw drains the exact EU amount.</li>\n<li>Standalone generator-on report: <code>loadEU=1.0 surplusEU=4.0</code>; offline: battery discharge 1 EU/s.</li>\n<li>Standalone shed report: 5 lamps on generator (<code>loadEU=5.0</code>), offline <code>poweredLamps=3 shedLamps=2 dischargeEU=3.0</code>.</li>\n<li>Full suite green at <strong>98/98</strong>; purge after reload removes 0 blocks.</li>\n</ul>\n<h2 id=\"related-decisions\">Related Decisions</h2>\n<ul>\n<li>ADR-0031 owns LIGHT-01&#39;s block-native generator/lamp and local field; this ADR adds the EU\nbudget on top of it.</li>\n<li>LIGHT-02b/c own the cable flood fill and battery save; their contract is unchanged.</li>\n</ul>\n",
+  "headings": [
+    {
+      "id": "status",
+      "text": "Status",
+      "level": 2
+    },
+    {
+      "id": "date",
+      "text": "Date",
+      "level": 2
+    },
+    {
+      "id": "references",
+      "text": "References",
+      "level": 2
+    },
+    {
+      "id": "context",
+      "text": "Context",
+      "level": 2
+    },
+    {
+      "id": "decision",
+      "text": "Decision",
+      "level": 2
+    },
+    {
+      "id": "alternatives-considered",
+      "text": "Alternatives Considered",
+      "level": 2
+    },
+    {
+      "id": "consequences",
+      "text": "Consequences",
+      "level": 2
+    },
+    {
+      "id": "positive",
+      "text": "Positive",
+      "level": 3
+    },
+    {
+      "id": "negative-limits",
+      "text": "Negative / limits",
+      "level": 3
+    },
+    {
+      "id": "migration-plan",
+      "text": "Migration Plan",
+      "level": 2
+    },
+    {
+      "id": "validation-criteria",
+      "text": "Validation Criteria",
+      "level": 2
+    },
+    {
+      "id": "related-decisions",
+      "text": "Related Decisions",
+      "level": 2
+    }
+  ]
+}

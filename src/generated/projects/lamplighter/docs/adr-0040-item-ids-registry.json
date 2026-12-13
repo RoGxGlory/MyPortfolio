@@ -1,0 +1,36 @@
+{
+  "slug": "adr-0040-item-ids-registry",
+  "title": "ADR-0040 — Stable item IDs, JSON item registry and save v3",
+  "group": "Architecture · ADR",
+  "sourcePath": "Docs/architecture/adr-0040-item-ids-registry.md",
+  "updatedAt": "2026-12-13",
+  "contentHash": "2eabd993b53a",
+  "html": "<ul>\n<li><strong>Status:</strong> Accepted (2026-12-12)</li>\n<li><strong>Deciders:</strong> user, technical director</li>\n<li><strong>Related:</strong> ITEM-01a, CRAFT-01, ITEM-02, SAVE-01</li>\n<li><strong>Evidence:</strong> <code>production/evidence/item-01a-registry-2026-12-12.md</code></li>\n</ul>\n<h2 id=\"context\">Context</h2>\n<p>Quick slots, loot and the save stored a <code>uint8 BlockID</code>. Non-block items (ingots, charcoal,\nsticks, nuggets) cannot be represented: there is no id, no name/icon source, and the save schema\nhas no field for them. Crafting/containers/UI depth all depend on a stable item identity.</p>\n<h2 id=\"decision\">Decision</h2>\n<ol>\n<li><strong>Id namespace</strong>: 1..255 mirror block ids exactly (old saves and placement keep working);\nnon-block items start at 1000. Ids are stable and never renumbered.</li>\n<li><strong>Registry</strong>: <code>FItemRegistry</code> loads <code>Config/Items.json</code> once; block rows are synthesized from\n<code>EBlockType</code>, JSON adds non-block rows and may override display/icon fields. Duplicate ids/keys\nare rejected. Definitions carry id, key, display name, max stack, block id, provisional\nicon-block id and a future icon path.</li>\n<li><strong>Quick slots</strong>: <code>FQuickSlotData.ItemID</code> is authoritative for identity/stack merge; the legacy\n<code>BlockID</code> is a normalized mirror for the Blueprint HUD and placement. Both are persisted for\nthe transition (v3 writes ItemID).</li>\n<li><strong>Save v3</strong>: per-slot <code>int32 ItemID</code>; v1/v2 remain readable with <code>ItemID = BlockID</code>.</li>\n<li><strong>UI</strong>: the native inventory resolves icon/name from the registry; provisional icons reuse a\nblock texture until authored item art exists.</li>\n<li><strong>Debug/validation</strong>: <code>mdw.Items.Give</code>, bench give/clear/open-inventory hooks and the\n<code>ToggleInventory</code> exec exist for screenshots and regression runs.</li>\n</ol>\n<h2 id=\"alternatives\">Alternatives</h2>\n<ul>\n<li><strong>FName ids only</strong> (e.g. <code>iron_ingot</code>): robust but a much larger migration for save, Blueprint\nand every existing block call site; numeric ids preserve compatibility. Keys still exist in the\nregistry for authored data.</li>\n<li><strong>Extend the block table with pseudo-blocks</strong>: rejected; ingots are not placeable and would\npollute chunk generation/collision.</li>\n<li><strong>Parallel item inventory</strong>: rejected; two inventories fragment UI, crafting and save logic.</li>\n<li><strong>Skip the BlockID mirror</strong>: rejected for now; the legacy Blueprint HUD and placement read it.\nITEM-02/UI restyle removes the mirror when the HUD is replaced.</li>\n</ul>\n<h2 id=\"consequences\">Consequences</h2>\n<ul>\n<li>Positive: items can be stored, displayed, saved and given; new content is a JSON row; old saves\nload; recipes/containers can target <code>ItemID</code>.</li>\n<li>Negative: the quick-slot struct has a transitional mirror; non-block items are invisible in the\nlegacy HUD and cannot be dropped until the item pickup exists.</li>\n<li>Risks: a non-placeable item has <code>BlockID = 0</code>; every placement path must check it (guarded).\nSave v3 is unreadable by older builds (expected versioned migration).</li>\n</ul>\n<h2 id=\"validation\">Validation</h2>\n<ul>\n<li>Registry/key/block tests, quick-slot item-id test, save v3 non-block round-trip; 95/95.</li>\n<li>Inventory screenshot with Iron Ingot selected (<code>Saved/Screenshots/item-01-inventory.png</code>).</li>\n<li>Follow-ups: ITEM-01b recipe outputs, ITEM-02 item pickup/containers/view model, legacy HUD.</li>\n</ul>\n",
+  "headings": [
+    {
+      "id": "context",
+      "text": "Context",
+      "level": 2
+    },
+    {
+      "id": "decision",
+      "text": "Decision",
+      "level": 2
+    },
+    {
+      "id": "alternatives",
+      "text": "Alternatives",
+      "level": 2
+    },
+    {
+      "id": "consequences",
+      "text": "Consequences",
+      "level": 2
+    },
+    {
+      "id": "validation",
+      "text": "Validation",
+      "level": 2
+    }
+  ]
+}

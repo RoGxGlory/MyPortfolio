@@ -1,0 +1,66 @@
+{
+  "slug": "adr-0044-per-voxel-furnaces",
+  "title": "ADR-0044: Per-voxel furnace states and World.dat v7",
+  "group": "Architecture · ADR",
+  "sourcePath": "Docs/architecture/adr-0044-per-voxel-furnaces.md",
+  "updatedAt": "2026-12-13",
+  "contentHash": "a9df2e115733",
+  "html": "<h2 id=\"status\">Status</h2>\n<p>Accepted</p>\n<h2 id=\"date\">Date</h2>\n<p>2026-12-13</p>\n<h2 id=\"references\">References</h2>\n<ul>\n<li><code>Source/Lamplighter/Public/CraftingSmeltingSystem.h</code></li>\n<li><code>Source/Lamplighter/Private/CraftingSmeltingSystem.cpp</code></li>\n<li><code>Source/Lamplighter/Public/World/WorldSaveSystem.h</code></li>\n<li><code>Source/Lamplighter/Private/World/WorldSaveSystem.cpp</code></li>\n<li><code>Source/Lamplighter/Private/WorldGenerator.cpp</code></li>\n<li><code>Source/Lamplighter/Public/UI/FurnaceWidget.h</code></li>\n<li><code>Source/Lamplighter/Private/UI/FurnaceWidget.cpp</code></li>\n<li><code>production/evidence/craft-02b-per-voxel-furnaces-2026-12-13.md</code></li>\n</ul>\n<h2 id=\"context\">Context</h2>\n<p>CRAFT-02 persisted a single global item furnace. Every placed Furnace shared its slots and\ntimers, so two furnaces could not cook different items and breaking one left a ghost state. The\ngame now supports multiple furnace blocks through the building loop; the furnace must be a place\nin the world, not a singleton.</p>\n<p>The existing <code>UCraftingSmeltingSystem</code> exposes individual <code>ItemInputID/...</code> fields and no-state\nmethods used by tests and the one-shot <code>SmeltItemById</code> API. Replacing them wholesale would break\nBlueprint callers and automation.</p>\n<h2 id=\"decision\">Decision</h2>\n<ol>\n<li><strong>A value state per furnace.</strong> <code>FItemFurnaceState</code> holds the six stack fields and two timers.\n<code>TMap&lt;FIntVector, FItemFurnaceState&gt;</code> on the crafting system keys it by world voxel.</li>\n<li><strong>Keep the legacy fields as a default state.</strong> The no-state methods adapt the global fields\ninto a temporary <code>FItemFurnaceState</code>, call the state-based implementation and write back. Tests\nand one-shot Blueprint calls keep working; placed furnaces use the map.</li>\n<li><strong>Tick every placed state once per world frame.</strong> <code>TickItemFurnaces</code> iterates the map; the\noutput gate, fuel billing and partial cook carry-over are the same code as before.</li>\n<li><strong>Interaction passes the voxel.</strong> <code>ServiceFurnaceFromInventoryAtVoxel</code> and\n<code>UFurnaceWidget::ShowFurnace(Generator, Voxel)</code> read/write the state at the clicked block.</li>\n<li><strong>Breaking drops the contents.</strong> The block-break path reads the state, spawns item pickups for\ninput/fuel/output and removes the entry.</li>\n<li><strong>World.dat v7.</strong> The v6 global record stays for compatibility; v7 appends a count-prefixed\narray of <code>(voxel, 8 state fields)</code>. v1–v6 load; a v6 global furnace is queued as a pending\nlegacy state and applied to the first furnace created/opened after migration.</li>\n</ol>\n<h2 id=\"alternatives-considered\">Alternatives Considered</h2>\n<ul>\n<li><strong>Remove the global fields entirely.</strong> Rejected: it breaks Blueprint-exposed properties, tests\nand the one-shot <code>SmeltItemById</code> path for no gameplay gain.</li>\n<li><strong>Actor-based furnace components.</strong> Rejected: the voxel block owns placement/persistence; a\ncomponent actor would duplicate block saving and break when chunks unload.</li>\n<li><strong>Save only the global record (v6).</strong> Rejected: multiple furnaces would lose their contents on\nreload, the exact bug this ADR fixes.</li>\n<li><strong>Drop the v6 global state on migration.</strong> Rejected: it can hold real ore/fuel/output; applying\nit to the first furnace preserves the player&#39;s materials.</li>\n</ul>\n<h2 id=\"consequences\">Consequences</h2>\n<h3 id=\"positive\">Positive</h3>\n<ul>\n<li>Independent furnaces: different ores/fuels/timers per block.</li>\n<li>The panel and save are per placed furnace.</li>\n<li>Legacy APIs/tests remain source-compatible.</li>\n<li>Breaking a furnace no longer leaves a cooking ghost.</li>\n</ul>\n<h3 id=\"negative-limits\">Negative / limits</h3>\n<ul>\n<li>Every placed furnace ticks and is saved; there is no sleep/culling yet.</li>\n<li>Break drops are separate pickups, not one authored loot bundle.</li>\n<li>A v6 global state has no voxel, so it is applied to the first furnace opened post-migration.</li>\n</ul>\n<h2 id=\"migration-plan\">Migration Plan</h2>\n<ul>\n<li>v1–v6: <code>Furnaces</code> is empty; the v6 global record becomes the pending migration state.</li>\n<li>v7: read/write the per-voxel array; keep the global record for legacy calls.</li>\n<li>Future: a furnace UI list or per-chunk state streaming can replace the flat map without changing\nthe save layout.</li>\n</ul>\n<h2 id=\"validation-criteria\">Validation Criteria</h2>\n<ul>\n<li><code>Lamplighter.Crafting.PerVoxelFurnaces</code> proves independent cooking, removal and one-time legacy\nmigration.</li>\n<li><code>Lamplighter.Save.WorldStateRoundTrip</code> covers the v7 record.</li>\n<li>Standalone service → quit → reload shows the same ore/fuel/output/flame\n(<code>furnace-per-voxel-restored.png</code>).</li>\n<li>Full suite green at <strong>102/102</strong> (2026-12-13).</li>\n</ul>\n",
+  "headings": [
+    {
+      "id": "status",
+      "text": "Status",
+      "level": 2
+    },
+    {
+      "id": "date",
+      "text": "Date",
+      "level": 2
+    },
+    {
+      "id": "references",
+      "text": "References",
+      "level": 2
+    },
+    {
+      "id": "context",
+      "text": "Context",
+      "level": 2
+    },
+    {
+      "id": "decision",
+      "text": "Decision",
+      "level": 2
+    },
+    {
+      "id": "alternatives-considered",
+      "text": "Alternatives Considered",
+      "level": 2
+    },
+    {
+      "id": "consequences",
+      "text": "Consequences",
+      "level": 2
+    },
+    {
+      "id": "positive",
+      "text": "Positive",
+      "level": 3
+    },
+    {
+      "id": "negative-limits",
+      "text": "Negative / limits",
+      "level": 3
+    },
+    {
+      "id": "migration-plan",
+      "text": "Migration Plan",
+      "level": 2
+    },
+    {
+      "id": "validation-criteria",
+      "text": "Validation Criteria",
+      "level": 2
+    }
+  ]
+}

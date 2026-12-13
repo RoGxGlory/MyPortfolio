@@ -1,0 +1,66 @@
+{
+  "slug": "adr-0047-native-reticle-block-tooltip",
+  "title": "ADR-0047: Native reticle and block tooltip replace WB_HUD",
+  "group": "Architecture · ADR",
+  "sourcePath": "Docs/architecture/adr-0047-native-reticle-block-tooltip.md",
+  "updatedAt": "2026-12-13",
+  "contentHash": "a8a4ccf1e828",
+  "html": "<h2 id=\"status\">Status</h2>\n<p>Accepted</p>\n<h2 id=\"date\">Date</h2>\n<p>2026-12-13</p>\n<h2 id=\"references\">References</h2>\n<ul>\n<li><code>Source/Lamplighter/Public/UI/ReticleWidget.h</code></li>\n<li><code>Source/Lamplighter/Private/UI/ReticleWidget.cpp</code></li>\n<li><code>Source/Lamplighter/Public/UI/GameplayPlayerController.h</code></li>\n<li><code>Source/Lamplighter/Private/UI/GameplayPlayerController.cpp</code></li>\n<li><code>Source/Lamplighter/Public/WorldGenerator.h</code> (<code>TraceForBlock</code>, <code>GetBlockDurability</code>)</li>\n<li><code>design/ui/ui-direction.md</code> §3.6</li>\n<li><code>production/evidence/ui-01h-native-reticle-tooltip-2026-12-13.md</code></li>\n</ul>\n<h2 id=\"context\">Context</h2>\n<p>After UI-01g the hotbar and the health/stamina bar were native, but <code>WB_HUD</code> still drew the last\nvisible legacy elements: the reticle and the large block tooltip at the top of the screen. The UI\ndirection specifies a <strong>4 px dot with a 1 px dark outline</strong>, a block tooltip <strong>8 px above the\ncrosshair, 120 ms dwell, 150 ms fade, max 260 px, mono 12 px</strong>, and no bare text over the world\nwithout a scrim of at least 70 % <code>#0B0E11</code>.</p>\n<p>The legacy tooltip is a Blueprint widget group with generic names (<code>ScaleBox_4</code>, <code>SizeBox_72</code>,\n<code>Overlay_139</code>, <code>BlockName</code>, <code>BlockDurability</code>), so hiding only the tooltip is ambiguous. The\nwidget-tree dump (<code>-VoxelBenchDumpHud</code>) showed <code>WB_HUD</code> contains only the reticle, the block\ntooltip, the selected item name and the nested <code>WB_QuickSlots</code> — all now covered natively.</p>\n<h2 id=\"decision\">Decision</h2>\n<ol>\n<li><strong><code>UReticleWidget</code> owns the reticle and the block tooltip.</strong> A 6 px <code>Void</code> box with a 4 px\n<code>Bone</code> child gives the 4 px dot + 1 px outline. The tooltip is a 1 px <code>Raised</code> edge, an 88 %\n<code>Void</code> scrim, a 24 px block icon, the block name in mono 12 <code>Bone</code> and the durability in mono 10\n<code>Bone * 0.62</code>, capped at 260 px and positioned 14 px above the reticle centre.</li>\n<li><strong>Trace at 10 Hz through the gameplay API.</strong> <code>AWorldGenerator::TraceForBlock</code> with the player\ncamera and 500 cm reach gives the block; <code>FBlockHelpers::GetBlockDisplayName</code> gives the name,\nand a new public <code>AWorldGenerator::GetBlockDurability</code> wraps the private\n<code>GetBlockDurabilityFromTable</code>. The icon comes from <code>AChunkActor::GetBlockIconTexture</code>, so\ncrafted blocks show the authored icons.</li>\n<li><strong>Dwell and fade.</strong> The tooltip waits 120 ms on a stable target (a change resets the dwell) and\nfades over 150 ms with <code>FInterpConstantTo</code>. It hides immediately while any interactive panel is\nopen (<code>AGameplayPlayerController::IsAnyPanelOpen</code>), so it never floats over the inventory.</li>\n<li><strong>Hide <code>WB_HUD</code>.</strong> The native HUD scan now sets <code>WB_HUD</code> (and its <code>WB_QuickSlots</code> child) render\nopacity to 0 instead of only the hotbar. The Blueprint stays alive for any input graph it owns;\nall visible HUD elements are native.</li>\n<li><strong>Contract test.</strong> <code>Lamplighter.UI.ReticleHudContract</code> checks the class and its hit-test-invisible\ndefault; the visual behaviour is validated by the standalone galleries.</li>\n</ol>\n<h2 id=\"alternatives-considered\">Alternatives Considered</h2>\n<ul>\n<li><strong>Restyle the Blueprint tooltip.</strong> Rejected: the widget names are generic and its layout is not\naddressable safely from C++; iteration would require editing the Blueprint for every tweak.</li>\n<li><strong>Hide only <code>BlockName</code>/<code>BlockDurability</code>.</strong> Rejected: the background/scrim would remain and\nthere is no stable parent name to hide (the dump shows duplicated generic names).</li>\n<li><strong>Trace every frame.</strong> Rejected: a camera line trace per frame is unnecessary for a tooltip;\n10 Hz is visually identical with the 120 ms dwell.</li>\n<li><strong>Keep the reticle in <code>WB_HUD</code> and only replace the tooltip.</strong> Rejected: the reticle is a 4 px\ndot with the same style tokens; leaving a Blueprint reticle would keep the legacy HUD alive for\none pixel and split ownership of the crosshair.</li>\n</ul>\n<h2 id=\"consequences\">Consequences</h2>\n<h3 id=\"positive\">Positive</h3>\n<ul>\n<li>The whole visible HUD is native and matches the Lamplighter panel language: hotbar, reticle,\nblock tooltip, damage vignette, no health bar.</li>\n<li>The tooltip reads the same trace/block data as mining and placement, so it cannot drift from\ngameplay.</li>\n<li>Crafted/power blocks use the authored icons in the tooltip.</li>\n<li><code>WB_HUD</code> is invisible but still available for any Blueprint input/selection logic until ported.</li>\n</ul>\n<h3 id=\"negative\">Negative</h3>\n<ul>\n<li>A 10 Hz camera trace plus a tooltip refresh; negligible against the frame budget but measurable\nin a micro-profile if the HUD ever becomes hot.</li>\n<li>The legacy <code>WB_HUD</code> still ticks at opacity 0; removing it is deferred until its Blueprint input\ngraph is ported (same trade-off as ADR-0046).</li>\n<li>The crosshair fade after 3 s without an interactable, the light/fuel arc and subtitles are not\nimplemented yet; they are follow-ups, not regressions of this decision.</li>\n</ul>\n<h2 id=\"validation-criteria\">Validation Criteria</h2>\n<ul>\n<li>Standalone galleries show the 4 px reticle, the compact tooltip above it with icon/name/durability,\nthe tooltip hidden under the inventory, and no legacy HUD (<code>ui-01h-hud-items.png</code>,\n<code>ui-01h-hud-blocks.png</code>, <code>ui-01h-hud-inventory.png</code>).</li>\n<li><code>Lamplighter.UI.ReticleHudContract</code> passes.</li>\n<li>Suite <strong>107/107</strong> on 2026-12-13.</li>\n</ul>\n<h2 id=\"related-decisions\">Related Decisions</h2>\n<ul>\n<li>ADR-0046 (native quick-slot HUD) — the hotbar half of the same replacement.</li>\n<li>ADR-0033 (inventory UI) — the panel language the tooltip follows.</li>\n</ul>\n",
+  "headings": [
+    {
+      "id": "status",
+      "text": "Status",
+      "level": 2
+    },
+    {
+      "id": "date",
+      "text": "Date",
+      "level": 2
+    },
+    {
+      "id": "references",
+      "text": "References",
+      "level": 2
+    },
+    {
+      "id": "context",
+      "text": "Context",
+      "level": 2
+    },
+    {
+      "id": "decision",
+      "text": "Decision",
+      "level": 2
+    },
+    {
+      "id": "alternatives-considered",
+      "text": "Alternatives Considered",
+      "level": 2
+    },
+    {
+      "id": "consequences",
+      "text": "Consequences",
+      "level": 2
+    },
+    {
+      "id": "positive",
+      "text": "Positive",
+      "level": 3
+    },
+    {
+      "id": "negative",
+      "text": "Negative",
+      "level": 3
+    },
+    {
+      "id": "validation-criteria",
+      "text": "Validation Criteria",
+      "level": 2
+    },
+    {
+      "id": "related-decisions",
+      "text": "Related Decisions",
+      "level": 2
+    }
+  ]
+}

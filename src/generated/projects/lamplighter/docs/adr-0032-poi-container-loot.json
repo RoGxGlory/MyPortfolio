@@ -1,0 +1,76 @@
+{
+  "slug": "adr-0032-poi-container-loot",
+  "title": "ADR-0032: POI container loot v1 uses authored layout contents and persisted looted ids",
+  "group": "Architecture · ADR",
+  "sourcePath": "Docs/architecture/adr-0032-poi-container-loot.md",
+  "updatedAt": "2026-12-13",
+  "contentHash": "dc15b5747af0",
+  "html": "<h2 id=\"status\">Status</h2>\n<p>Accepted</p>\n<h2 id=\"date\">Date</h2>\n<p>2026-12-12</p>\n<h2 id=\"references\">References</h2>\n<ul>\n<li><code>Source/Lamplighter/Public/World/POITypes.h</code></li>\n<li><code>Source/Lamplighter/Public/World/POILayout.h</code></li>\n<li><code>Source/Lamplighter/Private/World/POILayout.cpp</code></li>\n<li><code>Source/Lamplighter/Public/World/POIWorldSubsystem.h</code></li>\n<li><code>Source/Lamplighter/Private/World/POIWorldSubsystem.cpp</code></li>\n<li><code>Source/Lamplighter/Private/WorldGenerator.cpp</code></li>\n<li><code>Source/Lamplighter/Private/World/WorldSaveSystem.cpp</code></li>\n<li><code>production/evidence/loot-01-container-2026-12-12.md</code></li>\n<li>ADR-0027 (region POIs/chapel), ADR-0026 (save v2)</li>\n</ul>\n<h2 id=\"context\">Context</h2>\n<p>POI-02 authored four chapel barrels with default contents (<code>Reliquary</code>, <code>CandleCache</code>,\n<code>VestryDesk</code>, <code>Journal_Chapel_01</code>) and saved a <code>LootedContainers</code> list on each <code>FPOIInstance</code>,\nbut nothing could loot them. ITEM-01 (item registry, stacks, containers) is not implemented, so\na full container UI cannot be built yet. The M1 loop still needs a playable reason to enter the\nchapel crypt and a persistent consequence for taking the loot.</p>\n<h2 id=\"decision\">Decision</h2>\n<ol>\n<li><strong>Loot is authored in the pure layout.</strong> <code>FPOIContainerSpec</code> carries the container id, world\nvoxel and default <code>FPOIItemStack</code> contents. No per-container runtime inventory is created.</li>\n<li><strong>The POI record stores only the looted ids.</strong> <code>FPOIInstance::LootedContainers</code> is the\none-time state; it already round-trips through <code>World.dat</code> v2. The contents are regenerated\nfrom the deterministic layout when needed.</li>\n<li><strong>Interaction is block-native.</strong> <code>AWorldGenerator::InteractWithTargetBlock</code> handles Barrel\n(20), resolves the POI and container voxel, and calls\n<code>UPOIWorldSubsystem::TryLootContainerAtVoxel</code>.</li>\n<li><strong>Loot goes to the existing quick slots.</strong> Authored stacks are added with\n<code>UQuickSlotsInventorySystem::TryAddItemToPlayerInventory</code>; overflow spawns\n<code>ABlockItemPickup</code> at the container. Evidence containers without block contents grant 10 XP.</li>\n<li><strong>One-time and observable.</strong> A successful loot appends the container id and broadcasts\n<code>OnPOIContainerLooted(ContainerId, ItemCount)</code>; a repeat interaction returns false and grants\nnothing.</li>\n<li><strong>No container UI in v1.</strong> A toast/inventory panel can subscribe to the delegate later; the\nloot model does not depend on ITEM-01.</li>\n</ol>\n<h2 id=\"alternatives-considered\">Alternatives Considered</h2>\n<ul>\n<li><strong>Wait for ITEM-01/ITEM-02 and build a real container UI first.</strong> Rejected: it blocks the\nchapel loop and the crypt loot on a registry-sized task.</li>\n<li><strong>Spawn a container actor with its own inventory.</strong> Rejected: duplicates the authored layout,\nplacement, and the existing save/POI state.</li>\n<li><strong>Persist full container contents.</strong> Rejected: the contents are deterministic from the seed;\nonly the one-time looted ids need persistence. This keeps save v2 unchanged.</li>\n<li><strong>Drop all loot on the floor instead of quick slots.</strong> Rejected: the quick slots are the\nexisting inventory authority and the HUD already reflects them.</li>\n<li><strong>Use the item registry model now.</strong> Not available; the block-id stacks are the current item\nrepresentation everywhere else.</li>\n</ul>\n<h2 id=\"consequences\">Consequences</h2>\n<h3 id=\"positive\">Positive</h3>\n<ul>\n<li>The chapel is lootable now, with a persisted one-time state and no new save schema.</li>\n<li>Loot contents stay data-authored and deterministic; only the ids are mutable.</li>\n<li>Overflow is handled and evidence containers still reward the player.</li>\n<li>A future container UI can consume the same delegate and POI state.</li>\n</ul>\n<h3 id=\"negative-limits\">Negative / limits</h3>\n<ul>\n<li>No container panel, item icons beyond block textures, or &quot;take one stack&quot; choice.</li>\n<li>Evidence containers grant XP rather than a readable note until an item/text system exists.</li>\n<li>Loot is block-id based; ingots/charcoal/tools wait for ITEM-01.</li>\n<li>The container block remains visible after looting (no &quot;opened&quot; visual); the delegate is the\nhook for a future visual/UI state.</li>\n</ul>\n<h2 id=\"performance-implications\">Performance Implications</h2>\n<p>One layout rebuild and a 32×32×32-max container lookup per interaction, only on a right-click.\nNo per-frame cost and no new persistent actors.</p>\n<h2 id=\"migration-plan\">Migration Plan</h2>\n<ul>\n<li>ITEM-01/ITEM-02 replace <code>FPOIItemStack</code> with item ids/stacks and add a container UI; the POI\nrecord and <code>LootedContainers</code> remain the authority.</li>\n<li>The journal can grant a readable note once a note/item type exists.</li>\n<li>An &quot;opened&quot; visual can be driven from <code>OnPOIContainerLooted</code> or a replicated container state.</li>\n</ul>\n<h2 id=\"validation-criteria\">Validation Criteria</h2>\n<ul>\n<li><code>Lamplighter.POI.ContainerLookup</code>: authored containers resolve by voxel, contents match\n(Reliquary diamond ore/block, journal empty), unknown voxels return null.</li>\n<li>PIE: Reliquary interaction returns true, quick slots receive Diamond Ore 1 and Diamond Block 2,\na second interaction returns false, and the log records the container id.</li>\n<li><code>WorldSaveTests</code> round-trips a <code>Reliquary</code> id in <code>LootedContainers</code>.</li>\n<li>Full suite green at <strong>76/76</strong> (2026-12-12).</li>\n</ul>\n<h2 id=\"related-decisions\">Related Decisions</h2>\n<ul>\n<li>ADR-0027 owns the deterministic chapel layout and POI records.</li>\n<li>ADR-0026 owns the save v2 schema that carries <code>LootedContainers</code>.</li>\n<li>ITEM-01/ITEM-02 will replace the block-id loot representation.</li>\n</ul>\n",
+  "headings": [
+    {
+      "id": "status",
+      "text": "Status",
+      "level": 2
+    },
+    {
+      "id": "date",
+      "text": "Date",
+      "level": 2
+    },
+    {
+      "id": "references",
+      "text": "References",
+      "level": 2
+    },
+    {
+      "id": "context",
+      "text": "Context",
+      "level": 2
+    },
+    {
+      "id": "decision",
+      "text": "Decision",
+      "level": 2
+    },
+    {
+      "id": "alternatives-considered",
+      "text": "Alternatives Considered",
+      "level": 2
+    },
+    {
+      "id": "consequences",
+      "text": "Consequences",
+      "level": 2
+    },
+    {
+      "id": "positive",
+      "text": "Positive",
+      "level": 3
+    },
+    {
+      "id": "negative-limits",
+      "text": "Negative / limits",
+      "level": 3
+    },
+    {
+      "id": "performance-implications",
+      "text": "Performance Implications",
+      "level": 2
+    },
+    {
+      "id": "migration-plan",
+      "text": "Migration Plan",
+      "level": 2
+    },
+    {
+      "id": "validation-criteria",
+      "text": "Validation Criteria",
+      "level": 2
+    },
+    {
+      "id": "related-decisions",
+      "text": "Related Decisions",
+      "level": 2
+    }
+  ]
+}

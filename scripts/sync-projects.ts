@@ -323,14 +323,17 @@ function gitDefaultBranch(repo: string): string | null {
   }
 }
 
-async function fetchGitHubCommits(repo: string): Promise<ProjectActivity["commits"]> {
+async function fetchGitHubCommits(
+  repo: string,
+  perPage = 12
+): Promise<ProjectActivity["commits"]> {
   const commits = await githubApi<
     Array<{
       sha: string;
       html_url: string;
       commit: { message: string; author?: { date?: string }; committer?: { date?: string } };
     }>
-  >(`/repos/${repo}/commits?per_page=12`);
+  >(`/repos/${repo}/commits?per_page=${perPage}`);
 
   return (commits ?? []).map((commit) => ({
     hash: commit.sha.slice(0, 7),
@@ -1019,19 +1022,28 @@ async function buildProgress(
   const activity = buildActivity(context, previous?.activity);
 
   if (context.repo && !OFFLINE) {
-    if (!activity.commits.length) {
-      const remoteCommits = await fetchGitHubCommits(context.repo);
-      if (remoteCommits?.length) {
-        activity.commits = remoteCommits;
-        activity.lastCommit = remoteCommits[0];
-      }
+    // Always refresh commits from GitHub. In remote mode the previous
+    // generated commits are only a fallback for API failures; keeping them
+    // when they exist made the activity feed freeze after the first sync.
+    const remoteCommits = await fetchGitHubCommits(context.repo, 100);
+    if (remoteCommits?.length) {
+      const cutoff = Date.now() - 30 * 24 * 60 * 60 * 1000;
+      activity.commits = remoteCommits.slice(0, 12);
+      activity.lastCommit = remoteCommits[0];
+      activity.commitsLast30Days = remoteCommits.filter((commit) => {
+        const time = Date.parse(commit.date);
+        return Number.isFinite(time) && time >= cutoff;
+      }).length;
+    } else if (!activity.commits.length) {
+      warn(`no commits returned for ${context.repo}; keeping cached commits`);
     }
-    if (context.github) {
-      const releases = await fetchGitHubReleases(context.repo);
-      if (releases) activity.releases = releases;
-      const languages = await fetchGitHubLanguages(context.repo);
-      if (languages) activity.languages = languages;
-    }
+
+    // Releases and languages are independent of the repo metadata call, so
+    // fetch them even when the repository lookup itself failed.
+    const releases = await fetchGitHubReleases(context.repo);
+    if (releases) activity.releases = releases;
+    const languages = await fetchGitHubLanguages(context.repo);
+    if (languages) activity.languages = languages;
   }
 
   const roadmapPath = context.project.sync?.roadmap;

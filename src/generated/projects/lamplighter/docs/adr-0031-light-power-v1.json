@@ -1,0 +1,76 @@
+{
+  "slug": "adr-0031-light-power-v1",
+  "title": "ADR-0031: LIGHT-01 uses block-native generator and lamp with a local power field",
+  "group": "Architecture · ADR",
+  "sourcePath": "Docs/architecture/adr-0031-light-power-v1.md",
+  "updatedAt": "2026-12-13",
+  "contentHash": "f60c9d893e1d",
+  "html": "<h2 id=\"status\">Status</h2>\n<p>Accepted</p>\n<h2 id=\"date\">Date</h2>\n<p>2026-12-12</p>\n<h2 id=\"references\">References</h2>\n<ul>\n<li><code>Source/Lamplighter/Public/Power/PowerRules.h</code></li>\n<li><code>Source/Lamplighter/Private/Power/PowerRules.cpp</code></li>\n<li><code>Source/Lamplighter/Public/WorldGenerator.h</code></li>\n<li><code>Source/Lamplighter/Private/WorldGenerator.cpp</code></li>\n<li><code>Source/Lamplighter/Private/ChunkActor.cpp</code></li>\n<li><code>Source/Lamplighter/Private/World/VoxelLightQuery.cpp</code></li>\n<li><code>design/gdd/lighting-power.md</code></li>\n<li><code>design/gdd/light-and-power.md</code></li>\n<li><code>production/evidence/light-01-powered-lamp-2026-12-12.md</code></li>\n</ul>\n<h2 id=\"context\">Context</h2>\n<p>The canonical lighting GDD keeps torches infinite: they are the early-game border and must not\nbecome a fuel chore. The phase-3 power GDD defines generators, batteries, cables, circuits and\nshedding, but none of it exists yet. LIGHT-01 needs a first resource sink and a first powered\nlight so the player can experience &quot;the generator is running, the lights are on&quot; before the full\ngrid is built.</p>\n<p>The voxel world already owns block placement, chunk save/load, the 16-light render pool and the\nshared <code>VoxelLightQuery</code>. Adding a parallel actor-based device system would duplicate placement\nand persistence. Adding a full cable/circuit graph now would be LIGHT-02-sized and delay the\nfirst playable light.</p>\n<h2 id=\"decision\">Decision</h2>\n<ol>\n<li><strong>Devices are voxel blocks.</strong> <code>Generator</code> is block 28 and <code>Electric_Lamp</code> is block 29. They\nuse the existing placement, chunk save/load and mesh paths. Fallback textures and quick-slot\nnames are set until authored Block_DataTable rows exist.</li>\n<li><strong>One active generator in v1.</strong> The last placed Generator is active. Its state lives on\n<code>AWorldGenerator</code> (<code>bGeneratorActive</code>, <code>GeneratorVoxel</code>, <code>GeneratorBurnRemaining</code>).</li>\n<li><strong>Coal is the fuel sink.</strong> A Coal Ore block in the generator&#39;s 3×3×3 neighbourhood is silently\nconsumed when the burn budget expires; one block burns for <code>GeneratorBurnSeconds</code> (80 s\ndefault). No item/UI fuel slot is required, and the consumed block persists in the chunk save.</li>\n<li><strong>Power is a local field, not a circuit.</strong> A lamp is powered when within <code>PowerFieldRadius</code>\n(8) Chebyshev blocks of the active generator. Cables, batteries, multiple circuits and\nshedding are explicitly deferred to LIGHT-02/phase 3.</li>\n<li><strong>Lamp light is a gameplay quantity first.</strong> <code>GetPowerLightAt</code> returns\n<code>max(0, 15 - distance)</code> within 8 blocks; <code>VoxelLightQuery::CalculateLightLevel</code> takes the max\nof sky, torch and powered-lamp contributions. Mob spawning and the Angel darkness gate use the\nsame query, so an unpowered lamp changes nothing and a powered one opens the room.</li>\n<li><strong>Rendering follows the same rule.</strong> <code>AChunkActor</code> acquires a pool light for powered lamps,\nbrighter/wider than a torch. The light is lifted above the solid lamp block so the block does\nnot occlude its own pool.</li>\n<li><strong>The v1 kit is a playtest aid.</strong> <code>GivePowerKit</code> + <code>mdw.Power.GiveKit</code> seed the quick slots\nuntil ITEM-01 provides a crafting source. This is deliberately not a shipping acquisition\npath.</li>\n</ol>\n<h2 id=\"alternatives-considered\">Alternatives Considered</h2>\n<ul>\n<li><strong>Make torches burn out.</strong> Rejected: it contradicts the canonical lighting GDD&#39;s &quot;torches are\ninfinite&quot; decision and turns the early game into a fuel chore before power exists.</li>\n<li><strong>Implement the full cable/battery/circuit graph now.</strong> Rejected: LIGHT-02/phase-3 scope;\nLIGHT-01 is the first safe room, not the fortress economy.</li>\n<li><strong>Actor-based generator/lamp devices.</strong> Rejected: duplicates placement, collision and\npersistence that the voxel block path already owns.</li>\n<li><strong>EU/s and battery storage in v1.</strong> Rejected: no consumer variety yet; a burn timer on one\ngenerator is the smallest readable fuel loop.</li>\n<li><strong>A lamp that contributes light regardless of power.</strong> Rejected: the whole point is that a\nblackout re-opens the darkness; light must follow the fuel.</li>\n</ul>\n<h2 id=\"consequences\">Consequences</h2>\n<h3 id=\"positive\">Positive</h3>\n<ul>\n<li>A complete first loop exists: place generator → place lamp → place coal → light; fuel runs out\n→ darkness returns.</li>\n<li>Blocks persist through the existing chunk save; no new save section.</li>\n<li>The gameplay light query and the render pool agree on which lamps are powered.</li>\n<li>Cables/batteries can be added later without changing the lamp block or the light query.</li>\n</ul>\n<h3 id=\"negative-limits\">Negative / limits</h3>\n<ul>\n<li>One generator, a cubic field and no circuits: less interesting than the GDD&#39;s grid.</li>\n<li>The burn timer is transient; a reload restarts from the remaining coal blocks.</li>\n<li>The kit is console/Blueprint only until ITEM-01/crafting.</li>\n<li>Block 28/29 use fallback textures and names; authored art/data rows are future work.</li>\n<li>A single generator at a time means placing a second one silently replaces the first as the\npower source.</li>\n</ul>\n<h2 id=\"performance-implications\">Performance Implications</h2>\n<p>The power tick runs once per second and, when state changes, refreshes light acquisition on\nloaded chunks. <code>GetPowerLightAt</code> scans a 17³ cube only when the query is within 16 blocks of the\ngenerator; it is called from spawn/Angel light queries, not per frame. The render pool remains\ncapped at 16 shadowless lights.</p>\n<h2 id=\"migration-plan\">Migration Plan</h2>\n<ul>\n<li>LIGHT-02 replaces the local field with cable/circuit connectivity and adds battery/shedding;\nthe lamp block and <code>GetPowerLightAt</code> contract stay.</li>\n<li>Authored Block_DataTable rows can replace the fallback textures/names without code changes.</li>\n<li>The burn timer can move into a saved <code>FPowerInstance</code> section when per-device persistence is\nneeded; the consumed coal blocks already round-trip.</li>\n</ul>\n<h2 id=\"validation-criteria\">Validation Criteria</h2>\n<ul>\n<li><code>Lamplighter.Power.Rules</code>: power-field distance, lamp falloff, generator burn/refuel/offline.</li>\n<li>PIE: placement succeeds, generator activates after coal, lamp powers with light 15 and falloff\n15→7 at 8 blocks, the 4 s burn consumes coal and returns the lamp to darkness, night capture\nshows the sodium pool.</li>\n<li>Full suite green at <strong>74/74</strong> (2026-12-12).</li>\n</ul>\n<h2 id=\"related-decisions\">Related Decisions</h2>\n<ul>\n<li>ADR-0011/0013 own the future incremental light field; this query remains the shared\napproximation.</li>\n<li><code>design/gdd/lighting-power.md</code> owns torch/lamp levels and the infinite-torch decision.</li>\n<li><code>design/gdd/light-and-power.md</code> owns the phase-3 grid that LIGHT-02 will implement.</li>\n</ul>\n",
+  "headings": [
+    {
+      "id": "status",
+      "text": "Status",
+      "level": 2
+    },
+    {
+      "id": "date",
+      "text": "Date",
+      "level": 2
+    },
+    {
+      "id": "references",
+      "text": "References",
+      "level": 2
+    },
+    {
+      "id": "context",
+      "text": "Context",
+      "level": 2
+    },
+    {
+      "id": "decision",
+      "text": "Decision",
+      "level": 2
+    },
+    {
+      "id": "alternatives-considered",
+      "text": "Alternatives Considered",
+      "level": 2
+    },
+    {
+      "id": "consequences",
+      "text": "Consequences",
+      "level": 2
+    },
+    {
+      "id": "positive",
+      "text": "Positive",
+      "level": 3
+    },
+    {
+      "id": "negative-limits",
+      "text": "Negative / limits",
+      "level": 3
+    },
+    {
+      "id": "performance-implications",
+      "text": "Performance Implications",
+      "level": 2
+    },
+    {
+      "id": "migration-plan",
+      "text": "Migration Plan",
+      "level": 2
+    },
+    {
+      "id": "validation-criteria",
+      "text": "Validation Criteria",
+      "level": 2
+    },
+    {
+      "id": "related-decisions",
+      "text": "Related Decisions",
+      "level": 2
+    }
+  ]
+}

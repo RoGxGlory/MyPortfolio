@@ -1,0 +1,66 @@
+{
+  "slug": "adr-0045-file-backed-ui-icons",
+  "title": "ADR-0045: File-backed UI icons imported at runtime",
+  "group": "Architecture · ADR",
+  "sourcePath": "Docs/architecture/adr-0045-file-backed-ui-icons.md",
+  "updatedAt": "2026-12-13",
+  "contentHash": "f19d48dae603",
+  "html": "<h2 id=\"status\">Status</h2>\n<p>Accepted</p>\n<h2 id=\"date\">Date</h2>\n<p>2026-12-13</p>\n<h2 id=\"references\">References</h2>\n<ul>\n<li><code>Source/Lamplighter/Public/UI/IconLibrary.h</code></li>\n<li><code>Source/Lamplighter/Private/UI/IconLibrary.cpp</code></li>\n<li><code>Source/Lamplighter/Private/Items/ItemRegistry.cpp</code></li>\n<li><code>Source/Lamplighter/Private/ChunkActor.cpp</code></li>\n<li><code>Config/DefaultGame.ini</code></li>\n<li><code>Content/UI/Icons/</code></li>\n<li><code>Tools/process_ui_icons.py</code></li>\n<li><code>production/evidence/ui-01f-authored-icons-2026-12-13.md</code></li>\n</ul>\n<h2 id=\"context\">Context</h2>\n<p>Every non-block item icon reused a block texture: an iron ingot showed iron ore, gold showed gold\nore, sticks showed planks, and the crafted/power blocks (crafting table, furnace, generator, lamp,\nbattery, cable) showed unrelated block faces. The UI reads icons through two entry points —\n<code>FItemRegistry::GetIcon</code> and <code>AChunkActor::GetBlockIconTexture</code> — used by the HUD, inventory,\ncrafting panel, recipe book, container panel and furnace panel.</p>\n<p>The 15 icons were generated in the Gemini web app as flat-magenta-background images. The project\nneeds them in the UI now, while the set is still being iterated, and the art must remain editable\nby a designer without a C++ or editor-import step each time.</p>\n<h2 id=\"decision\">Decision</h2>\n<ol>\n<li><strong>Authored PNGs keyed by item key.</strong> <code>Content/UI/Icons/&lt;key&gt;.png</code> uses the same stable keys as\n<code>Config/Items.json</code> (<code>iron_ingot</code>, <code>generator</code>, …). Crafted/power blocks are mapped from their\nblock id inside <code>GetBlockIconTexture</code>.</li>\n<li><strong>Import at runtime, once, through <code>FImageUtils::ImportFileAsTexture2D</code>.</strong> <code>UI/IconLibrary</code>\nimports on first request, applies UI sampling (sRGB, bilinear, clamp, no mips,\n<code>TEXTUREGROUP_UI</code>), roots the texture and caches it by key. <code>FlushCache</code> exists for tests and\nlive tuning. Calls are Game Thread only.</li>\n<li><strong>Assets still win.</strong> <code>FItemDefinition::IconPath</code> remains the first lookup. When the PNGs are\nmigrated to imported <code>UTexture2D</code> assets for shipping, setting <code>icon</code> in <code>Items.json</code> switches\na row without touching call sites.</li>\n<li><strong>Stage the folder.</strong> <code>+DirectoriesToAlwaysStageAsNonUFS=(Path=&quot;UI/Icons&quot;)</code> keeps the PNGs in\ncooked builds; <code>FPaths::ProjectContentDir()</code> resolves in editor, PIE and packaged runs.</li>\n<li><strong>Deterministic post-process, not hand editing.</strong> <code>Tools/process_ui_icons.py</code> performs the\nmagenta chroma key, edge despill, content crop, premultiplied resize to 256×256, a per-material\nexposure lift for very dark icons (cable, coal, charcoal) and the contact sheet, so the set can\nbe regenerated identically from the raw images.</li>\n</ol>\n<h2 id=\"alternatives-considered\">Alternatives Considered</h2>\n<ul>\n<li><strong>Import every PNG as a UTexture2D asset now.</strong> Better shipping compression and no runtime IO,\nbut it needs an editor import step (<code>UAssetImportTask</code>) or a commandlet, creates 15 <code>.uasset</code>\nfiles that churn on every art iteration, and blocks the UI pass on editor automation. Revisit\nat the shipping gate; <code>IconPath</code> already supports it.</li>\n<li><strong>Procedural icons drawn in C++.</strong> No external files and fully deterministic, but flat\ngeometric output cannot match the hand-painted set and would have taken longer than generating\nthe art. Rejected for visual quality.</li>\n<li><strong>One icon atlas.</strong> Fewer draw states, but every art change would shift UVs and invalidate the\nstable per-key lookup. Rejected while the set is still growing; an atlas can be added later\nbehind the same <code>GetIcon(Key)</code> API.</li>\n<li><strong>Keep block-texture proxies.</strong> Rejected: it is the visual debt this work removes.</li>\n</ul>\n<h2 id=\"consequences\">Consequences</h2>\n<h3 id=\"positive\">Positive</h3>\n<ul>\n<li>Designers can replace a PNG and see it on the next launch with no import or rebuild.</li>\n<li>One lookup path for items, blocks, recipe book, HUD and panels; block textures remain the\nfallback for natural blocks.</li>\n<li>The source art, the keying pipeline and the 256×256 outputs are all versioned.</li>\n</ul>\n<h3 id=\"negative\">Negative</h3>\n<ul>\n<li>Runtime import is uncompressed: 15 × 256² × 4 B ≈ 3.9 MB of texture memory, versus a compressed\nasset. Acceptable for the icon set; migrate to assets before shipping if memory matters.</li>\n<li>The first UI frame that requests an icon pays a PNG decode + upload; the cache makes it a\none-time cost per key.</li>\n<li>Cooked builds depend on the NonUFS staging rule; forgetting it shows block proxies, not a crash.</li>\n</ul>\n<h2 id=\"validation-criteria\">Validation Criteria</h2>\n<ul>\n<li><code>Lamplighter.UI.IconFiles</code> verifies all 15 PNGs exist, are valid PNGs and are 256×256.</li>\n<li><code>Lamplighter.UI.IconTextures</code> verifies import, size, sRGB, UI group, caching and unknown keys.</li>\n<li>Standalone galleries (<code>-VoxelBenchIconGallery</code>, <code>-VoxelBenchIconGalleryBlocks</code>) show the icons in\nthe inventory and the quick-slot HUD; evidence <code>ui-01f-icon-gallery-items.png</code> and\n<code>ui-01f-icon-gallery-blocks.png</code>.</li>\n<li>Suite <strong>105/105</strong> on 2026-12-13.</li>\n</ul>\n<h2 id=\"related-decisions\">Related Decisions</h2>\n<ul>\n<li>ADR-0040 (item registry and stable item ids) — the key namespace this ADR builds on.</li>\n<li>ADR-0033 (inventory UI) — the panel that first displayed the proxy icons.</li>\n</ul>\n",
+  "headings": [
+    {
+      "id": "status",
+      "text": "Status",
+      "level": 2
+    },
+    {
+      "id": "date",
+      "text": "Date",
+      "level": 2
+    },
+    {
+      "id": "references",
+      "text": "References",
+      "level": 2
+    },
+    {
+      "id": "context",
+      "text": "Context",
+      "level": 2
+    },
+    {
+      "id": "decision",
+      "text": "Decision",
+      "level": 2
+    },
+    {
+      "id": "alternatives-considered",
+      "text": "Alternatives Considered",
+      "level": 2
+    },
+    {
+      "id": "consequences",
+      "text": "Consequences",
+      "level": 2
+    },
+    {
+      "id": "positive",
+      "text": "Positive",
+      "level": 3
+    },
+    {
+      "id": "negative",
+      "text": "Negative",
+      "level": 3
+    },
+    {
+      "id": "validation-criteria",
+      "text": "Validation Criteria",
+      "level": 2
+    },
+    {
+      "id": "related-decisions",
+      "text": "Related Decisions",
+      "level": 2
+    }
+  ]
+}

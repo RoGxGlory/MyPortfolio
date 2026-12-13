@@ -20,24 +20,24 @@
     "title": "LAMPLIGHTER Roadmap",
     "group": "Production",
     "sourcePath": "production/ROADMAP.md",
-    "updatedAt": "2026-12-11",
-    "contentHash": "f99f7b90f285"
+    "updatedAt": "2026-12-13",
+    "contentHash": "fcb080afede3"
   },
   {
     "slug": "kanban",
     "title": "LAMPLIGHTER Kanban",
     "group": "Production",
     "sourcePath": "production/KANBAN.md",
-    "updatedAt": "2026-12-11",
-    "contentHash": "c4f34f11aa9f"
+    "updatedAt": "2026-12-13",
+    "contentHash": "a242c4d5b000"
   },
   {
     "slug": "backlog",
     "title": "LAMPLIGHTER Backlog",
     "group": "Production",
     "sourcePath": "production/BACKLOG.md",
-    "updatedAt": "2026-12-11",
-    "contentHash": "dbaaaf982c7f"
+    "updatedAt": "2026-12-13",
+    "contentHash": "1013fc3caaa8"
   },
   {
     "slug": "risk-register",
@@ -116,16 +116,16 @@
     "title": "GDD — Crafting & Smelting",
     "group": "Design · GDD",
     "sourcePath": "design/gdd/crafting-smelting.md",
-    "updatedAt": "2026-12-11",
-    "contentHash": "6c131f7772f7"
+    "updatedAt": "2026-12-13",
+    "contentHash": "69bf4e93f011"
   },
   {
     "slug": "day-night-cycle",
     "title": "GDD — Day/Night Cycle",
     "group": "Design · GDD",
     "sourcePath": "design/gdd/day-night-cycle.md",
-    "updatedAt": "2026-12-11",
-    "contentHash": "538229075a15"
+    "updatedAt": "2026-12-13",
+    "contentHash": "f902c023c552"
   },
   {
     "slug": "inventory-quickslots",
@@ -164,8 +164,8 @@
     "title": "GDD — Lighting & Power (Light Sources, Light Level, Sodium)",
     "group": "Design · GDD",
     "sourcePath": "design/gdd/lighting-power.md",
-    "updatedAt": "2026-12-11",
-    "contentHash": "26b9f7aa974c"
+    "updatedAt": "2026-12-13",
+    "contentHash": "af163086ebb0"
   },
   {
     "slug": "mob-ai",
@@ -268,8 +268,8 @@
     "title": "GDD — POI Placement",
     "group": "Design · GDD",
     "sourcePath": "design/gdd/poi-placement.md",
-    "updatedAt": "2026-11-09",
-    "contentHash": "a701a5e698bc"
+    "updatedAt": "2026-12-13",
+    "contentHash": "57b9320344f7"
   },
   {
     "slug": "poi-system",
@@ -332,24 +332,24 @@
     "title": "Architecture Decision Records",
     "group": "Architecture · ADR",
     "sourcePath": "Docs/architecture/README.md",
-    "updatedAt": "2026-12-11",
-    "contentHash": "9a8fb46b3186"
+    "updatedAt": "2026-12-13",
+    "contentHash": "46796b74ee0e"
   },
   {
     "slug": "minecraft-gap-register",
     "title": "Minecraft System Gap Register",
     "group": "Architecture · ADR",
     "sourcePath": "Docs/architecture/minecraft-gap-register.md",
-    "updatedAt": "2026-12-09",
-    "contentHash": "1c5a8f40bfef"
+    "updatedAt": "2026-12-13",
+    "contentHash": "f9c5950dd6c4"
   },
   {
     "slug": "minecraft-reference-porting-plan",
     "title": "Minecraft Reference Porting Plan",
     "group": "Architecture · ADR",
     "sourcePath": "Docs/architecture/minecraft-reference-porting-plan.md",
-    "updatedAt": "2026-12-11",
-    "contentHash": "af5950a5e087"
+    "updatedAt": "2026-12-13",
+    "contentHash": "5c5fbf5b13e7"
   },
   {
     "slug": "voxel-performance-plan",
@@ -568,20 +568,196 @@
     "contentHash": "b8243c7f2745"
   },
   {
+    "slug": "adr-0026-world-save-v2",
+    "title": "ADR-0026: Versioned World Save v2 (player, time, weather, inventory)",
+    "group": "Architecture · ADR",
+    "sourcePath": "Docs/architecture/adr-0026-world-save-v2.md",
+    "updatedAt": "2026-12-13",
+    "contentHash": "33f738132e00"
+  },
+  {
+    "slug": "adr-0027-region-poi-chapel",
+    "title": "ADR-0027: Region-grid POIs, deterministic chapel layout, and nest records",
+    "group": "Architecture · ADR",
+    "sourcePath": "Docs/architecture/adr-0027-region-poi-chapel.md",
+    "updatedAt": "2026-12-13",
+    "contentHash": "8e27955176b1"
+  },
+  {
+    "slug": "adr-0028-typed-damage",
+    "title": "ADR-0028: Typed damage context and per-category mitigation",
+    "group": "Architecture · ADR",
+    "sourcePath": "Docs/architecture/adr-0028-typed-damage.md",
+    "updatedAt": "2026-12-13",
+    "contentHash": "fb3dafb378a4"
+  },
+  {
+    "slug": "adr-0029-death-pipeline",
+    "title": "ADR-0029: One observable death pipeline for the player and mobs",
+    "group": "Architecture · ADR",
+    "sourcePath": "Docs/architecture/adr-0029-death-pipeline.md",
+    "updatedAt": "2026-12-13",
+    "contentHash": "b0da514ba066"
+  },
+  {
+    "slug": "adr-0030-combat-cues",
+    "title": "ADR-0030: Combat cues are a data-driven, asset-free presentation layer",
+    "group": "Architecture · ADR",
+    "sourcePath": "Docs/architecture/adr-0030-combat-cues.md",
+    "updatedAt": "2026-12-13",
+    "contentHash": "cc7bbcd5e0f2"
+  },
+  {
+    "slug": "adr-0031-light-power-v1",
+    "title": "ADR-0031: LIGHT-01 uses block-native generator and lamp with a local power field",
+    "group": "Architecture · ADR",
+    "sourcePath": "Docs/architecture/adr-0031-light-power-v1.md",
+    "updatedAt": "2026-12-13",
+    "contentHash": "f60c9d893e1d"
+  },
+  {
+    "slug": "adr-0032-poi-container-loot",
+    "title": "ADR-0032: POI container loot v1 uses authored layout contents and persisted looted ids",
+    "group": "Architecture · ADR",
+    "sourcePath": "Docs/architecture/adr-0032-poi-container-loot.md",
+    "updatedAt": "2026-12-13",
+    "contentHash": "dc15b5747af0"
+  },
+  {
+    "slug": "adr-0033-inventory-ui-v1",
+    "title": "ADR-0033: Inventory v1 reads the quick-slot facade; threat rim is a pure rule",
+    "group": "Architecture · ADR",
+    "sourcePath": "Docs/architecture/adr-0033-inventory-ui-v1.md",
+    "updatedAt": "2026-12-13",
+    "contentHash": "6f29b88d0c36"
+  },
+  {
+    "slug": "adr-0034-render-presets-tsr",
+    "title": "ADR-0034 — Render presets and temporal upscaling (TSR)",
+    "group": "Architecture · ADR",
+    "sourcePath": "Docs/architecture/adr-0034-render-presets-tsr.md",
+    "updatedAt": "2026-12-13",
+    "contentHash": "318e2cab5b7b"
+  },
+  {
+    "slug": "adr-0035-dlss-fsr-upscalers",
+    "title": "ADR-0035 — DLSS and FSR upscalers alongside TSR",
+    "group": "Architecture · ADR",
+    "sourcePath": "Docs/architecture/adr-0035-dlss-fsr-upscalers.md",
+    "updatedAt": "2026-12-13",
+    "contentHash": "1855f01f2e93"
+  },
+  {
+    "slug": "adr-0036-dlss-frame-generation",
+    "title": "ADR-0036 — DLSS Frame Generation (experimental, off by default)",
+    "group": "Architecture · ADR",
+    "sourcePath": "Docs/architecture/adr-0036-dlss-frame-generation.md",
+    "updatedAt": "2026-12-13",
+    "contentHash": "a37477bf7824"
+  },
+  {
+    "slug": "adr-0037-worker-terrain-generation",
+    "title": "ADR-0037 — Worker terrain generation with Game-Thread publication",
+    "group": "Architecture · ADR",
+    "sourcePath": "Docs/architecture/adr-0037-worker-terrain-generation.md",
+    "updatedAt": "2026-12-13",
+    "contentHash": "f826d364176a"
+  },
+  {
+    "slug": "adr-0038-greedy-collision-mesh",
+    "title": "ADR-0038 — Dedicated greedy collision mesh for voxel chunks",
+    "group": "Architecture · ADR",
+    "sourcePath": "Docs/architecture/adr-0038-greedy-collision-mesh.md",
+    "updatedAt": "2026-12-13",
+    "contentHash": "5ab6c25d0ca1"
+  },
+  {
+    "slug": "adr-0039-worker-light-sources",
+    "title": "ADR-0039 — Worker-extracted light sources and cached light queries",
+    "group": "Architecture · ADR",
+    "sourcePath": "Docs/architecture/adr-0039-worker-light-sources.md",
+    "updatedAt": "2026-12-13",
+    "contentHash": "60c63a16918a"
+  },
+  {
+    "slug": "adr-0040-item-ids-registry",
+    "title": "ADR-0040 — Stable item IDs, JSON item registry and save v3",
+    "group": "Architecture · ADR",
+    "sourcePath": "Docs/architecture/adr-0040-item-ids-registry.md",
+    "updatedAt": "2026-12-13",
+    "contentHash": "2eabd993b53a"
+  },
+  {
+    "slug": "adr-0041-light-eu-shedding",
+    "title": "ADR-0041: LIGHT-02e uses EU accounting with generator-first priority and deterministic shedding",
+    "group": "Architecture · ADR",
+    "sourcePath": "Docs/architecture/adr-0041-light-eu-shedding.md",
+    "updatedAt": "2026-12-13",
+    "contentHash": "3bf910af5e4d"
+  },
+  {
+    "slug": "adr-0042-crafting-recipe-registry",
+    "title": "ADR-0042: Crafting recipes are JSON data matched by a pure trimmed-shape registry",
+    "group": "Architecture · ADR",
+    "sourcePath": "Docs/architecture/adr-0042-crafting-recipe-registry.md",
+    "updatedAt": "2026-12-13",
+    "contentHash": "954c5060fb36"
+  },
+  {
+    "slug": "adr-0043-furnace-save-v6",
+    "title": "ADR-0043: World save v6 persists the single item furnace",
+    "group": "Architecture · ADR",
+    "sourcePath": "Docs/architecture/adr-0043-furnace-save-v6.md",
+    "updatedAt": "2026-12-13",
+    "contentHash": "e48061824d8a"
+  },
+  {
+    "slug": "adr-0044-per-voxel-furnaces",
+    "title": "ADR-0044: Per-voxel furnace states and World.dat v7",
+    "group": "Architecture · ADR",
+    "sourcePath": "Docs/architecture/adr-0044-per-voxel-furnaces.md",
+    "updatedAt": "2026-12-13",
+    "contentHash": "a9df2e115733"
+  },
+  {
+    "slug": "adr-0045-file-backed-ui-icons",
+    "title": "ADR-0045: File-backed UI icons imported at runtime",
+    "group": "Architecture · ADR",
+    "sourcePath": "Docs/architecture/adr-0045-file-backed-ui-icons.md",
+    "updatedAt": "2026-12-13",
+    "contentHash": "f19d48dae603"
+  },
+  {
+    "slug": "adr-0046-native-hud-over-legacy-blueprint",
+    "title": "ADR-0046: Native quick-slot HUD over the legacy Blueprint HUD",
+    "group": "Architecture · ADR",
+    "sourcePath": "Docs/architecture/adr-0046-native-hud-over-legacy-blueprint.md",
+    "updatedAt": "2026-12-13",
+    "contentHash": "c4596561d0bf"
+  },
+  {
+    "slug": "adr-0047-native-reticle-block-tooltip",
+    "title": "ADR-0047: Native reticle and block tooltip replace WB_HUD",
+    "group": "Architecture · ADR",
+    "sourcePath": "Docs/architecture/adr-0047-native-reticle-block-tooltip.md",
+    "updatedAt": "2026-12-13",
+    "contentHash": "a8a4ccf1e828"
+  },
+  {
     "slug": "systems-reference",
     "title": "Systems Technical Reference — Lamplighter",
     "group": "Systems Reference",
     "sourcePath": "Docs/SYSTEMS_REFERENCE.md",
-    "updatedAt": "2026-12-11",
-    "contentHash": "7bb21e4fc3f9"
+    "updatedAt": "2026-12-13",
+    "contentHash": "413feaaf8c38"
   },
   {
     "slug": "block-registry",
     "title": "Block Registry — Lamplighter",
     "group": "Systems Reference",
     "sourcePath": "Docs/BLOCK_REGISTRY.md",
-    "updatedAt": "2026-12-11",
-    "contentHash": "f481a31a5b37"
+    "updatedAt": "2026-12-13",
+    "contentHash": "27670d0764e8"
   },
   {
     "slug": "mob-registry",

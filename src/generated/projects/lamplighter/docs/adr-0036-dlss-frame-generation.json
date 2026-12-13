@@ -1,0 +1,41 @@
+{
+  "slug": "adr-0036-dlss-frame-generation",
+  "title": "ADR-0036 — DLSS Frame Generation (experimental, off by default)",
+  "group": "Architecture · ADR",
+  "sourcePath": "Docs/architecture/adr-0036-dlss-frame-generation.md",
+  "updatedAt": "2026-12-13",
+  "contentHash": "a37477bf7824",
+  "html": "<ul>\n<li><strong>Status:</strong> Accepted (2026-12-12) — implemented, disabled by default</li>\n<li><strong>Deciders:</strong> user, technical director</li>\n<li><strong>Related:</strong> ADR-0035, PERF-07/10, <code>production/evidence/render-presets-2026-12-12.md</code></li>\n</ul>\n<h2 id=\"context\">Context</h2>\n<p>The user asked why Frame Generation was not implemented and accepted a small latency increase for\nmore presented frames. The machine is an RTX 4070 Ti 12 GB on a <strong>143 Hz</strong> 2560×1440 display.</p>\n<p>The Streamline DLSS-G plugin (v8.9.0) and Reflex are installed. FSR Frame Generation is also\npresent but was unstable on UE 5.8.2 and its swapchain provider blocked DLSS-G; it stays disabled.</p>\n<h2 id=\"decision\">Decision</h2>\n<ol>\n<li>Implement DLSS Frame Generation through the official <code>UStreamlineLibraryDLSSG</code> Blueprint\nlibrary (loaded by reflection, no hard project dependency):<ul>\n<li><code>SetDLSSGMode(On2X)</code> + <code>SetReflexMode(Enabled)</code> when enabled;</li>\n<li>direct <code>r.Streamline.DLSSG.Enable=1</code> / <code>FramesToGenerate=1</code> fallback;</li>\n<li>exposed as an experimental toggle in the Graphics tab, only when the plugin and an\nRTX 40/50 GPU are present; it forces DLSS Super Resolution.</li>\n</ul>\n</li>\n<li><strong>Disable the StreamlineDLSSG plugin in <code>Lamplighter.uproject</code> by default.</strong> Loading it\nregisters the Streamline swapchain proxy and costs ~2.8 ms even when FG is off. The code and\nthe toggle remain; enabling the plugin in the editor exposes the feature.</li>\n<li>Patch the FSR plugin so its DXGI swapchain provider is not registered when\n<code>r.FidelityFX.FI.OverrideSwapChainDX12=0</code> (<code>Docs/patches/…</code>). This lets Streamline own the\nswapchain when DLSS-G is enabled; FSR upscaling still works.</li>\n<li>FG is <strong>off by default</strong> and <code>FrameGeneration=False</code> in the saved settings.</li>\n</ol>\n<h2 id=\"measured-rtx-4070-ti-2560-1440-143-hz-display\">Measured (RTX 4070 Ti, 2560×1440, 143 Hz display)</h2>\n<table>\n<thead>\n<tr>\n<th>Configuration</th>\n<th align=\"right\">Base frame p50</th>\n<th align=\"right\">Presented FPS p50</th>\n<th align=\"right\">GPU p50</th>\n</tr>\n</thead>\n<tbody><tr>\n<td>DLSS 67 % without FG</td>\n<td align=\"right\">7.64 ms</td>\n<td align=\"right\">125 (base)</td>\n<td align=\"right\">6.78 ms</td>\n</tr>\n<tr>\n<td>DLSS 67 % + FG 2X</td>\n<td align=\"right\">14.33 ms</td>\n<td align=\"right\"><strong>139.7</strong></td>\n<td align=\"right\">10.68 ms</td>\n</tr>\n<tr>\n<td>DLSS 50 % + FG 2X</td>\n<td align=\"right\">13.54 ms</td>\n<td align=\"right\"><strong>148.3</strong></td>\n<td align=\"right\">9.87 ms</td>\n</tr>\n</tbody></table>\n<ul>\n<li>The swapchain now reports <code>FStreamlineD3D12DXGISwapchainProvider</code>, and FG is active.</li>\n<li>The <strong>display is 143 Hz</strong>, so presented FPS saturates at ~140–148. The base frame is paced to\nhalf the refresh, doubling input latency; the no-FG 125 FPS has a 7.6 ms base.</li>\n<li>FG&#39;s GPU work is ~3.4 ms; at 1440p Lumen the 4070 Ti has no headroom, so the base rate drops\ninstead of the presented rate rising.</li>\n<li>On a <strong>240 Hz+ display</strong> the same 2X mode could present up to ~240 from a ~120 base; the\nfeature is ready for that case. On this 143 Hz screen it is a latency loss for ~15 FPS.</li>\n</ul>\n<h2 id=\"why-other-ue5-games-show-240-300-fps\">Why other UE5 games show 240–300 FPS</h2>\n<ul>\n<li>They use <strong>240/300 Hz monitors</strong>; above the panel refresh, extra frames are not displayed.</li>\n<li>They render at 1080p or a lower internal resolution, with DLSS/FSR performance modes, often\nwithout Lumen/ray tracing and with reduced shadows/LODs. &quot;4K max settings 240 FPS&quot; is usually\nframe generation or marketing, not native rendering.</li>\n<li>Frame Generation is designed for <strong>GPU headroom / CPU-bound</strong> cases. At 1440p Lumen on a\n4070 Ti the GPU is the limiter, so FG cannot add frames without cutting the base rate.</li>\n</ul>\n<h2 id=\"consequences\">Consequences</h2>\n<ul>\n<li>Normal players keep the fast no-FG path; no Streamline present-hook overhead.</li>\n<li>A 240 Hz+ owner can enable <code>StreamlineDLSSG</code> in the editor, set Frame Generation in Graphics,\nand use DLSS 50–67 %. Re-test in a packaged build; the editor executable&#39;s present path is\nheavier than a shipping build.</li>\n<li>FSR Frame Generation remains disabled (crash/6 FPS on this patch; see ADR-0035).</li>\n<li>If a future driver/engine fixes the Streamline present overhead, revisit enabling the plugin by\ndefault.</li>\n</ul>\n<h2 id=\"alternatives\">Alternatives</h2>\n<ul>\n<li><strong>Ship FG enabled by default</strong>: rejected; 143 Hz cap + base latency + 2.8 ms plugin overhead.</li>\n<li><strong>FSR FG</strong>: rejected; unstable, slow, and its provider conflicts with DLSS-G.</li>\n<li><strong>No FG code</strong>: rejected; the user asked for it and the implementation is ready for 240 Hz.</li>\n</ul>\n",
+  "headings": [
+    {
+      "id": "context",
+      "text": "Context",
+      "level": 2
+    },
+    {
+      "id": "decision",
+      "text": "Decision",
+      "level": 2
+    },
+    {
+      "id": "measured-rtx-4070-ti-2560-1440-143-hz-display",
+      "text": "Measured (RTX 4070 Ti, 2560×1440, 143 Hz display)",
+      "level": 2
+    },
+    {
+      "id": "why-other-ue5-games-show-240-300-fps",
+      "text": "Why other UE5 games show 240–300 FPS",
+      "level": 2
+    },
+    {
+      "id": "consequences",
+      "text": "Consequences",
+      "level": 2
+    },
+    {
+      "id": "alternatives",
+      "text": "Alternatives",
+      "level": 2
+    }
+  ]
+}

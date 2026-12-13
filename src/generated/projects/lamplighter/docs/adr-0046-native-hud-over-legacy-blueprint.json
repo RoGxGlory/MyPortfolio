@@ -1,0 +1,66 @@
+{
+  "slug": "adr-0046-native-hud-over-legacy-blueprint",
+  "title": "ADR-0046: Native quick-slot HUD over the legacy Blueprint HUD",
+  "group": "Architecture · ADR",
+  "sourcePath": "Docs/architecture/adr-0046-native-hud-over-legacy-blueprint.md",
+  "updatedAt": "2026-12-13",
+  "contentHash": "c4596561d0bf",
+  "html": "<h2 id=\"status\">Status</h2>\n<p>Accepted</p>\n<h2 id=\"date\">Date</h2>\n<p>2026-12-13</p>\n<h2 id=\"references\">References</h2>\n<ul>\n<li><code>Source/Lamplighter/Public/UI/QuickSlotsWidget.h</code></li>\n<li><code>Source/Lamplighter/Private/UI/QuickSlotsWidget.cpp</code></li>\n<li><code>Source/Lamplighter/Public/UI/GameplayPlayerController.h</code></li>\n<li><code>Source/Lamplighter/Private/UI/GameplayPlayerController.cpp</code></li>\n<li><code>Source/Lamplighter/Private/QuickSlotsInventorySystem.cpp</code></li>\n<li><code>design/ui/ui-direction.md</code> §3.6 and D10</li>\n<li><code>production/evidence/ui-01g-native-hud-2026-12-13.md</code></li>\n</ul>\n<h2 id=\"context\">Context</h2>\n<p>The HUD was split between the native panels (inventory, crafting, furnace, container) and two\nlegacy Blueprints: <code>WB_HUD</code> (crosshair, block tooltip, selected name) and <code>WB_QuickSlots</code> (the\nnine-slot hotbar), plus <code>UI_Horror</code> (a single persistent health/stamina bar). The UI direction\nrequires a 9 × 48 px hotbar, 2 px gaps, 24 px from the bottom edge, a 2 px sodium selection ring\nwith no glow, and <strong>no health bar</strong> (D10). The legacy hotbar used a stone frame, a separate count\noverlay and a persistent amber bar.</p>\n<p><code>UQuickSlotsInventorySystem</code> is coupled to the Blueprint widget through reflection: it looks for\n<code>ItemImages</code> / <code>ImageItemN</code>, <code>CountN</code>, <code>ItemName</code>, reads <code>SelectedID</code>, and calls a UFUNCTION named\n<code>SelectedSlotID</code>. Any replacement must keep those names or every add/remove/placement path breaks.\nThe Blueprint also owns number-key selection and other input in its graph, which is not visible in\nC++.</p>\n<h2 id=\"decision\">Decision</h2>\n<ol>\n<li><strong>A native <code>UQuickSlotsWidget</code> owns the hotbar visuals.</strong> It builds nine 48 px slots with 2 px\ngaps, a 1 px framed dark plaque, a 2 px sodium selection ring, 34 px icons, mono counts, a\nselected item name and the 4 s 1.000 → 1.008 breathing scale. It is hit-test invisible and\nnever owns gameplay state; it reads <code>UQuickSlotsInventorySystem</code> every 0.15 s.</li>\n<li><strong>Keep the reflection bridge.</strong> The widget exposes <code>SelectedID</code> (<code>int32</code>), a <code>SelectedSlotID</code>\nUFUNCTION, an <code>ItemImages</code> array, widgets named <code>ImageItem1..9</code>, <code>Count1..9</code> and <code>ItemName</code>.\n<code>UQuickSlotsInventorySystem::ResolveQuickSlotsWidget</code> now prefers the controller&#39;s native HUD;\nthe existing refresh/selection code works unchanged.</li>\n<li><strong>Keep the Blueprint alive, hide its pixels.</strong> <code>UQuickSlotsWidget</code> scans the viewport once per\nsecond and sets the legacy <code>WB_QuickSlots</code> render opacity to 0. The widget keeps ticking so any\ninput/selection graph it owns still runs; the native HUD is authoritative for display and for\n<code>ResolveQuickSlotsWidget</code>.</li>\n<li><strong>Native number keys.</strong> The player controller binds <code>1</code>–<code>9</code> with <code>BindKey</code> and routes them\nthrough <code>UQuickSlotsInventorySystem::SetSelectedQuickSlotIndex</code>, so selection works even if the\nBlueprint never receives the key.</li>\n<li><strong>Remove the persistent bar.</strong> The native HUD collapses <code>UI_Horror</code>, which contains only the\nlegacy health/stamina bar (SafeZone &gt; Border &gt; ProgressBar). This enforces D10: damage is\ncommunicated by the existing vignette, not a bar.</li>\n<li><strong>No count overlay.</strong> The controller no longer creates <code>UQuickSlotCountOverlay</code>; the native HUD\ndraws counts for stacks above one. The selected name is hidden while any panel is open.</li>\n</ol>\n<h2 id=\"alternatives-considered\">Alternatives Considered</h2>\n<ul>\n<li><strong>Delete <code>WB_QuickSlots</code> and its Blueprint graph.</strong> Cleanest long term, but its input/selection\ngraph is not visible in C++ and deleting it could silently break number keys, placement or\nBlueprint callers. Keeping it at opacity 0 is reversible and preserves behaviour.</li>\n<li><strong>Replace all of <code>WB_HUD</code> now (crosshair + block tooltip + subtitles).</strong> The native HUD would\nhave to reimplement the tooltip trace and the reticle before deleting the Blueprint; too much\nrisk in one slice. The hotbar and the health bar are the visible violations of D10; the tooltip\nand reticle stay legacy until their own slice.</li>\n<li><strong>Keep the legacy bar and only restyle its colours.</strong> Rejected: D10 removes the bar entirely;\nrecolouring it would preserve the wrong grammar.</li>\n<li><strong>Drive the native HUD only through <code>RefreshQuickSlotVisual</code>.</strong> Rejected: the initial HUD state\nand selected name would be empty until the next inventory mutation. The 0.15 s read model also\ncovers saves, drag/drop and debug grants.</li>\n</ul>\n<h2 id=\"consequences\">Consequences</h2>\n<h3 id=\"positive\">Positive</h3>\n<ul>\n<li>The hotbar now matches the UI direction and the native panel language; icons, counts, selection\nand the item name are one coherent surface.</li>\n<li>No health bar, per D10; the damage vignette remains the only damage feedback.</li>\n<li>The inventory/crafting/placement code is untouched: the reflection names preserve the API.</li>\n<li>Number-key selection works natively and through the legacy path.</li>\n</ul>\n<h3 id=\"negative\">Negative</h3>\n<ul>\n<li>The legacy <code>WB_QuickSlots</code> still ticks and is scanned once per second. Cost is negligible but it\nis technical debt until the Blueprint input graph is ported.</li>\n<li>The block tooltip and reticle are still the legacy <code>WB_HUD</code> versions; their restyle is the next\nUI-01 slice.</li>\n<li>The selected name is hidden while a panel is open rather than drawn above it; accepted to avoid\noverlapping the panel until the HUD gets a layout-aware name row.</li>\n</ul>\n<h2 id=\"validation-criteria\">Validation Criteria</h2>\n<ul>\n<li><code>Lamplighter.UI.QuickSlotHudContract</code> checks the reflection names, the nine-slot count and the\nhit-test-invisible default.</li>\n<li>Standalone galleries show nine 48 px slots, 2 px gaps, a sodium ring on slot 3, counts and the\nselected name, with the legacy bar gone (<code>ui-01g-hud-items.png</code>, <code>ui-01g-hud-blocks.png</code>) and\nthe name hidden under the inventory (<code>ui-01g-hud-inventory.png</code>).</li>\n<li>Suite <strong>106/106</strong> on 2026-12-13.</li>\n</ul>\n<h2 id=\"related-decisions\">Related Decisions</h2>\n<ul>\n<li>ADR-0033 (inventory UI) — the native panel language this HUD matches.</li>\n<li>ADR-0045 (file-backed UI icons) — the icons the hotbar renders.</li>\n</ul>\n",
+  "headings": [
+    {
+      "id": "status",
+      "text": "Status",
+      "level": 2
+    },
+    {
+      "id": "date",
+      "text": "Date",
+      "level": 2
+    },
+    {
+      "id": "references",
+      "text": "References",
+      "level": 2
+    },
+    {
+      "id": "context",
+      "text": "Context",
+      "level": 2
+    },
+    {
+      "id": "decision",
+      "text": "Decision",
+      "level": 2
+    },
+    {
+      "id": "alternatives-considered",
+      "text": "Alternatives Considered",
+      "level": 2
+    },
+    {
+      "id": "consequences",
+      "text": "Consequences",
+      "level": 2
+    },
+    {
+      "id": "positive",
+      "text": "Positive",
+      "level": 3
+    },
+    {
+      "id": "negative",
+      "text": "Negative",
+      "level": 3
+    },
+    {
+      "id": "validation-criteria",
+      "text": "Validation Criteria",
+      "level": 2
+    },
+    {
+      "id": "related-decisions",
+      "text": "Related Decisions",
+      "level": 2
+    }
+  ]
+}
