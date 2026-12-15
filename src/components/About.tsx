@@ -1,4 +1,4 @@
-import { Users, Gamepad2, Youtube, Trophy } from "lucide-react";
+import { Users, Gamepad2, Trophy } from "lucide-react";
 import { useLanguage } from "@/i18n/LanguageProvider";
 
 const About = () => {
@@ -34,30 +34,6 @@ const About = () => {
               <p className="text-sm leading-relaxed text-muted-foreground">{card.desc}</p>
             </div>
           ))}
-        </div>
-
-        <div className="mx-auto mt-16 max-w-5xl">
-          <div className="mb-8 text-center">
-            <h3 className="text-3xl font-bold">
-              {t("about.beyond.title1")}{" "}
-              <span className="text-gradient">{t("about.beyond.title2")}</span>
-            </h3>
-            <p className="mt-2 text-muted-foreground">{t("about.beyond.subtitle")}</p>
-          </div>
-          <a
-            href="https://www.youtube.com/@BenabRayane"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="glass-card mx-auto flex max-w-2xl items-center gap-5 rounded-2xl p-7 transition-transform duration-300 hover:scale-[1.02]"
-          >
-            <div className="gradient-primary flex h-14 w-14 shrink-0 items-center justify-center rounded-xl">
-              <Youtube className="h-7 w-7 text-primary-foreground" />
-            </div>
-            <div>
-              <h3 className="text-xl font-bold">{t("about.music.card.title")}</h3>
-              <p className="mt-1 text-sm text-muted-foreground">{t("about.music.card.desc")}</p>
-            </div>
-          </a>
         </div>
       </div>
     </section>

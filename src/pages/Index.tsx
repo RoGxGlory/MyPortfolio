@@ -6,6 +6,7 @@ import Experience from "@/components/Experience";
 import Credentials from "@/components/Credentials";
 import Skills from "@/components/Skills";
 import Projects from "@/components/Projects";
+import MusicSection from "@/components/MusicSection";
 import Contact from "@/components/Contact";
 import { useLanguage } from "@/i18n/LanguageProvider";
 
@@ -108,6 +109,7 @@ const Index = () => {
         <Credentials />
         <Skills />
         <Projects />
+        <MusicSection />
         <Contact />
       </main>
 

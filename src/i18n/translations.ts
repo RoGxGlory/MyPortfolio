@@ -11,6 +11,7 @@ export const translations: Record<string, { en: string; fr: string }> = {
   "nav.experience": { en: "Experience", fr: "Parcours" },
   "nav.skills": { en: "Skills", fr: "Compétences" },
   "nav.projects": { en: "Projects", fr: "Projets" },
+  "nav.music": { en: "Music", fr: "Musique" },
   "nav.contact": { en: "Contact", fr: "Contact" },
   "nav.openMenu": { en: "Open menu", fr: "Ouvrir le menu" },
   "nav.closeMenu": { en: "Close menu", fr: "Fermer le menu" },
@@ -86,6 +87,140 @@ export const translations: Record<string, { en: string; fr: string }> = {
     en: "Producing original tracks and sharing the creative process with a growing audience.",
     fr: "Production de morceaux originaux et partage du processus créatif avec une audience grandissante.",
   },
+
+  // Music
+  "music.beyond": { en: "Beyond Code · Music", fr: "Au-delà du code · Musique" },
+  "music.section.title1": { en: "ROG", fr: "ROG" },
+  "music.section.title2": { en: "Music", fr: "Musique" },
+  "music.section.subtitle": {
+    en: "Soundtracks for worlds not yet built — written, produced and released independently.",
+    fr: "Des bandes originales pour des mondes encore à bâtir — écrites, produites et diffusées en indépendance.",
+  },
+  "music.section.latest": { en: "Latest release", fr: "Dernière sortie" },
+  "music.section.selected": { en: "Selected tracks", fr: "Titres sélectionnés" },
+  "music.section.allTracks": { en: "All {count} tracks", fr: "Les {count} morceaux" },
+  "music.section.explore": { en: "Explore the music", fr: "Explorer la musique" },
+  "music.section.watch": { en: "Watch on YouTube", fr: "Voir sur YouTube" },
+  "music.section.open": { en: "Enter the ROG universe", fr: "Entrer dans l'univers ROG" },
+  "music.section.platformsNote": {
+    en: "YouTube now · more platforms coming soon",
+    fr: "YouTube maintenant · d'autres plateformes bientôt",
+  },
+  "music.section.statTracks": { en: "tracks", fr: "morceaux" },
+  "music.section.statPlaylist": { en: "Releases playlist", fr: "Playlist Releases" },
+  "music.section.statIndependent": { en: "solo & independent", fr: "solo & indépendant" },
+
+  "music.hero.badge": { en: "Solo sonic project", fr: "Projet sonore solo" },
+  "music.hero.listen": { en: "Listen on YouTube", fr: "Écouter sur YouTube" },
+  "music.hero.playlist": { en: "Releases playlist", fr: "Playlist Releases" },
+  "music.hero.work": { en: "Work with ROG", fr: "Travailler avec ROG" },
+  "music.hero.scroll": { en: "Explore the sound", fr: "Explorer le son" },
+  "music.hero.statTracks": { en: "tracks", fr: "morceaux" },
+  "music.hero.statPlatform": { en: "platform today", fr: "plateforme aujourd'hui" },
+  "music.hero.statIndependent": { en: "solo & independent", fr: "solo & indépendant" },
+  "music.hero.statSince": { en: "first releases", fr: "premières sorties" },
+
+  "music.player.nowPlaying": { en: "Now playing", fr: "Lecture en cours" },
+  "music.player.featured": { en: "Featured track", fr: "Titre à la une" },
+  "music.player.play": { en: "Play", fr: "Lire" },
+  "music.player.playTrack": { en: "Play {title}", fr: "Lire {title}" },
+  "music.player.watch": { en: "Watch on YouTube", fr: "Voir sur YouTube" },
+  "music.player.tracklist": { en: "Tracklist", fr: "Playlist" },
+  "music.player.trackCount": { en: "{count} tracks", fr: "{count} morceaux" },
+  "music.player.youtubeHint": { en: "Playback via YouTube", fr: "Lecture via YouTube" },
+  "music.player.openPlaylist": { en: "Open the Releases playlist", fr: "Ouvrir la playlist Releases" },
+
+  "music.releases.eyebrow": { en: "Latest releases", fr: "Dernières sorties" },
+  "music.releases.title1": { en: "Press", fr: "Appuyez" },
+  "music.releases.title2": { en: "play", fr: "sur play" },
+  "music.releases.subtitle": {
+    en: "Seven tracks. One universe. Start with the latest drop.",
+    fr: "Sept morceaux. Un univers. Commencez par la dernière sortie.",
+  },
+
+  "music.discography.eyebrow": { en: "The catalogue", fr: "Le catalogue" },
+  "music.discography.title1": { en: "Every", fr: "Tous les" },
+  "music.discography.title2": { en: "track", fr: "morceaux" },
+  "music.discography.subtitle": {
+    en: "From the first delta sessions to the latest releases — all written, produced and released by ROG.",
+    fr: "Des premières sessions du delta aux dernières sorties — écrits, produits et diffusés par ROG.",
+  },
+  "music.discography.play": { en: "Play", fr: "Lire" },
+  "music.discography.watch": { en: "YouTube", fr: "YouTube" },
+
+  "music.platforms.eyebrow": { en: "Where to listen", fr: "Où écouter" },
+  "music.platforms.title1": { en: "YouTube now.", fr: "YouTube maintenant." },
+  "music.platforms.title2": { en: "Everywhere soon.", fr: "Partout bientôt." },
+  "music.platforms.subtitle": {
+    en: "All seven tracks are live on YouTube today. Links for Spotify, Apple Music, Deezer, Amazon Music and more will appear here as they go live.",
+    fr: "Les sept morceaux sont dès maintenant sur YouTube. Les liens Spotify, Apple Music, Deezer, Amazon Music et les autres plateformes apparaîtront ici dès leur mise en ligne.",
+  },
+  "music.platforms.live": { en: "Live now", fr: "En ligne" },
+  "music.platforms.soon": { en: "Coming soon", fr: "Bientôt" },
+  "music.platforms.liveDesc": {
+    en: "All 7 tracks available now.",
+    fr: "Les 7 morceaux sont disponibles.",
+  },
+  "music.platforms.soonDesc": {
+    en: "Link coming soon.",
+    fr: "Lien bientôt disponible.",
+  },
+  "music.platforms.follow": { en: "Follow on YouTube", fr: "Suivre sur YouTube" },
+  "music.platforms.note": {
+    en: "New platforms will be announced on YouTube and by email — nothing else to do for now.",
+    fr: "Les nouvelles plateformes seront annoncées sur YouTube et par email — rien d'autre à faire pour l'instant.",
+  },
+
+  "music.about.eyebrow": { en: "The artist", fr: "L'artiste" },
+  "music.about.title1": { en: "Sonic architect", fr: "Architecte sonore" },
+  "music.about.title2": { en: "of unbuilt worlds", fr: "de mondes à bâtir" },
+  "music.about.subtitle": {
+    en: "ROG is the musical alias of Rayane Benabdeljalil — the same imagination that builds games, pointed at sound.",
+    fr: "ROG est l'alias musical de Rayane Benabdeljalil — la même imagination qui construit des jeux, tournée vers le son.",
+  },
+  "music.pillars.worlds.title": { en: "Worlds first", fr: "Les mondes d'abord" },
+  "music.pillars.worlds.desc": {
+    en: "Every track starts as a place: a desert at dusk, a flooded delta, a machine waking up. The music is the soundtrack to a world that doesn't exist yet.",
+    fr: "Chaque morceau naît d'un lieu : un désert au crépuscule, un delta inondé, une machine qui s'éveille. La musique est la bande originale d'un monde qui n'existe pas encore.",
+  },
+  "music.pillars.solo.title": { en: "Solo, end to end", fr: "Solo, de bout en bout" },
+  "music.pillars.solo.desc": {
+    en: "Writing, sound design, arrangement and release — one person, one vision, no filler.",
+    fr: "Écriture, sound design, arrangement et sortie — une seule personne, une vision, sans remplissage.",
+  },
+  "music.pillars.refusal.title": { en: "The refusal to bow", fr: "Le refus de plier" },
+  "music.pillars.refusal.desc": {
+    en: "Slow, heavy, defiant music that stays standing when the tide comes in. Born in Morocco, forged in refusal.",
+    fr: "Une musique lente, lourde et défante, qui reste debout quand la marée monte. Né au Maroc, forgé par le refus.",
+  },
+  "music.about.games": {
+    en: "The same imagination goes into my games.",
+    fr: "La même imagination nourrit mes jeux.",
+  },
+  "music.about.projects": { en: "See the game projects", fr: "Voir les projets de jeux" },
+  "music.about.youtube": { en: "Visit the YouTube channel", fr: "Visiter la chaîne YouTube" },
+
+  "music.work.eyebrow": { en: "Collaborate", fr: "Collaborer" },
+  "music.work.title1": { en: "Need a soundtrack", fr: "Besoin d'une bande originale" },
+  "music.work.title2": { en: "for your world?", fr: "pour votre monde ?" },
+  "music.work.subtitle": {
+    en: "Game soundtracks, trailers, sync, licensing and collaborations — tell me what you're building.",
+    fr: "Bandes originales de jeux, trailers, sync, licences et collaborations — racontez-moi ce que vous construisez.",
+  },
+  "music.work.contact": { en: "Start a conversation", fr: "Démarrer la conversation" },
+  "music.work.email": { en: "Email ROG", fr: "Écrire à ROG" },
+
+  "music.cta.eyebrow": { en: "Follow the journey", fr: "Suivre le voyage" },
+  "music.cta.title": {
+    en: "New tracks, new platforms, same refusal.",
+    fr: "Nouveaux morceaux, nouvelles plateformes, même refus.",
+  },
+  "music.cta.subtitle": {
+    en: "Subscribe on YouTube to hear releases first. Streaming links will land here as they go live.",
+    fr: "Abonnez-vous sur YouTube pour découvrir les sorties en premier. Les liens de streaming arriveront ici dès leur mise en ligne.",
+  },
+  "music.cta.youtube": { en: "Subscribe on YouTube", fr: "S'abonner sur YouTube" },
+  "music.cta.playlist": { en: "Open Releases playlist", fr: "Ouvrir la playlist Releases" },
 
   // Experience
   "exp.title1": { en: "Experience", fr: "Parcours" },

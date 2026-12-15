@@ -1,22 +1,34 @@
 import { useState, useEffect } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Menu, X } from "lucide-react";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import LanguageToggle from "@/components/LanguageToggle";
 
-const navItems = [
+interface NavItem {
+  key: string;
+  href: string;
+  route?: string;
+}
+
+const navItems: NavItem[] = [
   { key: "nav.home", href: "home" },
   { key: "nav.about", href: "about" },
   { key: "nav.experience", href: "experience" },
   { key: "nav.skills", href: "skills" },
   { key: "nav.projects", href: "projects" },
+  { key: "nav.music", href: "music", route: "/music" },
   { key: "nav.contact", href: "contact" },
 ];
 
 const Navigation = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const { t } = useLanguage();
+  const { t, localizePath } = useLanguage();
+  const location = useLocation();
+  const navigate = useNavigate();
+  const homePath = localizePath("/");
+  const isHome = location.pathname === homePath;
 
   useEffect(() => {
     const handleScroll = () => {
@@ -28,7 +40,29 @@ const Navigation = () => {
 
   const scrollToSection = (id: string) => {
     setIsOpen(false);
-    document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+    if (isHome) {
+      document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+    } else {
+      navigate(`${homePath}#${id}`);
+    }
+  };
+
+  const handleNav = (item: NavItem) => {
+    if (item.route) {
+      setIsOpen(false);
+      navigate(localizePath(item.route));
+      return;
+    }
+    scrollToSection(item.href);
+  };
+
+  const goHome = () => {
+    setIsOpen(false);
+    if (isHome) {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } else {
+      navigate(homePath);
+    }
   };
 
   return (
@@ -40,7 +74,7 @@ const Navigation = () => {
       <div className="container mx-auto px-6 py-4">
         <div className="flex items-center justify-between">
           <button
-            onClick={() => scrollToSection("home")}
+            onClick={goHome}
             className="text-2xl font-bold text-gradient"
           >
             Portfolio
@@ -51,8 +85,12 @@ const Navigation = () => {
             {navItems.map((item) => (
               <button
                 key={item.href}
-                onClick={() => scrollToSection(item.href)}
-                className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+                onClick={() => handleNav(item)}
+                className={`text-sm transition-colors hover:text-foreground ${
+                  item.route && location.pathname === localizePath(item.route)
+                    ? "text-foreground"
+                    : "text-muted-foreground"
+                }`}
               >
                 {t(item.key)}
               </button>
@@ -81,7 +119,7 @@ const Navigation = () => {
             {navItems.map((item) => (
               <button
                 key={item.href}
-                onClick={() => scrollToSection(item.href)}
+                onClick={() => handleNav(item)}
                 className="block w-full py-2 text-left text-muted-foreground transition-colors hover:text-foreground"
               >
                 {t(item.key)}

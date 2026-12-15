@@ -3,6 +3,11 @@
 
 import { existsSync, readFileSync, readdirSync, writeFileSync } from "fs";
 import { resolve } from "path";
+import {
+  MUSIC_ARTIST,
+  MUSIC_TRACKS,
+  STREAMING_PLATFORMS,
+} from "../src/data/music";
 
 const BASE_URL = "https://rayanebenabdeljalil.com";
 const CONTENT_DIR = resolve("content/projects");
@@ -43,6 +48,8 @@ const docsFor = (projectId: string): ProjectDocMeta[] => {
 const entries: SitemapEntry[] = [
   { path: "/", changefreq: "weekly", priority: "1.0" },
   { path: "/fr", changefreq: "weekly", priority: "1.0" },
+  { path: "/music", changefreq: "weekly", priority: "0.9" },
+  { path: "/fr/music", changefreq: "weekly", priority: "0.9" },
   ...projects.flatMap((project) => [
     {
       path: `/project/${project.id}`,
@@ -100,7 +107,23 @@ function generateLlmsTxt() {
     "",
     "- [Home](/): Bio, skills, featured projects and contact.",
     "- [Projects](/#projects): Featured and archived game development projects.",
+    "- [Music](/music): ROG — soundtracks, releases and the YouTube catalogue.",
     "- [Version française](/fr): Portfolio en français.",
+    "- [Musique](/fr/music): ROG — bandes originales, sorties et catalogue YouTube.",
+    "",
+    "## Music — ROG",
+    "",
+    `- Artist: ${MUSIC_ARTIST.name} (${MUSIC_ARTIST.realName}), ${MUSIC_ARTIST.handle}.`,
+    `- YouTube: ${MUSIC_ARTIST.youtubeUrl}`,
+    `- Releases playlist: ${MUSIC_ARTIST.playlistUrl}`,
+    `- Tracks: ${MUSIC_TRACKS.map(
+      (track) => `${track.title} (${track.releaseDate}, ${track.duration})`
+    ).join("; ")}.`,
+    `- Streaming: YouTube is live now; ${STREAMING_PLATFORMS.filter(
+      (platform) => platform.status === "soon"
+    )
+      .map((platform) => platform.name)
+      .join(", ")} are coming soon.`,
     "",
     "## Projects",
     "",
