@@ -345,6 +345,8 @@ const MusicPage = () => {
                     <img
                       src={musicThumbnail(track.id)}
                       alt={`${track.title} — ${MUSIC_ARTIST.name}`}
+                      loading="lazy"
+                      decoding="async"
                       onError={(event) => handleThumbError(event, track.id)}
                       className="h-full w-full object-cover opacity-90 transition duration-500 group-hover:scale-[1.02] group-hover:opacity-100"
                     />
